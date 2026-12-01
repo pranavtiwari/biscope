@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Primegraph Chronicle — Daily &amp; Weekly Intelligence Newspaper</title>
+  <meta name="description" content="Multi-page personal newspaper covering daily world news (Biscope), portfolio & market advice, weekly AI research, health & longevity science, and live Bengaluru events." />
+  <meta name="theme-color" content="#b5381b" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="newspaper.css" />
+</head>
+<body class="newspaper-body">
+  <!-- Top Utility Bar -->
+  <div class="np-utility-bar">
+    <div class="np-utility-inner">
+      <div class="np-utility-left">
+        <span id="npSyncPill" class="np-sync-pill is-loading">
+          <span class="np-sync-dot"></span>
+          <span id="npSyncText">Syncing edition…</span>
+        </span>
+        <span id="npLastSynced" class="np-dateline-text"></span>
+      </div>
+      <div class="np-utility-right">
+        <button id="npRefreshBtn" class="np-btn-subtle" type="button" title="Fetch latest editions from Google Drive">
+          <svg class="np-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Refresh All</span>
+        </button>
+        <a class="np-btn-subtle" href="https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing" target="_blank" rel="noopener noreferrer">
+          <span>Drive Folder</span>
+          <svg class="np-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Masthead -->
+  <header class="np-masthead">
+    <div class="np-masthead-grid">
+      <div class="np-ear">
+        <strong>Bengaluru Edition</strong>
+        <span id="npEditionDate"></span>
+      </div>
+      <div class="np-nameplate">
+        <a href="index.html">
+          <h1 class="np-title">The Primegraph Chronicle</h1>
+        </a>
+        <p class="np-motto">World Dispatch · Markets · AI Research · Vitality · Bengaluru · Postman Pulse</p>
+      </div>
+      <div class="np-ear np-ear-right">
+        <strong>Six Live Desks</strong>
+        <span>Synced directly from Google Drive</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Double-Rule Sticky Section Navigation -->
+  <div class="np-nav-wrap">
+    <div class="np-nav-inner">
+      <nav class="np-nav" aria-label="Newspaper sections">
+        <a class="np-nav-link active" href="index.html" aria-current="page">Front Page</a>
+        <span class="np-nav-sep" aria-hidden="true">·</span>
+        <a class="np-nav-link" href="biscope.html">Biscope</a>
+        <span class="np-nav-sep" aria-hidden="true">·</span>
+        <a class="np-nav-link" href="portfolio.html">Portfolio</a>
+        <span class="np-nav-sep" aria-hidden="true">·</span>
+        <a class="np-nav-link" href="ai-research.html">AI Research</a>
+        <span class="np-nav-sep" aria-hidden="true">·</span>
+        <a class="np-nav-link" href="health.html">Health &amp; Longevity</a>
+        <span class="np-nav-sep" aria-hidden="true">·</span>
+        <a class="np-nav-link" href="events.html">Bengaluru Events</a>
+        <span class="np-nav-sep" aria-hidden="true">·</span>
+        <a class="np-nav-link" href="postman-pulse.html">Postman Pulse</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Front Page Broadsheet Content -->
+  <main class="np-main">
+    <!-- Above-the-Fold Split: Lead World Dispatch + Markets & Portfolio -->
+    <section class="fp-lead-grid" aria-label="Lead stories">
+      <!-- Primary Lead: Biscope -->
+      <article class="fp-lead-primary fp-desk-loading" data-fp-desk="biscope">
+        <span class="np-kicker">Lead Dispatch · Biscope</span>
+        <h2 class="fp-headline-xl">
+          <a id="fpBiscopeHeadline" href="biscope.html">Syncing today's Biscope dispatch…</a>
+        </h2>
+        <div class="fp-byline">
+          <span id="fpBiscopeDate">Fetching latest edition from Google Drive…</span>
+        </div>
+        <div class="fp-weather-strip">
+          <span class="fp-weather-label">Bengaluru</span>
+          <span id="fpBiscopeWeather" class="fp-loading-copy">Loading Bengaluru weather…</span>
+        </div>
+        <p id="fpBiscopeLead" class="fp-standfirst fp-loading-copy">
+          Loading today's lead story and global overview…
+        </p>
+        <ul id="fpBiscopeHits" class="fp-highlights">
+          <li class="fp-loading-copy">Loading highlights across core topics…</li>
+        </ul>
+        <a class="fp-cta" href="biscope.html">Read full Biscope briefing <span aria-hidden="true">→</span></a>
+      </article>
+
+      <!-- Secondary Column: Portfolio Advice -->
+      <aside class="fp-lead-secondary fp-desk-loading" data-fp-desk="portfolio" aria-label="Markets and Portfolio Desk">
+        <span class="np-kicker">Markets &amp; Wealth · Portfolio Advice</span>
+        <h2 class="fp-headline-lg">
+          <a id="fpPortfolioHeadline" href="portfolio.html">Syncing Portfolio &amp; Market Advice…</a>
+        </h2>
+        <div class="fp-byline">
+          <span id="fpPortfolioDate">Fetching latest report…</span>
+        </div>
+        <div class="fp-market-box">
+          <div>
+            <div class="fp-metric-label">Benchmark</div>
+            <div id="fpPortfolioNifty" class="fp-metric-value">—</div>
+          </div>
+          <div>
+            <div class="fp-metric-label">SIP Guidance</div>
+            <div id="fpPortfolioSip" class="fp-metric-value">—</div>
+          </div>
+        </div>
+        <p id="fpPortfolioSummary" class="fp-excerpt fp-loading-copy">
+          Loading market posture and benchmark update…
+        </p>
+        <ul id="fpPortfolioActions" class="fp-highlights">
+          <li class="fp-loading-copy">Loading priority desk actions…</li>
+        </ul>
+        <a class="fp-cta" href="portfolio.html">Open Portfolio &amp; Decision Table <span aria-hidden="true">→</span></a>
+      </aside>
+    </section>
+
+    <hr class="np-rule-double" />
+
+    <!-- Three-Column Feature Desks: AI Research, Health & Longevity, Bengaluru Events -->
+    <section aria-label="Feature desks">
+      <div class="fp-desks-header">
+        <h2 class="fp-section-label">Inside Today's Desks</h2>
+      </div>
+
+      <div class="fp-desks-grid">
+        <!-- Column 1: AI Research -->
+        <article class="fp-desk-col fp-desk-loading" data-fp-desk="ai-research">
+          <span class="np-kicker">Science &amp; AI Desk</span>
+          <h3 class="fp-headline-md">
+            <a id="fpAiHeadline" href="ai-research.html">Syncing AI Research Review…</a>
+          </h3>
+          <div class="fp-byline">
+            <span id="fpAiDate">Fetching latest weekly digest…</span>
+          </div>
+          <div id="fpAiStats" class="fp-stat-row">
+            <span class="fp-stat-chip">Research Papers</span>
+            <span class="fp-stat-chip">Long-Form Essays</span>
+          </div>
+          <ul id="fpAiList" class="fp-highlights">
+            <li class="fp-loading-copy">Loading featured papers and essays…</li>
+          </ul>
+          <div class="fp-desk-footer">
+            <a class="fp-cta" href="ai-research.html">Read AI Research Review <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <!-- Column 2: Health & Longevity -->
+        <article class="fp-desk-col fp-desk-loading" data-fp-desk="health">
+          <span class="np-kicker">Vitality &amp; Science</span>
+          <h3 class="fp-headline-md">
+            <a id="fpHealthHeadline" href="health.html">Syncing Vitality &amp; Longevity Digest…</a>
+          </h3>
+          <div class="fp-byline">
+            <span id="fpHealthDate">Fetching latest clinical review…</span>
+          </div>
+          <div class="fp-stat-row">
+            <span class="fp-stat-chip">Clinical Deep Dives</span>
+            <span class="fp-stat-chip">Actionable Benchmarks</span>
+          </div>
+          <ul id="fpHealthList" class="fp-highlights">
+            <li class="fp-loading-copy">Loading featured longevity studies…</li>
+          </ul>
+          <div class="fp-desk-footer">
+            <a class="fp-cta" href="health.html">Read Vitality Digest <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <!-- Column 3: Bengaluru Events -->
+        <article class="fp-desk-col fp-desk-loading" data-fp-desk="events">
+          <span class="np-kicker">City Culture &amp; Listings</span>
+          <h3 class="fp-headline-md">
+            <a href="events.html">Bengaluru Upcoming Events: Live Concerts, Theatre &amp; Sports</a>
+          </h3>
+          <div class="fp-byline">
+            <span>Live-Synced Google Sheet · Interactive Guide</span>
+          </div>
+          <div id="fpEventsStats" class="fp-stat-row">
+            <span class="fp-stat-chip">Live Listings</span>
+            <span class="fp-stat-chip">Priority Zones 1–3</span>
+          </div>
+          <ul id="fpEventsList" class="fp-highlights">
+            <li class="fp-loading-copy">Loading upcoming Bengaluru events…</li>
+          </ul>
+          <div class="fp-desk-footer">
+            <a class="fp-cta" href="events.html">Open Bengaluru Events Guide <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Complete Five-Page Edition Directory -->
+    <section class="fp-directory" aria-label="Complete section directory">
+      <h2 class="fp-section-label">All Sections in This Edition</h2>
+      <div class="fp-directory-grid">
+        <a class="fp-dir-card" href="biscope.html">
+          <span class="fp-dir-num">SECTION 01 · DOC</span>
+          <span class="fp-dir-name">Biscope</span>
+          <span class="fp-dir-desc">Morning briefing, weather, inbox triage, world news &amp; quick hits.</span>
+        </a>
+        <a class="fp-dir-card" href="portfolio.html">
+          <span class="fp-dir-num">SECTION 02 · DOC</span>
+          <span class="fp-dir-name">Portfolio Advice</span>
+          <span class="fp-dir-desc">Market overview, SIP guidance, priority actions &amp; India decision table.</span>
+        </a>
+        <a class="fp-dir-card" href="ai-research.html">
+          <span class="fp-dir-num">SECTION 03 · DOC</span>
+          <span class="fp-dir-name">AI Research</span>
+          <span class="fp-dir-desc">Weekly high-impact arXiv papers and long-form AI safety essays.</span>
+        </a>
+        <a class="fp-dir-card" href="health.html">
+          <span class="fp-dir-num">SECTION 04 · DOC</span>
+          <span class="fp-dir-name">Health &amp; Longevity</span>
+          <span class="fp-dir-desc">Evidence-based midlife longevity science and clinical takeaways.</span>
+        </a>
+        <a class="fp-dir-card" href="events.html">
+          <span class="fp-dir-num">SECTION 05 · SHEET</span>
+          <span class="fp-dir-name">Bengaluru Events</span>
+          <span class="fp-dir-desc">Interactive live tracker for concerts, theatre, and sports by zone.</span>
+        </a>
+        <a class="fp-dir-card" href="postman-pulse.html">
+          <span class="fp-dir-num">SECTION 06 · SHEET</span>
+          <span class="fp-dir-name">Postman Pulse</span>
+          <span class="fp-dir-desc">Developer market intelligence, sentiment trends &amp; competitor tracking.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="np-footer">
+    <div class="np-footer-inner">
+      <div>
+        <strong>The Primegraph Chronicle</strong> · Live-synced from the
+        <a href="https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing" target="_blank" rel="noopener noreferrer">Google Drive Folder</a>.
+      </div>
+      <div class="np-footer-links">
+        <a href="index.html">Front Page</a>
+        <a href="biscope.html">Biscope</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="ai-research.html">AI Research</a>
+        <a href="health.html">Health &amp; Longevity</a>
+        <a href="events.html">Bengaluru Events</a>
+        <a href="postman-pulse.html">Postman Pulse</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="drive-manifest.js"></script>
+  <script src="newspaper.js"></script>
+  <script>
+    window.Newspaper.initFrontPage();
+  </script>
+</body>
+</html>
