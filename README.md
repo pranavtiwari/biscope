@@ -33,10 +33,13 @@ Click **Fork** on GitHub to copy `pranavtiwari/biscope` to your own account.
 3. On each file, click **Share → General access → Anyone with the link → Viewer**.
    - *(This is read-only and lets your static GitHub Pages site fetch live exports directly in the browser.)*
 
-### 3. Configure `config.js`
+### 3. Configure `config.js` (Right in GitHub — No Git Needed)
 Choose whichever method you prefer:
-- **Option A — Interactive Setup Wizard (Easiest):** Open the hosted wizard at [biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html) *(runs 100% locally in your browser—nothing is sent to a server)* or open `setup.html` from your local clone. Fill in your publication name, city, and paste your Google Doc/Sheet URLs, then click **Download `config.js`** and commit it to replace `config.js` in your fork.
-- **Option B — Manual Edit:** Copy [`config.example.js`](config.example.js) to `config.js` and replace the `YOUR_..._ID` placeholders with your Google Doc / Sheet IDs.
+- **Option A — Interactive Setup Wizard (Easiest):**
+  1. Open [biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html) *(runs 100% in your browser—nothing is sent to a server)*.
+  2. Fill in your publication name, city, and paste your Google Doc/Sheet URLs, then click **Copy `config.js`**.
+  3. In your GitHub fork, open [`config.js`](config.js) → click the **Edit (pencil) icon** → select all & paste → click **Commit changes**.
+- **Option B — Manual Edit on GitHub:** Open [`config.example.js`](config.example.js), copy its contents into [`config.js`](config.js) using GitHub's **Edit (pencil) icon**, replace the `YOUR_..._ID` placeholders with your Google Doc / Sheet IDs, and click **Commit changes**.
 
 ### 4. Enable GitHub Pages
 1. Go to your fork's **Settings → Pages**.
