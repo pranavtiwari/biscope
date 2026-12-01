@@ -107,17 +107,90 @@
     ],
   };
 
+  function isValidDriveId(id) {
+    return Boolean(id && !/^YOUR_/i.test(String(id).trim()));
+  }
+
+  function normalizeTitleKey(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  const MANIFEST_FILES =
+    window.BISCOPE_DRIVE_MANIFEST && Array.isArray(window.BISCOPE_DRIVE_MANIFEST.files)
+      ? window.BISCOPE_DRIVE_MANIFEST.files
+      : [];
+
+  function findManifestFile(raw, isSheet) {
+    const kind = isSheet ? "sheet" : "doc";
+    const candidates = MANIFEST_FILES.filter((f) => f && f.kind === kind);
+    if (!candidates.length) return null;
+
+    const names = [raw.driveTitle, raw.name, raw.shortName, raw.id, raw.slug]
+      .filter(Boolean)
+      .map(normalizeTitleKey)
+      .filter(Boolean);
+
+    // 1. Exact normalized title match
+    for (const target of names) {
+      const exact = candidates.find((f) => normalizeTitleKey(f.title) === target);
+      if (exact) return exact;
+    }
+
+    // 2. Substring / prefix match (e.g. "Postman Pulse" -> "Postman Pulse History")
+    for (const target of names) {
+      const partial = candidates.find((f) => {
+        const ft = normalizeTitleKey(f.title);
+        return ft.includes(target) || target.includes(ft);
+      });
+      if (partial) return partial;
+    }
+
+    // 3. Token overlap match (e.g. "Bengaluru Events" -> "Bangalore Events")
+    for (const target of names) {
+      const targetWords = target.split(" ").filter((w) => w.length > 2);
+      if (!targetWords.length) continue;
+      let best = null;
+      let bestScore = 0;
+      for (const f of candidates) {
+        const fWords = new Set(normalizeTitleKey(f.title).split(" "));
+        const score = targetWords.filter((w) => fWords.has(w)).length;
+        if (score > bestScore) {
+          bestScore = score;
+          best = f;
+        }
+      }
+      if (best && bestScore >= 1) return best;
+    }
+
+    return null;
+  }
+
   function normalizeDesk(raw, index) {
     const slug = raw.id || raw.slug || `desk-${index + 1}`;
     const type = raw.type || (raw.sheetId ? "events-sheet" : "doc");
     const isSheet = type !== "doc";
     const gid = raw.gid || "0";
+
+    let docId = raw.docId || "";
+    let sheetId = raw.sheetId || "";
+    if (!isSheet && !isValidDriveId(docId)) {
+      const matched = findManifestFile(raw, false);
+      if (matched) docId = matched.id;
+    } else if (isSheet && !isValidDriveId(sheetId)) {
+      const matched = findManifestFile(raw, true);
+      if (matched) sheetId = matched.id;
+    }
+
     const sourceUrl =
       raw.sourceUrl ||
-      (isSheet && raw.sheetId
-        ? `https://docs.google.com/spreadsheets/d/${raw.sheetId}/edit${raw.gid ? `?gid=${gid}#gid=${gid}` : ""}`
-        : raw.docId
-          ? `https://docs.google.com/document/d/${raw.docId}/edit`
+      (isSheet && isValidDriveId(sheetId)
+        ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit${raw.gid ? `?gid=${gid}#gid=${gid}` : ""}`
+        : !isSheet && isValidDriveId(docId)
+          ? `https://docs.google.com/document/d/${docId}/edit`
           : "");
     const page =
       raw.page ||
@@ -132,6 +205,8 @@
       id: slug,
       slug,
       type,
+      docId,
+      sheetId,
       template: raw.template || (type === "doc" ? "editorial" : type),
       name: raw.name || slug,
       shortName: raw.shortName || raw.name || slug,
@@ -154,6 +229,39 @@
   )
     .filter((d) => d && d.enabled !== false)
     .map(normalizeDesk);
+
+  // Auto-discover any extra Google Docs in the shared Drive folder as editorial desks
+  if (SITE.autoDiscoverDesks !== false && MANIFEST_FILES.length) {
+    const usedIds = new Set(DESK_LIST.map((d) => d.docId || d.sheetId).filter(Boolean));
+    const usedSlugs = new Set(DESK_LIST.map((d) => d.slug));
+    for (const file of MANIFEST_FILES) {
+      if (file.kind !== "doc" || usedIds.has(file.id)) continue;
+      let slug = file.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "desk";
+      if (usedSlugs.has(slug)) slug = `${slug}-doc`;
+      usedSlugs.add(slug);
+      usedIds.add(file.id);
+      DESK_LIST.push(
+        normalizeDesk(
+          {
+            id: slug,
+            type: "doc",
+            template: "editorial",
+            name: file.title,
+            shortName: file.title,
+            kicker: "Drive Dispatch",
+            subtitle: `Live-synced Google Doc from your shared Drive folder.`,
+            description: `Live-synced editorial desk for ${file.title}.`,
+            page: `desk.html?slug=${encodeURIComponent(slug)}`,
+            docId: file.id,
+          },
+          DESK_LIST.length
+        )
+      );
+    }
+  }
 
   const DESKS = {};
   for (const desk of DESK_LIST) {

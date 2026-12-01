@@ -1,10 +1,14 @@
 const EVENTS_DESK_CFG =
+  (window.Newspaper &&
+    Array.isArray(window.Newspaper.DESK_LIST) &&
+    window.Newspaper.DESK_LIST.find((d) => d.type === "events-sheet" || d.id === "events")) ||
   (window.BISCOPE_CONFIG &&
     Array.isArray(window.BISCOPE_CONFIG.desks) &&
     window.BISCOPE_CONFIG.desks.find((d) => d.type === "events-sheet" || d.id === "events")) ||
   {};
 const SITE_CITY =
   EVENTS_DESK_CFG.city ||
+  (window.Newspaper && window.Newspaper.SITE && window.Newspaper.SITE.city) ||
   (window.BISCOPE_CONFIG && window.BISCOPE_CONFIG.site && window.BISCOPE_CONFIG.site.city) ||
   "Bengaluru";
 const ZONE_CONFIG =

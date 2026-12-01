@@ -234,9 +234,9 @@
         </section>
 
         <section class="setup-card">
-          <span class="np-kicker">Step 2 · Desks &amp; Google Drive Sources</span>
-          <h2>Enable Desks &amp; Paste Doc / Sheet Links</h2>
-          <p class="setup-hint">Paste either a full Google Doc/Sheet URL or just its ID. Remember to set sharing to <strong>Anyone with the link → Viewer</strong>.</p>
+          <span class="np-kicker">Step 2 · Desks (Matched Automatically by Name)</span>
+          <h2>Choose &amp; Name Your Desks</h2>
+          <p class="setup-hint">You don't need to paste individual Doc or Sheet IDs! When you commit <code>config.js</code>, the included GitHub Action scans your shared Drive folder and matches each file by desk name automatically. <em>(Leave URL fields blank unless a file lives outside that folder.)</em></p>
 
           <div class="desk-toggle-row">
             <div class="desk-toggle-head">
@@ -245,12 +245,12 @@
             </div>
             <div class="setup-fields">
               <div class="setup-field">
-                <label for="briefingName">Desk Name</label>
+                <label for="briefingName">Desk &amp; Google Doc Name</label>
                 <input id="briefingName" type="text" value="Morning Briefing" />
               </div>
               <div class="setup-field">
-                <label for="briefingDoc">Google Doc URL or ID</label>
-                <input id="briefingDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+                <label for="briefingDoc">Optional Doc URL Override</label>
+                <input id="briefingDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
               </div>
             </div>
           </div>
@@ -262,12 +262,12 @@
             </div>
             <div class="setup-fields">
               <div class="setup-field">
-                <label for="researchName">Desk Name</label>
+                <label for="researchName">Desk &amp; Google Doc Name</label>
                 <input id="researchName" type="text" value="Weekly Research" />
               </div>
               <div class="setup-field">
-                <label for="researchDoc">Google Doc URL or ID</label>
-                <input id="researchDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+                <label for="researchDoc">Optional Doc URL Override</label>
+                <input id="researchDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
               </div>
             </div>
           </div>
@@ -279,12 +279,12 @@
             </div>
             <div class="setup-fields">
               <div class="setup-field">
-                <label for="healthName">Desk Name</label>
+                <label for="healthName">Desk &amp; Google Doc Name</label>
                 <input id="healthName" type="text" value="Health & Longevity" />
               </div>
               <div class="setup-field">
-                <label for="healthDoc">Google Doc URL or ID</label>
-                <input id="healthDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+                <label for="healthDoc">Optional Doc URL Override</label>
+                <input id="healthDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
               </div>
             </div>
           </div>
@@ -296,12 +296,12 @@
             </div>
             <div class="setup-fields">
               <div class="setup-field">
-                <label for="eventsName">Desk Name</label>
+                <label for="eventsName">Desk &amp; Google Sheet Name</label>
                 <input id="eventsName" type="text" value="Local Events" />
               </div>
               <div class="setup-field">
-                <label for="eventsSheet">Google Sheet URL or ID</label>
-                <input id="eventsSheet" type="text" placeholder="Paste Google Sheet URL or ID" />
+                <label for="eventsSheet">Optional Sheet URL Override</label>
+                <input id="eventsSheet" type="text" placeholder="Leave blank (auto-discovered from folder)" />
               </div>
             </div>
           </div>
@@ -317,8 +317,8 @@
                 <input id="pulseBrand" type="text" value="Acme" />
               </div>
               <div class="setup-field">
-                <label for="pulseSheet">Google Sheet URL or ID</label>
-                <input id="pulseSheet" type="text" placeholder="Paste Google Sheet URL or ID" />
+                <label for="pulseSheet">Optional Sheet URL Override</label>
+                <input id="pulseSheet" type="text" placeholder="Leave blank (auto-discovered from folder)" />
               </div>
               <div class="setup-field full">
                 <label for="pulseCompetitors">Competitors (comma-separated, up to 4)</label>
@@ -334,12 +334,12 @@
             </div>
             <div class="setup-fields">
               <div class="setup-field">
-                <label for="customName">Custom Desk Name</label>
+                <label for="customName">Custom Desk &amp; Doc Name</label>
                 <input id="customName" type="text" value="Climate & Energy" />
               </div>
               <div class="setup-field">
-                <label for="customDoc">Google Doc URL or ID</label>
-                <input id="customDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+                <label for="customDoc">Optional Doc URL Override</label>
+                <input id="customDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
               </div>
             </div>
           </div>
@@ -421,8 +421,11 @@
           val("cfgDrive") || "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID";
 
         const desks = [];
+        const optId = (raw) => extractGoogleId(raw, "");
+
         if (checked("enBriefing")) {
           const name = val("briefingName") || "Morning Briefing";
+          const docId = optId(val("briefingDoc"));
           desks.push({
             id: "briefing",
             type: "doc",
@@ -433,13 +436,14 @@
             subtitle: `Daily morning briefing covering ${city} weather, world news, markets, technology, and sports.`,
             description: "Daily morning briefing, local weather, world news & custom beats.",
             page: "desk.html?slug=briefing",
-            docId: extractGoogleId(val("briefingDoc"), "YOUR_DAILY_BRIEFING_DOC_ID"),
+            ...(docId ? { docId } : {}),
             weatherLabel: city,
             sanitizeInbox: true,
           });
         }
         if (checked("enResearch")) {
           const name = val("researchName") || "Weekly Research";
+          const docId = optId(val("researchDoc"));
           desks.push({
             id: "research",
             type: "doc",
@@ -450,11 +454,12 @@
             subtitle: "Weekly high-impact research papers and long-form essays with keyword search.",
             description: "Weekly research papers and long-form essays with full-text search.",
             page: "desk.html?slug=research",
-            docId: extractGoogleId(val("researchDoc"), "YOUR_WEEKLY_RESEARCH_DOC_ID"),
+            ...(docId ? { docId } : {}),
           });
         }
         if (checked("enHealth")) {
           const name = val("healthName") || "Health & Longevity";
+          const docId = optId(val("healthDoc"));
           desks.push({
             id: "health",
             type: "doc",
@@ -465,11 +470,12 @@
             subtitle: "Evidence-based longevity science, clinical studies, and actionable benchmarks.",
             description: "Evidence-based longevity science and clinical takeaways.",
             page: "desk.html?slug=health",
-            docId: extractGoogleId(val("healthDoc"), "YOUR_HEALTH_LONGEVITY_DOC_ID"),
+            ...(docId ? { docId } : {}),
           });
         }
         if (checked("enEvents")) {
           const name = val("eventsName") || `${city} Events`;
+          const sheetId = optId(val("eventsSheet"));
           desks.push({
             id: "events",
             type: "events-sheet",
@@ -479,7 +485,7 @@
             subtitle: `Curated guide to live concerts, theatre, and sports in ${city} prioritized by zone.`,
             description: "Interactive live tracker for concerts, theatre, and sports by zone.",
             page: "events.html",
-            sheetId: extractGoogleId(val("eventsSheet"), "YOUR_LOCAL_EVENTS_SHEET_ID"),
+            ...(sheetId ? { sheetId } : {}),
             gid: "0",
             city,
             zones: [
@@ -491,6 +497,7 @@
         }
         if (checked("enPulse")) {
           const brand = val("pulseBrand") || "Acme";
+          const sheetId = optId(val("pulseSheet"));
           const colors = ["#6d28d9", "#9a5204", "#166534", "#1e40af"];
           const comps = val("pulseCompetitors")
             .split(",")
@@ -511,7 +518,7 @@
             subtitle: `Daily organic sentiment, themes, and competitor benchmarking for ${brand}.`,
             description: "Market intelligence, sentiment trends & competitor tracking.",
             page: "postman-pulse.html",
-            sheetId: extractGoogleId(val("pulseSheet"), "YOUR_BRAND_PULSE_SHEET_ID"),
+            ...(sheetId ? { sheetId } : {}),
             brandName: brand,
             competitors: comps,
           });
@@ -519,6 +526,7 @@
         if (checked("enCustom")) {
           const name = val("customName") || "Custom Topic";
           const id = slugify(name);
+          const docId = optId(val("customDoc"));
           desks.push({
             id,
             type: "doc",
@@ -529,7 +537,7 @@
             subtitle: `Live-synced editorial briefings for ${name}.`,
             description: `Curated briefings and analysis on ${name}.`,
             page: `desk.html?slug=${id}`,
-            docId: extractGoogleId(val("customDoc"), "YOUR_CUSTOM_TOPIC_DOC_ID"),
+            ...(docId ? { docId } : {}),
           });
         }
 
@@ -545,6 +553,7 @@
             locale,
             accentColor,
             driveFolderUrl,
+            autoDiscoverDesks: true,
           },
           frontPage: {
             leadDesk: docIds[0] || (desks[0] && desks[0].id) || "briefing",

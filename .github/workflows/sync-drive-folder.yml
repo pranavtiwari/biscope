@@ -1,0 +1,42 @@
+name: Sync Google Drive Folder
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config.js"
+      - "scripts/sync-drive-folder.mjs"
+  schedule:
+    # Check for new Docs/Sheets in your shared Drive folder every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Discover Docs & Sheets in Google Drive folder
+        run: node scripts/sync-drive-folder.mjs
+
+      - name: Commit updated drive-manifest.js if changed
+        run: |
+          if git diff --quiet drive-manifest.js; then
+            echo "drive-manifest.js is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add drive-manifest.js
+          git commit -m "Sync Google Drive folder manifest"
+          git push
