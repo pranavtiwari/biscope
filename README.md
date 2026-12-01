@@ -22,10 +22,10 @@ Populate your Google Docs and Sheets automatically using **Gemini Scheduled Task
 
 ## Launch Your Own Newspaper in 5 Minutes
 
-### 1. Fork This Repository
-Click **Fork** on GitHub to copy `pranavtiwari/biscope` to your own account.
+### 1. Create Your Copy on GitHub
+Click **Use this template** (or **Fork**) on `pranavtiwari/biscope-template` to create your own repository (e.g., `biscope` or `my-newspaper`).
 
-> **Important:** Delete the [`CNAME`](CNAME) file in your fork unless you are connecting your own custom domain.
+> **Important:** Delete the [`CNAME`](CNAME) file in your copy unless you are connecting your own custom domain.
 
 ### 2. Share ONE Google Drive Folder
 1. Create a folder in Google Drive (e.g., `My Newspaper`).
@@ -37,15 +37,15 @@ Choose whichever method you prefer:
 - **Option A — Interactive Setup Wizard (Easiest):**
   1. Open [biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html) *(runs 100% in your browser—nothing is sent to a server)*.
   2. Fill in your publication name, city, and paste your **Google Drive Folder URL** (no individual Doc/Sheet IDs needed!), then click **Copy `config.js`**.
-  3. In your GitHub fork, open [`config.js`](config.js) → click the **Edit (pencil) icon** → select all & paste → click **Commit changes**.
+  3. In your GitHub repo, open [`config.js`](config.js) → click the **Edit (pencil) icon** → select all & paste → click **Commit changes**.
 - **Option B — Manual Edit on GitHub:** Copy [`config.example.js`](config.example.js) into [`config.js`](config.js) using GitHub's **Edit (pencil) icon**, paste your `driveFolderUrl`, adjust your desk names, and click **Commit changes**.
 
 > **Automatic Drive Discovery:** As soon as you commit `config.js`, the included GitHub Action ([`sync-drive-folder.yml`](.github/workflows/sync-drive-folder.yml)) scans your shared Drive folder (zero API keys needed), maps every Doc & Sheet by desk name into `drive-manifest.js`, and re-checks every 6 hours—so dropping a new Google Doc into that folder automatically creates a new page on your newspaper!
 
 ### 4. Enable GitHub Pages (and Actions)
-1. In your fork, go to **Actions** and click **I understand my workflows, go ahead and enable them** (if prompted), then run **Sync Google Drive Folder** once (or it runs automatically on your next `config.js` edit).
+1. In your repo, go to **Actions** and click **I understand my workflows, go ahead and enable them** (if prompted), then run **Sync Google Drive Folder** once (or it runs automatically on your next `config.js` edit).
 2. Go to **Settings → Pages**, set **Source** to **Deploy from a branch** (`main` / `/ (root)`), and click **Save**.
-3. Your newspaper will be live in ~1 minute at `https://<your-username>.github.io/biscope/` (or your custom domain if you add your own `CNAME`).
+3. Your newspaper will be live in ~1 minute at `https://<your-username>.github.io/<your-repo-name>/` (or your custom domain if you add your own `CNAME`).
 
 ### 5. Automate Content With Gemini Scheduled Tasks
 Open [`prompts/README.md`](prompts/README.md) (or copy pre-filled prompts from [setup.html](https://biscope.primegraph.in/setup.html)) and schedule each prompt as a **Gemini Scheduled Action** with the Google Workspace / Drive extension enabled:
