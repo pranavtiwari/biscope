@@ -1,11 +1,14 @@
-name: Sync Google Drive Folder
+name: Sync Google Drive Folder & Prompts
 
 on:
   push:
     branches: [main]
     paths:
       - "config.js"
+      - "drive-manifest.js"
+      - "prompts/prompt-builder.js"
       - "scripts/sync-drive-folder.mjs"
+      - "scripts/generate-prompts.mjs"
   schedule:
     # Check for new Docs/Sheets in your shared Drive folder every 6 hours
     - cron: "0 */6 * * *"
@@ -29,14 +32,17 @@ jobs:
       - name: Discover Docs & Sheets in Google Drive folder
         run: node scripts/sync-drive-folder.mjs
 
-      - name: Commit updated drive-manifest.js if changed
+      - name: Generate personalized Gemini prompts from config.js
+        run: node scripts/generate-prompts.mjs
+
+      - name: Commit updated manifest and generated prompts if changed
         run: |
-          if git diff --quiet drive-manifest.js; then
-            echo "drive-manifest.js is unchanged."
+          if [ -z "$(git status --porcelain drive-manifest.js prompts/generated)" ]; then
+            echo "drive-manifest.js and prompts/generated are unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add drive-manifest.js
-          git commit -m "Sync Google Drive folder manifest"
+          git add drive-manifest.js prompts/generated
+          git commit -m "Sync Drive manifest and generated prompts"
           git push

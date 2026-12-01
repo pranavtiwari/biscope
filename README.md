@@ -40,15 +40,15 @@ Choose whichever method you prefer:
   3. In your GitHub repo, open [`config.js`](config.js) → click the **Edit (pencil) icon** → select all & paste → click **Commit changes**.
 - **Option B — Manual Edit on GitHub:** Copy [`config.example.js`](config.example.js) into [`config.js`](config.js) using GitHub's **Edit (pencil) icon**, paste your `driveFolderUrl`, adjust your desk names, and click **Commit changes**.
 
-> **Automatic Drive Discovery:** As soon as you commit `config.js`, the included GitHub Action ([`sync-drive-folder.yml`](.github/workflows/sync-drive-folder.yml)) scans your shared Drive folder (zero API keys needed), maps every Doc & Sheet by desk name into `drive-manifest.js`, and re-checks every 6 hours—so dropping a new Google Doc into that folder automatically creates a new page on your newspaper!
+> **Automatic Drive Discovery & Prompt Generation:** As soon as you commit `config.js`, the included GitHub Action ([`sync-drive-folder.yml`](.github/workflows/sync-drive-folder.yml)) scans your shared Drive folder (zero API keys needed), maps every Doc & Sheet by desk name into `drive-manifest.js`, generates personalized ready-to-copy prompts (including your Drive folder URL and file links) in [`prompts/generated/`](prompts/generated/), and re-checks every 6 hours—so dropping a new Google Doc into that folder automatically creates a new page on your newspaper!
 
 ### 4. Enable GitHub Pages (and Actions)
-1. In your repo, go to **Actions** and click **I understand my workflows, go ahead and enable them** (if prompted), then run **Sync Google Drive Folder** once (or it runs automatically on your next `config.js` edit).
+1. In your repo, go to **Actions** and click **I understand my workflows, go ahead and enable them** (if prompted), then run **Sync Google Drive Folder & Prompts** once (or it runs automatically on your next `config.js` edit).
 2. Go to **Settings → Pages**, set **Source** to **Deploy from a branch** (`main` / `/ (root)`), and click **Save**.
 3. Your newspaper will be live in ~1 minute at `https://<your-username>.github.io/<your-repo-name>/` (or your custom domain if you add your own `CNAME`).
 
 ### 5. Automate Content With Gemini Scheduled Tasks
-Open [`prompts/README.md`](prompts/README.md) (or copy pre-filled prompts from [setup.html](https://biscope-template.primegraph.in/setup.html)) and schedule each prompt as a **Gemini Scheduled Action** with the Google Workspace / Drive extension enabled:
+Open **`setup.html` on your own live site** (e.g. `https://<your-username>.github.io/<your-repo-name>/setup.html`) or [`prompts/generated/`](prompts/generated/) to copy prompts **already pre-filled with your Google Drive folder URL, exact Doc/Sheet titles, and direct file links** from `config.js` and `drive-manifest.js` (including a one-time **Bootstrap Drive Folder** prompt to create any missing files automatically). Static reference templates remain in [`prompts/README.md`](prompts/README.md). Schedule each prompt as a **Gemini Scheduled Action** with the Google Workspace / Drive extension enabled:
 
 | Desk | Prompt Template | Target | Recommended Cadence |
 | :--- | :--- | :--- | :--- |

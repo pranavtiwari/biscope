@@ -150,6 +150,68 @@
       gap: 0.4rem;
       margin-bottom: 0.75rem;
     }
+    .setup-source-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      background: var(--paper-surface);
+      border: 1px solid var(--rule-subtle);
+      border-left: 3px solid var(--vermilion);
+    }
+    .setup-source-text {
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    .setup-source-text strong {
+      color: var(--ink-primary);
+    }
+    .prompt-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.9rem;
+      margin-bottom: 0.65rem;
+      padding: 0.45rem 0.7rem;
+      background: var(--paper-bg);
+      border: 1px solid var(--rule-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+    .prompt-meta-bar a {
+      color: var(--vermilion);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .prompt-meta-bar a:hover {
+      text-decoration: underline;
+    }
+    .extra-desks-box {
+      border: 1px dashed var(--rule-strong);
+      background: var(--paper-bg);
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+    }
+    .extra-desks-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.2rem;
+      margin-top: 0.5rem;
+    }
+    .extra-desks-list label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     @media (max-width: 980px) {
       .setup-grid { grid-template-columns: 1fr; }
       .output-sticky { position: static; }
@@ -187,6 +249,16 @@
         <a class="np-btn-subtle" href="index.html">← Back to Front Page</a>
       </div>
     </section>
+
+    <div class="setup-source-bar" id="setupSourceBar">
+      <div class="setup-source-text" id="setupSourceStatus">
+        Loading configuration…
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+        <button id="loadActiveConfigBtn" class="np-btn-subtle" type="button">Load Active config.js</button>
+        <button id="resetStarterBtn" class="np-btn-subtle" type="button">Reset to Starter Template</button>
+      </div>
+    </div>
 
     <div class="setup-grid">
       <!-- Left: Form -->
@@ -343,6 +415,12 @@
               </div>
             </div>
           </div>
+
+          <div id="extraDesksBox" class="extra-desks-box hidden">
+            <span class="np-kicker">Additional Desks in config.js</span>
+            <p class="setup-hint" style="margin:0.25rem 0 0.4rem;">Preserved from your active <code>config.js</code> so they stay in your output and receive generated prompts.</p>
+            <div id="extraDesksList" class="extra-desks-list"></div>
+          </div>
         </section>
       </div>
 
@@ -363,17 +441,14 @@
         <section class="setup-card">
           <span class="np-kicker">Step 4 · Automate With Gemini</span>
           <h2>Tailored Gemini Scheduled Task Prompts</h2>
-          <p class="setup-hint">Pick a desk below to copy a ready-to-use Gemini Scheduled Action prompt pre-filled with your settings. Full templates also live in <code>prompts/</code>.</p>
-          <div class="prompt-tabs" role="tablist">
-            <button type="button" class="desk-pill active" data-prompt="briefing">Morning Briefing</button>
-            <button type="button" class="desk-pill" data-prompt="research">Weekly Research</button>
-            <button type="button" class="desk-pill" data-prompt="health">Health &amp; Longevity</button>
-            <button type="button" class="desk-pill" data-prompt="events">Local Events</button>
-            <button type="button" class="desk-pill" data-prompt="pulse">Brand Pulse</button>
-          </div>
-          <textarea id="promptOutput" class="code-output" style="min-height:240px;" readonly aria-label="Generated Gemini prompt"></textarea>
+          <p class="setup-hint">Auto-generated from your Google Drive folder URL, <code>config.js</code>, and discovered files in <code>drive-manifest.js</code>. Start with <strong>0. Bootstrap Folder</strong> if your Docs/Sheets haven't been created yet.</p>
+          <div id="promptTabs" class="prompt-tabs" role="tablist"></div>
+          <div id="promptMeta" class="prompt-meta-bar"></div>
+          <textarea id="promptOutput" class="code-output" style="min-height:260px;" readonly aria-label="Generated Gemini prompt"></textarea>
           <div class="setup-actions">
             <button id="copyPromptBtn" class="btn-primary-np" type="button">Copy Prompt</button>
+            <button id="copyAllPromptsBtn" class="np-btn-subtle" type="button">Copy All (.md)</button>
+            <button id="downloadPromptsBtn" class="np-btn-subtle" type="button">Download All (.md)</button>
             <span id="promptCopyStatus" class="np-dateline-text"></span>
           </div>
         </section>
@@ -381,11 +456,25 @@
     </div>
   </main>
 
+  <script src="config.js"></script>
+  <script src="drive-manifest.js"></script>
+  <script src="prompts/prompt-builder.js"></script>
   <script>
     (function () {
       "use strict";
 
-      let activePrompt = "briefing";
+      const PB = window.BiscopePromptBuilder;
+      let activePromptId = "__bootstrap__";
+      let loadedDesksBySlot = {};
+      let extraDesks = [];
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
       function extractGoogleId(input, fallback) {
         const val = String(input || "").trim();
@@ -398,18 +487,215 @@
       }
 
       function slugify(str) {
-        return String(str || "desk")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "") || "desk";
+        return (
+          String(str || "desk")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "desk"
+        );
       }
 
       function val(id) {
         return document.getElementById(id).value.trim();
       }
 
+      function setVal(id, v) {
+        document.getElementById(id).value = v == null ? "" : String(v);
+      }
+
       function checked(id) {
         return document.getElementById(id).checked;
+      }
+
+      function setChecked(id, flag) {
+        document.getElementById(id).checked = Boolean(flag);
+      }
+
+      function ensureLocaleOption(locale) {
+        if (!locale) return;
+        const sel = document.getElementById("cfgLocale");
+        const exists = Array.from(sel.options).some((o) => o.value === locale);
+        if (!exists) {
+          const opt = document.createElement("option");
+          opt.value = locale;
+          opt.textContent = locale;
+          sel.appendChild(opt);
+        }
+        sel.value = locale;
+      }
+
+      function renderExtraDesks() {
+        const box = document.getElementById("extraDesksBox");
+        const list = document.getElementById("extraDesksList");
+        if (!extraDesks.length) {
+          box.classList.add("hidden");
+          list.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        list.innerHTML = extraDesks
+          .map(
+            (entry, idx) =>
+              `<label><input type="checkbox" data-extra-desk="${idx}" ${
+                entry.enabled ? "checked" : ""
+              } /> ${escapeHtml(entry.desk.name)} <span class="desk-badge">${escapeHtml(
+                entry.desk.template || entry.desk.type || "doc"
+              )}</span></label>`
+          )
+          .join("");
+
+        list.querySelectorAll("[data-extra-desk]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const idx = Number(cb.dataset.extraDesk);
+            if (extraDesks[idx]) {
+              extraDesks[idx].enabled = cb.checked;
+              refreshOutputs();
+            }
+          });
+        });
+      }
+
+      function setSourceStatus(html) {
+        document.getElementById("setupSourceStatus").innerHTML = html;
+      }
+
+      function loadFromConfig(cfg) {
+        if (!cfg || typeof cfg !== "object") {
+          resetToStarter();
+          return;
+        }
+
+        const site = cfg.site || {};
+        setVal("cfgTitle", site.title || "The Morning Chronicle");
+        setVal("cfgReader", site.readerName || "Alex");
+        setVal("cfgCity", site.city || "San Francisco");
+        ensureLocaleOption(site.locale || "en-US");
+        setVal(
+          "cfgDrive",
+          PB.isValidDriveId(PB.extractFolderId(site.driveFolderUrl))
+            ? site.driveFolderUrl
+            : ""
+        );
+        setVal("cfgAccent", site.accentColor || "#b5381b");
+
+        const desks = Array.isArray(cfg.desks) ? cfg.desks : [];
+        loadedDesksBySlot = {};
+        extraDesks = [];
+
+        const matched = new Set();
+        const takeFirst = (slot, pred) => {
+          const found = desks.find((d, i) => !matched.has(i) && pred(d));
+          if (found) {
+            matched.add(desks.indexOf(found));
+            loadedDesksBySlot[slot] = found;
+          }
+          return found || null;
+        };
+
+        const dBriefing = takeFirst("briefing", (d) => d.template === "briefing");
+        const dResearch = takeFirst("research", (d) => d.template === "research");
+        const dHealth = takeFirst("health", (d) => d.template === "health");
+        const dEvents = takeFirst("events", (d) => d.type === "events-sheet");
+        const dPulse = takeFirst("pulse", (d) => d.type === "pulse-sheet");
+        const dCustom = takeFirst(
+          "custom",
+          (d) => (d.type || "doc") === "doc" && (d.template || "editorial") === "editorial"
+        );
+
+        desks.forEach((d, i) => {
+          if (!matched.has(i)) {
+            extraDesks.push({ enabled: true, desk: d });
+          }
+        });
+
+        setChecked("enBriefing", Boolean(dBriefing));
+        setVal("briefingName", dBriefing ? dBriefing.name : "Morning Briefing");
+        setVal("briefingDoc", dBriefing && PB.isValidDriveId(dBriefing.docId) ? dBriefing.docId : "");
+
+        setChecked("enResearch", Boolean(dResearch));
+        setVal("researchName", dResearch ? dResearch.name : "Weekly Research");
+        setVal("researchDoc", dResearch && PB.isValidDriveId(dResearch.docId) ? dResearch.docId : "");
+
+        setChecked("enHealth", Boolean(dHealth));
+        setVal("healthName", dHealth ? dHealth.name : "Health & Longevity");
+        setVal("healthDoc", dHealth && PB.isValidDriveId(dHealth.docId) ? dHealth.docId : "");
+
+        setChecked("enEvents", Boolean(dEvents));
+        setVal("eventsName", dEvents ? dEvents.name : `${site.city || "Local"} Events`);
+        setVal("eventsSheet", dEvents && PB.isValidDriveId(dEvents.sheetId) ? dEvents.sheetId : "");
+
+        setChecked("enPulse", Boolean(dPulse));
+        setVal("pulseBrand", (dPulse && dPulse.brandName) || "Acme");
+        setVal("pulseSheet", dPulse && PB.isValidDriveId(dPulse.sheetId) ? dPulse.sheetId : "");
+        setVal(
+          "pulseCompetitors",
+          dPulse && Array.isArray(dPulse.competitors) && dPulse.competitors.length
+            ? dPulse.competitors.map((c) => c.label || c.key).join(", ")
+            : "Competitor A, Competitor B, Competitor C, Competitor D"
+        );
+
+        setChecked("enCustom", Boolean(dCustom));
+        setVal("customName", dCustom ? dCustom.name : "Climate & Energy");
+        setVal("customDoc", dCustom && PB.isValidDriveId(dCustom.docId) ? dCustom.docId : "");
+
+        renderExtraDesks();
+
+        const manifest = window.BISCOPE_DRIVE_MANIFEST;
+        const manifestCount =
+          manifest && Array.isArray(manifest.files) ? manifest.files.length : 0;
+        const folderId = PB.extractFolderId(site.driveFolderUrl);
+        setSourceStatus(
+          `<strong>Loaded from active <code>config.js</code></strong> · ${desks.length} desks` +
+            (folderId
+              ? ` · Drive folder connected${manifestCount ? ` (${manifestCount} files in manifest)` : ""}`
+              : " · Add your Drive folder URL below")
+        );
+        activePromptId = "__bootstrap__";
+        refreshOutputs();
+      }
+
+      function resetToStarter() {
+        loadedDesksBySlot = {};
+        extraDesks = [];
+        setVal("cfgTitle", "The Morning Chronicle");
+        setVal("cfgReader", "Alex");
+        setVal("cfgCity", "San Francisco");
+        ensureLocaleOption("en-US");
+        setVal("cfgDrive", "");
+        setVal("cfgAccent", "#b5381b");
+        setVal("cfgBeats", "Geopolitics, Markets & AI, Hacker News, Sports");
+
+        setChecked("enBriefing", true);
+        setVal("briefingName", "Morning Briefing");
+        setVal("briefingDoc", "");
+
+        setChecked("enResearch", true);
+        setVal("researchName", "Weekly Research");
+        setVal("researchDoc", "");
+
+        setChecked("enHealth", true);
+        setVal("healthName", "Health & Longevity");
+        setVal("healthDoc", "");
+
+        setChecked("enEvents", true);
+        setVal("eventsName", "Local Events");
+        setVal("eventsSheet", "");
+
+        setChecked("enPulse", true);
+        setVal("pulseBrand", "Acme");
+        setVal("pulseSheet", "");
+        setVal("pulseCompetitors", "Competitor A, Competitor B, Competitor C, Competitor D");
+
+        setChecked("enCustom", false);
+        setVal("customName", "Climate & Energy");
+        setVal("customDoc", "");
+
+        renderExtraDesks();
+        setSourceStatus(
+          `<strong>Starter Template defaults</strong> · Paste your Google Drive Folder URL below to generate <code>config.js</code> and prompts.`
+        );
+        activePromptId = "__bootstrap__";
+        refreshOutputs();
       }
 
       function buildConfigObject() {
@@ -424,71 +710,98 @@
         const optId = (raw) => extractGoogleId(raw, "");
 
         if (checked("enBriefing")) {
+          const base = loadedDesksBySlot.briefing || {};
           const name = val("briefingName") || "Morning Briefing";
           const docId = optId(val("briefingDoc"));
+          const id = base.id || "briefing";
           desks.push({
-            id: "briefing",
+            id,
             type: "doc",
             template: "briefing",
             name,
-            shortName: name,
-            kicker: "World & Morning Dispatch",
-            subtitle: `Daily morning briefing covering ${city} weather, world news, markets, technology, and sports.`,
-            description: "Daily morning briefing, local weather, world news & custom beats.",
-            page: "desk.html?slug=briefing",
+            shortName: base.shortName && base.name === name ? base.shortName : name,
+            kicker: base.kicker || "World & Morning Dispatch",
+            subtitle:
+              base.subtitle ||
+              `Daily morning briefing covering ${city} weather, world news, markets, technology, and sports.`,
+            description:
+              base.description ||
+              "Daily morning briefing, local weather, world news & custom beats.",
+            page: base.page || `desk.html?slug=${id}`,
             ...(docId ? { docId } : {}),
+            ...(base.fallback ? { fallback: base.fallback } : {}),
             weatherLabel: city,
             sanitizeInbox: true,
           });
         }
         if (checked("enResearch")) {
+          const base = loadedDesksBySlot.research || {};
           const name = val("researchName") || "Weekly Research";
           const docId = optId(val("researchDoc"));
+          const id = base.id || "research";
           desks.push({
-            id: "research",
+            id,
             type: "doc",
             template: "research",
             name,
-            shortName: name,
-            kicker: "Science & Technology Desk",
-            subtitle: "Weekly high-impact research papers and long-form essays with keyword search.",
-            description: "Weekly research papers and long-form essays with full-text search.",
-            page: "desk.html?slug=research",
+            shortName: base.shortName && base.name === name ? base.shortName : name,
+            kicker: base.kicker || "Science & Technology Desk",
+            subtitle:
+              base.subtitle ||
+              "Weekly high-impact research papers and long-form essays with keyword search.",
+            description:
+              base.description ||
+              "Weekly research papers and long-form essays with full-text search.",
+            page: base.page || `desk.html?slug=${id}`,
             ...(docId ? { docId } : {}),
+            ...(base.fallback ? { fallback: base.fallback } : {}),
           });
         }
         if (checked("enHealth")) {
+          const base = loadedDesksBySlot.health || {};
           const name = val("healthName") || "Health & Longevity";
           const docId = optId(val("healthDoc"));
+          const id = base.id || "health";
           desks.push({
-            id: "health",
+            id,
             type: "doc",
             template: "health",
             name,
-            shortName: name,
-            kicker: "Vitality & Science Desk",
-            subtitle: "Evidence-based longevity science, clinical studies, and actionable benchmarks.",
-            description: "Evidence-based longevity science and clinical takeaways.",
-            page: "desk.html?slug=health",
+            shortName: base.shortName && base.name === name ? base.shortName : name,
+            kicker: base.kicker || "Vitality & Science Desk",
+            subtitle:
+              base.subtitle ||
+              "Evidence-based longevity science, clinical studies, and actionable benchmarks.",
+            description:
+              base.description ||
+              "Evidence-based longevity science and clinical takeaways.",
+            page: base.page || `desk.html?slug=${id}`,
             ...(docId ? { docId } : {}),
+            ...(base.fallback ? { fallback: base.fallback } : {}),
           });
         }
         if (checked("enEvents")) {
+          const base = loadedDesksBySlot.events || {};
           const name = val("eventsName") || `${city} Events`;
           const sheetId = optId(val("eventsSheet"));
           desks.push({
-            id: "events",
+            id: base.id || "events",
             type: "events-sheet",
             name,
-            shortName: name,
-            kicker: "City Culture & Listings",
-            subtitle: `Curated guide to live concerts, theatre, and sports in ${city} prioritized by zone.`,
-            description: "Interactive live tracker for concerts, theatre, and sports by zone.",
-            page: "events.html",
+            shortName: base.shortName && base.name === name ? base.shortName : name,
+            kicker: base.kicker || "City Culture & Listings",
+            subtitle:
+              base.subtitle ||
+              `Curated guide to live concerts, theatre, and sports in ${city} prioritized by zone.`,
+            description:
+              base.description ||
+              "Interactive live tracker for concerts, theatre, and sports by zone.",
+            page: base.page || "events.html",
             ...(sheetId ? { sheetId } : {}),
-            gid: "0",
+            gid: base.gid || "0",
+            ...(base.fallback ? { fallback: base.fallback } : {}),
             city,
-            zones: [
+            zones: base.zones || [
               { match: "Priority 1", shortLabel: "P1 · Nearby", label: "Priority 1 · Nearby" },
               { match: "Priority 2", shortLabel: "P2 · Central", label: "Priority 2 · Central" },
               { match: "Priority 3", shortLabel: "P3 · Metro", label: "Priority 3 · Metro" },
@@ -496,6 +809,7 @@
           });
         }
         if (checked("enPulse")) {
+          const base = loadedDesksBySlot.pulse || {};
           const brand = val("pulseBrand") || "Acme";
           const sheetId = optId(val("pulseSheet"));
           const colors = ["#6d28d9", "#9a5204", "#166534", "#1e40af"];
@@ -510,22 +824,28 @@
               color: colors[i % colors.length],
             }));
           desks.push({
-            id: "pulse",
+            id: base.id || "pulse",
             type: "pulse-sheet",
             name: `${brand} Pulse`,
             shortName: `${brand} Pulse`,
-            kicker: "Market & Sentiment Intelligence",
-            subtitle: `Daily organic sentiment, themes, and competitor benchmarking for ${brand}.`,
-            description: "Market intelligence, sentiment trends & competitor tracking.",
-            page: "postman-pulse.html",
+            kicker: base.kicker || "Market & Sentiment Intelligence",
+            subtitle:
+              base.subtitle ||
+              `Daily organic sentiment, themes, and competitor benchmarking for ${brand}.`,
+            description:
+              base.description ||
+              "Market intelligence, sentiment trends & competitor tracking.",
+            page: base.page || "postman-pulse.html",
             ...(sheetId ? { sheetId } : {}),
+            ...(base.fallback ? { fallback: base.fallback } : {}),
             brandName: brand,
             competitors: comps,
           });
         }
         if (checked("enCustom")) {
+          const base = loadedDesksBySlot.custom || {};
           const name = val("customName") || "Custom Topic";
-          const id = slugify(name);
+          const id = base.id && base.name === name ? base.id : slugify(name);
           const docId = optId(val("customDoc"));
           desks.push({
             id,
@@ -533,12 +853,16 @@
             template: "editorial",
             name,
             shortName: name,
-            kicker: "Special Desk",
-            subtitle: `Live-synced editorial briefings for ${name}.`,
-            description: `Curated briefings and analysis on ${name}.`,
-            page: `desk.html?slug=${id}`,
+            kicker: base.kicker || "Special Desk",
+            subtitle: base.subtitle || `Live-synced editorial briefings for ${name}.`,
+            description: base.description || `Curated briefings and analysis on ${name}.`,
+            page: base.page || `desk.html?slug=${id}`,
             ...(docId ? { docId } : {}),
           });
+        }
+
+        for (const extra of extraDesks) {
+          if (extra.enabled) desks.push(extra.desk);
         }
 
         const docIds = desks.filter((d) => d.type === "doc").map((d) => d.id);
@@ -564,51 +888,85 @@
         };
       }
 
-      function buildPromptText(kind) {
-        const reader = val("cfgReader") || "Alex";
-        const city = val("cfgCity") || "San Francisco";
-        const beats = (val("cfgBeats") || "Geopolitics, Markets & AI, Hacker News, Sports")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const brand = val("pulseBrand") || "Acme";
-        const comps = val("pulseCompetitors")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .slice(0, 4);
+      function getEffectiveManifest(cfg) {
+        const rawManifest = window.BISCOPE_DRIVE_MANIFEST;
+        if (!rawManifest) return null;
+        const formFolderId = PB.extractFolderId(cfg && cfg.site && cfg.site.driveFolderUrl);
+        if (formFolderId && rawManifest.folderId && formFolderId !== rawManifest.folderId) {
+          return null;
+        }
+        return rawManifest;
+      }
 
-        if (kind === "briefing") {
-          const docName = val("briefingName") || "Morning Briefing";
-          const beatBlocks = beats
-            .map(
-              (b, i) =>
-                `### ${b}\n\n* ${i === 0 ? "**Lead Editorial — [Headline] (**[Source](https://...)): 4–5 sentence analytical lead story." : "**[Story 1 Headline] (**[Source](https://...)): 3–4 sentences with concrete facts."}\n* **[Story 2 Headline] (**[Source](https://...)): 3–4 sentences.\n* **[Story 3 Headline] (**[Source](https://...)): 3–4 sentences.`
-            )
-            .join("\n\n");
-          return `You are my personal morning newspaper editor. Research today's latest news (last 24 hours) and replace the entire contents of my Google Doc titled "${docName}" with today's briefing using this exact Markdown structure:\n\n### Good Morning, ${reader}!\n\n**[Weekday, DD Month YYYY | HH:MM AM — ${city}]**\n\n* **Local Weather**: Concise forecast for ${city} today (high/low, conditions) with source links.\n* **Global Overview**: 2–3 sentence synthesis of today's top developments with source links.\n\n${beatBlocks}\n\n### Health & Longevity\n\n* **[Recent Study 1] (**[Source](https://...)): 2–3 sentences with concrete findings.\n* **[Recent Study 2] (**[Source](https://...)): 2–3 sentences.`;
+      function getPromptOptions() {
+        return {
+          readerName: val("cfgReader") || "Alex",
+          beats: val("cfgBeats") || "Geopolitics, Markets & AI, Hacker News, Sports",
+        };
+      }
+
+      function renderPrompts(cfg) {
+        const manifest = getEffectiveManifest(cfg);
+        const entries = PB.buildAllPrompts(cfg, manifest, getPromptOptions());
+        if (!entries.some((e) => e.id === activePromptId)) {
+          activePromptId = entries[0] ? entries[0].id : "__bootstrap__";
         }
-        if (kind === "research") {
-          const docName = val("researchName") || "Weekly Research";
-          return `You are my weekly research editor. Find the 5–6 highest-impact research papers and 3–4 deep long-form essays from the past 7 days and replace the contents of my Google Doc titled "${docName}" using:\n\n# Weekly Research Digest: Week Ending [Month DD, YYYY]\n\n# Part 1: High-Impact Research Papers\n\n## 1. [Paper Title]\n* **Authors / Institution:** ...\n* **Published:** [Date] · **Link:** [arXiv](https://...)\n### Executive Summary\n...\n### Methodology & Key Findings\n* ...\n\n# Part 2: Deep Long-Form Articles & Essays\n\n## 1. [Essay Title]\n* **Author / Publication:** ...\n* **Published:** [Date] · **Link:** [Read Essay](https://...)\n### Core Thesis\n...\n### Key Takeaways\n* ...`;
+
+        const tabsEl = document.getElementById("promptTabs");
+        tabsEl.innerHTML = entries
+          .map(
+            (e) =>
+              `<button type="button" class="desk-pill${
+                e.id === activePromptId ? " active" : ""
+              }" data-prompt-id="${escapeHtml(e.id)}">${escapeHtml(
+                e.shortTitle
+              )}</button>`
+          )
+          .join("");
+
+        tabsEl.querySelectorAll("[data-prompt-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activePromptId = btn.dataset.promptId;
+            renderPrompts(buildConfigObject());
+          });
+        });
+
+        const current = entries.find((e) => e.id === activePromptId) || entries[0];
+        const metaEl = document.getElementById("promptMeta");
+        if (current) {
+          const typeLabel =
+            current.kind === "bootstrap"
+              ? "Drive Setup"
+              : current.kind === "sheet"
+              ? "Google Sheet"
+              : "Google Doc";
+          const parts = [
+            `<span><strong>${escapeHtml(typeLabel)}:</strong> ${escapeHtml(current.targetTitle)}</span>`,
+          ];
+          if (current.targetUrl && current.kind !== "bootstrap") {
+            parts.push(
+              `<a href="${escapeHtml(current.targetUrl)}" target="_blank" rel="noopener noreferrer">Open File ↗</a>`
+            );
+          }
+          if (current.folderUrl) {
+            parts.push(
+              `<a href="${escapeHtml(current.folderUrl)}" target="_blank" rel="noopener noreferrer">Drive Folder ↗</a>`
+            );
+          }
+          parts.push(`<span>Cadence: ${escapeHtml(current.cadence)}</span>`);
+          metaEl.innerHTML = parts.join("");
+          document.getElementById("promptOutput").value = current.prompt;
+        } else {
+          metaEl.innerHTML = "";
+          document.getElementById("promptOutput").value = "";
         }
-        if (kind === "health") {
-          const docName = val("healthName") || "Health & Longevity";
-          return `You are an evidence-based preventive medicine editor. Select 3 recent peer-reviewed studies or meta-analyses and replace my Google Doc titled "${docName}" using:\n\n# VITALITY & LONGEVITY DIGEST\n**Edition Date:** [Month DD, YYYY] · Evidence-Based Science Review\n\n# FEATURE ARTICLE 1: [CATEGORY]\n## [[Study Title]](https://pubmed.ncbi.nlm.nih.gov/...)\n**Source:** [Journal, Year]\n* **The Study:** ...\n* **Key Findings:** ...\n* **Actionable Protocol:** ...\n\n(Repeat for FEATURE ARTICLE 2 and FEATURE ARTICLE 3)\n\n# ACTIONABLE LONGEVITY SUMMARY\n| Domain | Biomarker / Habit | Evidence-Based Target | Primary Study |\n| :--- | :--- | :--- | :--- |`;
-        }
-        if (kind === "events") {
-          const sheetName = val("eventsName") || `${city} Events`;
-          return `Search major ticketing sites for notable upcoming live Music, Plays/Theatre, and Sports events in ${city} over the next 45 days and update my Google Sheet titled "${sheetName}".\n\nRemove past events, keep existing upcoming rows (preserving Added At), and add newly found events using these exact Row 1 headers:\nPriority Zone | Event Name | Category | Date | Time | Venue | Locality | Summary | Booking Link | Added At\n\nUse Priority 1 - Nearby, Priority 2 - Central, or Priority 3 - Metro; Category starting with "Music - ", "Plays - ", or "Sports - "; Date as YYYY-MM-DD; and Added At as ISO-8601 timestamp.`;
-        }
-        const compKeys = comps.map((c) => `${slugify(c).replace(/-/g, "_")}_score`).join(" | ");
-        return `You are a market intelligence analyst tracking organic public sentiment for ${brand} vs. ${comps.join(", ")} across News & Blogs, Developer/User Communities, Review Sites, and Social & Video.\n\nAppend ONE row for today (YYYY-MM-DD) to my Google Sheet titled "${brand} Pulse History" with exact columns:\ndate | overall_score | mentions_count | confidence | pos_pct | neu_pct | neg_pct | news_blogs_score | dev_communities_score | review_sites_score | social_video_score | ${compKeys} | doing_well_json | doing_poorly_json | mentions_json\n\nEnsure doing_well_json, doing_poorly_json, and mentions_json are valid single-line JSON arrays with verified URLs.`;
       }
 
       function refreshOutputs() {
         const cfg = buildConfigObject();
         document.getElementById("configOutput").value =
           "window.BISCOPE_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n";
-        document.getElementById("promptOutput").value = buildPromptText(activePrompt);
+        renderPrompts(cfg);
       }
 
       document.querySelectorAll("input, select").forEach((el) => {
@@ -616,15 +974,15 @@
         el.addEventListener("change", refreshOutputs);
       });
 
-      document.querySelectorAll("[data-prompt]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activePrompt = btn.dataset.prompt;
-          document.querySelectorAll("[data-prompt]").forEach((b) =>
-            b.classList.toggle("active", b === btn)
-          );
-          refreshOutputs();
-        });
+      document.getElementById("loadActiveConfigBtn").addEventListener("click", () => {
+        if (window.BISCOPE_CONFIG) {
+          loadFromConfig(window.BISCOPE_CONFIG);
+        } else {
+          resetToStarter();
+        }
       });
+
+      document.getElementById("resetStarterBtn").addEventListener("click", resetToStarter);
 
       document.getElementById("copyConfigBtn").addEventListener("click", async () => {
         try {
@@ -660,7 +1018,42 @@
         }
       });
 
-      refreshOutputs();
+      document.getElementById("copyAllPromptsBtn").addEventListener("click", async () => {
+        const cfg = buildConfigObject();
+        const md = PB.formatAllPromptsMarkdown(cfg, getEffectiveManifest(cfg), getPromptOptions());
+        try {
+          await navigator.clipboard.writeText(md);
+          document.getElementById("promptCopyStatus").textContent = "All prompts copied!";
+          setTimeout(() => (document.getElementById("promptCopyStatus").textContent = ""), 2500);
+        } catch {
+          // Fallback no-op if clipboard unavailable
+        }
+      });
+
+      document.getElementById("downloadPromptsBtn").addEventListener("click", () => {
+        const cfg = buildConfigObject();
+        const md = PB.formatAllPromptsMarkdown(cfg, getEffectiveManifest(cfg), getPromptOptions());
+        const blob = new Blob([md], { type: "text/markdown" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "biscope-prompts.md";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Auto-hydrate from active config.js if configured; otherwise start from starter defaults
+      const activeCfg = window.BISCOPE_CONFIG;
+      const hasActiveConfig =
+        activeCfg &&
+        ((activeCfg.desks && activeCfg.desks.length > 0) ||
+          PB.isValidDriveId(PB.extractFolderId(activeCfg.site && activeCfg.site.driveFolderUrl)));
+
+      if (hasActiveConfig) {
+        loadFromConfig(activeCfg);
+      } else {
+        resetToStarter();
+      }
     })();
   </script>
 </body>
