@@ -35,7 +35,7 @@ Click **Use this template** (or **Fork**) on `pranavtiwari/biscope-template` to 
 ### 3. Configure `config.js` (Right in GitHub — No Git or Doc IDs Needed)
 Choose whichever method you prefer:
 - **Option A — Interactive Setup Wizard (Easiest):**
-  1. Open [biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html) *(runs 100% in your browser—nothing is sent to a server)*.
+  1. Open [biscope-template.primegraph.in/setup.html](https://biscope-template.primegraph.in/setup.html) *(runs 100% in your browser—nothing is sent to a server)*.
   2. Fill in your publication name, city, and paste your **Google Drive Folder URL** (no individual Doc/Sheet IDs needed!), then click **Copy `config.js`**.
   3. In your GitHub repo, open [`config.js`](config.js) → click the **Edit (pencil) icon** → select all & paste → click **Commit changes**.
 - **Option B — Manual Edit on GitHub:** Copy [`config.example.js`](config.example.js) into [`config.js`](config.js) using GitHub's **Edit (pencil) icon**, paste your `driveFolderUrl`, adjust your desk names, and click **Commit changes**.
@@ -48,7 +48,7 @@ Choose whichever method you prefer:
 3. Your newspaper will be live in ~1 minute at `https://<your-username>.github.io/<your-repo-name>/` (or your custom domain if you add your own `CNAME`).
 
 ### 5. Automate Content With Gemini Scheduled Tasks
-Open [`prompts/README.md`](prompts/README.md) (or copy pre-filled prompts from [setup.html](https://biscope.primegraph.in/setup.html)) and schedule each prompt as a **Gemini Scheduled Action** with the Google Workspace / Drive extension enabled:
+Open [`prompts/README.md`](prompts/README.md) (or copy pre-filled prompts from [setup.html](https://biscope-template.primegraph.in/setup.html)) and schedule each prompt as a **Gemini Scheduled Action** with the Google Workspace / Drive extension enabled:
 
 | Desk | Prompt Template | Target | Recommended Cadence |
 | :--- | :--- | :--- | :--- |
