@@ -5,60 +5,164 @@
 (function () {
   "use strict";
 
-  const DRIVE_FOLDER_URL =
-    "https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing";
+  const DEFAULT_CONFIG = {
+    site: {
+      title: "The Primegraph Chronicle",
+      motto: "World Dispatch · Markets · AI Research · Vitality · Bengaluru · Postman Pulse",
+      editionLabel: "Bengaluru Edition",
+      city: "Bengaluru",
+      locale: "en-IN",
+      accentColor: "#b5381b",
+      driveFolderUrl:
+        "https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing",
+    },
+    frontPage: {
+      leadDesk: "biscope",
+      secondaryDesk: "portfolio",
+      featureDesks: ["ai-research", "health", "events"],
+    },
+    desks: [
+      {
+        id: "biscope",
+        type: "doc",
+        template: "briefing",
+        name: "Biscope",
+        shortName: "Biscope",
+        kicker: "World & Morning Dispatch",
+        subtitle:
+          "Daily morning briefing covering local weather, world news, markets, tech, security, and sports.",
+        description: "Morning briefing, weather, inbox triage, world news & quick hits.",
+        page: "biscope.html",
+        docId: "1ZjIHclb4JER3OD-4q7EZCxwrLN-YeCSRXax2mvNHBSg",
+        fallback: "data/biscope.md",
+        weatherLabel: "Bengaluru",
+        sanitizeInbox: true,
+      },
+      {
+        id: "portfolio",
+        type: "doc",
+        template: "portfolio",
+        name: "Portfolio Advice",
+        shortName: "Portfolio",
+        kicker: "Markets & Wealth Desk",
+        subtitle: "Market overview, SIP guidance, priority actions & decision table.",
+        description: "Market overview, SIP guidance, priority actions & India decision table.",
+        page: "portfolio.html",
+        docId: "1XunqS69487bkUNgWPVMiPVTXZ55n_NbJ12xFJIq632w",
+        fallback: "data/portfolio-advice.md",
+      },
+      {
+        id: "ai-research",
+        type: "doc",
+        template: "research",
+        name: "AI Research",
+        shortName: "AI Research",
+        kicker: "Science & AI Desk",
+        subtitle: "Weekly high-impact arXiv papers and long-form essays.",
+        description: "Weekly high-impact arXiv papers and long-form AI safety essays.",
+        page: "ai-research.html",
+        docId: "1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM",
+        fallback: "data/ai-research.md",
+      },
+      {
+        id: "health",
+        type: "doc",
+        template: "health",
+        name: "Health & Longevity",
+        shortName: "Health & Longevity",
+        kicker: "Vitality & Science Desk",
+        subtitle: "Evidence-based longevity science and clinical takeaways.",
+        description: "Evidence-based midlife longevity science and clinical takeaways.",
+        page: "health.html",
+        docId: "1nh3z0ZE2rxOr_Pu9zVaWA9ZD6oymBOv-LymugAksQJo",
+        fallback: "data/health-and-longevity.md",
+      },
+      {
+        id: "events",
+        type: "events-sheet",
+        name: "Bengaluru Events",
+        shortName: "Bengaluru Events",
+        kicker: "City Culture & Listings",
+        subtitle: "Interactive live tracker for concerts, theatre, and sports by zone.",
+        description: "Interactive live tracker for concerts, theatre, and sports by zone.",
+        page: "events.html",
+        sheetId: "1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q",
+        gid: "0",
+        fallback: "data/fallback-events.json",
+        city: "Bengaluru",
+      },
+      {
+        id: "postman-pulse",
+        type: "pulse-sheet",
+        name: "Postman Pulse",
+        shortName: "Postman Pulse",
+        kicker: "Developer Market Intelligence",
+        subtitle: "Developer market intelligence, sentiment trends & competitor tracking.",
+        description: "Developer market intelligence, sentiment trends & competitor tracking.",
+        page: "postman-pulse.html",
+        sheetId: "1UjgqkNUpbaKR4rJoFtGwblOtlH7VqoKVMCM7YE4wnvQ",
+        fallback: "data/postman-pulse-fallback.json",
+        brandName: "Postman",
+      },
+    ],
+  };
 
-  const DESKS = {
-    biscope: {
-      slug: "biscope",
-      name: "Biscope",
-      kicker: "WORLD & MORNING DISPATCH",
-      page: "biscope.html",
-      docId: "1ZjIHclb4JER3OD-4q7EZCxwrLN-YeCSRXax2mvNHBSg",
-      fallback: "data/biscope.md",
-      sourceUrl:
-        "https://docs.google.com/document/d/1ZjIHclb4JER3OD-4q7EZCxwrLN-YeCSRXax2mvNHBSg/edit",
-    },
-    portfolio: {
-      slug: "portfolio",
-      name: "Portfolio Advice",
-      kicker: "MARKETS & WEALTH DESK",
-      page: "portfolio.html",
-      docId: "1XunqS69487bkUNgWPVMiPVTXZ55n_NbJ12xFJIq632w",
-      fallback: "data/portfolio-advice.md",
-      sourceUrl:
-        "https://docs.google.com/document/d/1XunqS69487bkUNgWPVMiPVTXZ55n_NbJ12xFJIq632w/edit",
-    },
-    "ai-research": {
-      slug: "ai-research",
-      name: "AI Research",
-      kicker: "SCIENCE & AI DESK",
-      page: "ai-research.html",
-      docId: "1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM",
-      fallback: "data/ai-research.md",
-      sourceUrl:
-        "https://docs.google.com/document/d/1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM/edit",
-    },
-    health: {
-      slug: "health",
-      name: "Health & Longevity",
-      kicker: "VITALITY & SCIENCE DESK",
-      page: "health.html",
-      docId: "1nh3z0ZE2rxOr_Pu9zVaWA9ZD6oymBOv-LymugAksQJo",
-      fallback: "data/health-and-longevity.md",
-      sourceUrl:
-        "https://docs.google.com/document/d/1nh3z0ZE2rxOr_Pu9zVaWA9ZD6oymBOv-LymugAksQJo/edit",
-    },
-    events: {
-      slug: "events",
-      name: "Bengaluru Events",
-      kicker: "CITY CULTURE & LISTINGS",
-      page: "events.html",
-      sheetId: "1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q",
-      fallback: "data/fallback-events.json",
-      sourceUrl:
-        "https://docs.google.com/spreadsheets/d/1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q/edit?gid=0#gid=0",
-    },
+  function normalizeDesk(raw, index) {
+    const slug = raw.id || raw.slug || `desk-${index + 1}`;
+    const type = raw.type || (raw.sheetId ? "events-sheet" : "doc");
+    const isSheet = type !== "doc";
+    const gid = raw.gid || "0";
+    const sourceUrl =
+      raw.sourceUrl ||
+      (isSheet && raw.sheetId
+        ? `https://docs.google.com/spreadsheets/d/${raw.sheetId}/edit${raw.gid ? `?gid=${gid}#gid=${gid}` : ""}`
+        : raw.docId
+          ? `https://docs.google.com/document/d/${raw.docId}/edit`
+          : "");
+    const page =
+      raw.page ||
+      (type === "events-sheet"
+        ? "events.html"
+        : type === "pulse-sheet"
+          ? "postman-pulse.html"
+          : `desk.html?slug=${encodeURIComponent(slug)}`);
+
+    return {
+      ...raw,
+      id: slug,
+      slug,
+      type,
+      template: raw.template || (type === "doc" ? "editorial" : type),
+      name: raw.name || slug,
+      shortName: raw.shortName || raw.name || slug,
+      kicker: raw.kicker || "Editorial Desk",
+      subtitle: raw.subtitle || raw.description || "",
+      description: raw.description || raw.subtitle || "",
+      page,
+      sourceUrl,
+      sectionNum: String(index + 1).padStart(2, "0"),
+    };
+  }
+
+  const RAW_CONFIG = window.BISCOPE_CONFIG || DEFAULT_CONFIG;
+  const SITE = { ...DEFAULT_CONFIG.site, ...(RAW_CONFIG.site || {}) };
+  const DRIVE_FOLDER_URL = SITE.driveFolderUrl || DEFAULT_CONFIG.site.driveFolderUrl;
+  const DESK_LIST = (
+    Array.isArray(RAW_CONFIG.desks) && RAW_CONFIG.desks.length
+      ? RAW_CONFIG.desks
+      : DEFAULT_CONFIG.desks
+  )
+    .filter((d) => d && d.enabled !== false)
+    .map(normalizeDesk);
+
+  const DESKS = {};
+  for (const desk of DESK_LIST) {
+    DESKS[desk.slug] = desk;
+  }
+
+  const FRONT_PAGE_CONFIG = {
+    ...DEFAULT_CONFIG.frontPage,
+    ...(RAW_CONFIG.frontPage || {}),
   };
 
   /* ------------------------------------------------------------------------
@@ -98,7 +202,7 @@
 
   function formatTimeNow() {
     try {
-      return new Intl.DateTimeFormat("en-IN", {
+      return new Intl.DateTimeFormat(SITE.locale || "en-US", {
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
@@ -110,7 +214,7 @@
 
   function formatTodayDateline() {
     try {
-      return new Intl.DateTimeFormat("en-IN", {
+      return new Intl.DateTimeFormat(SITE.locale || "en-US", {
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -657,7 +761,9 @@
     return html;
   }
 
-  function renderBiscopeBroadsheet(md) {
+  function renderBiscopeBroadsheet(md, desk) {
+    const weatherCity = (desk && desk.weatherLabel) || SITE.city || "Local";
+    const sanitizeInbox = !desk || desk.sanitizeInbox !== false;
     const headingLevel = detectBiscopeHeadingLevel(md);
     const sections = splitMarkdownByHeading(md, headingLevel);
     const introSec =
@@ -794,7 +900,7 @@
     if (weatherHtml || globalHtml) {
       html += `<section class="bs-banner-strip" aria-label="Morning briefing strip">`;
       if (weatherHtml) {
-        html += `<div class="bs-banner-cell"><div class="bs-banner-label">Bengaluru Weather</div><div class="bs-banner-value">${weatherHtml}</div></div>`;
+        html += `<div class="bs-banner-cell"><div class="bs-banner-label">${escapeHtml(weatherCity)} Weather</div><div class="bs-banner-value">${weatherHtml}</div></div>`;
       }
       if (globalHtml) {
         html += `<div class="bs-banner-cell"><div class="bs-banner-label">Global Overview</div><div class="bs-banner-value">${globalHtml}</div></div>`;
@@ -822,11 +928,11 @@
       html += `</div>`;
       html += `<aside class="bs-split-right">`;
       if (inboxSec) {
-        const sanitizedInboxHtml = renderSanitizedInboxTriage(inboxSec.body);
+        const inboxHtml = sanitizeInbox ? renderSanitizedInboxTriage(inboxSec.body) : parseMarkdown(inboxSec.body);
         html += `<div class="bs-sidebar-box bs-prose" id="biscope-inbox">`;
         html += `<span class="np-kicker">Personal Desk</span>`;
         html += `<h3 class="bs-headline-md">${escapeHtml(inboxSec.heading)}</h3>`;
-        html += sanitizedInboxHtml;
+        html += inboxHtml;
         html += `</div>`;
       }
       if (healthSec) {
@@ -1349,40 +1455,200 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+     5. GENERIC EDITORIAL Broadsheet Renderer (for custom Google Doc desks)
+     ------------------------------------------------------------------------ */
+
+  function renderEditorialBroadsheet(md) {
+    const level = detectBiscopeHeadingLevel(md);
+    const sections = splitMarkdownByHeading(md, level).filter((s) => s.heading || s.body);
+    if (!sections.length) {
+      return `<div class="bs-prose">${addDropCapToFirstParagraph(parseMarkdown(md))}</div>`;
+    }
+
+    const indexItems = sections
+      .filter((s) => s.heading)
+      .map((s, idx) => ({
+        id: `ed-sec-${idx + 1}-${slugify(s.heading)}`,
+        label: shortenNavLabel(s.heading),
+      }));
+
+    let html = renderIndexBar(indexItems);
+    const lead = sections[0];
+    const rest = sections.slice(1);
+
+    html += `<article class="bs-prose" id="ed-sec-1-${slugify(lead.heading || "lead")}">`;
+    if (lead.heading) {
+      html += `<h2 class="bs-headline-xl">${escapeHtml(lead.heading)}</h2>`;
+    }
+    html += addDropCapToFirstParagraph(parseMarkdown(lead.body));
+    html += `</article>`;
+
+    rest.forEach((sec, idx) => {
+      const id = `ed-sec-${idx + 2}-${slugify(sec.heading || "section")}`;
+      html += renderBiscopeTopicDesk(sec, id);
+    });
+
+    return html;
+  }
+
   function hydrateDateline() {
     const el = document.getElementById("npEditionDate");
     if (el) el.textContent = formatTodayDateline();
+  }
+
+  function isPlaceholderId(id) {
+    return !id || /^YOUR_/i.test(String(id).trim());
+  }
+
+  function hydrateSiteChrome(activeSlug) {
+    hydrateDateline();
+
+    // Optional custom accent color
+    if (SITE.accentColor && document.documentElement && document.documentElement.style) {
+      document.documentElement.style.setProperty("--vermilion", SITE.accentColor);
+    }
+
+    if (!document.querySelector) return;
+
+    // Masthead title, motto, edition label, desk count
+    const titleEl = document.querySelector(".np-title");
+    if (titleEl && SITE.title) titleEl.textContent = SITE.title;
+
+    const mottoEl = document.querySelector(".np-motto");
+    if (mottoEl && SITE.motto) mottoEl.textContent = SITE.motto;
+
+    const leftEarStrong = document.querySelector(".np-masthead-grid .np-ear:first-child strong");
+    if (leftEarStrong && SITE.editionLabel) leftEarStrong.textContent = SITE.editionLabel;
+
+    const rightEarStrong = document.querySelector(".np-ear-right strong");
+    const rightEarSpan = document.querySelector(".np-ear-right span");
+    const activeDesk = activeSlug && activeSlug !== "front-page" ? DESKS[activeSlug] : null;
+    if (activeDesk) {
+      if (rightEarStrong) rightEarStrong.textContent = `Section ${activeDesk.sectionNum}`;
+      if (rightEarSpan) rightEarSpan.textContent = activeDesk.kicker;
+      if (document.title !== undefined) {
+        document.title = `${activeDesk.name} — ${SITE.title}`;
+      }
+    } else if (activeSlug === "front-page") {
+      if (rightEarStrong) {
+        rightEarStrong.textContent = `${DESK_LIST.length} Live ${DESK_LIST.length === 1 ? "Desk" : "Desks"}`;
+      }
+      if (document.title !== undefined) {
+        document.title = `${SITE.title} — Personal Live Newspaper`;
+      }
+    }
+
+    // Dynamic sticky navigation bar
+    const navEl = document.querySelector(".np-nav");
+    if (navEl) {
+      const navParts = [
+        `<a class="np-nav-link${activeSlug === "front-page" ? " active" : ""}" href="index.html"${activeSlug === "front-page" ? ' aria-current="page"' : ""}>Front Page</a>`,
+      ];
+      for (const desk of DESK_LIST) {
+        const isActive = activeSlug === desk.slug;
+        navParts.push(
+          `<span class="np-nav-sep" aria-hidden="true">·</span>` +
+            `<a class="np-nav-link${isActive ? " active" : ""}" href="${escapeHtml(desk.page)}"${isActive ? ' aria-current="page"' : ""}>${escapeHtml(desk.shortName)}</a>`
+        );
+      }
+      navEl.innerHTML = navParts.join("");
+    }
+
+    // Dynamic footer links & brand
+    const footerLinksEl = document.querySelector(".np-footer-links");
+    if (footerLinksEl) {
+      footerLinksEl.innerHTML =
+        `<a href="index.html">Front Page</a>` +
+        DESK_LIST.map(
+          (desk) => `<a href="${escapeHtml(desk.page)}">${escapeHtml(desk.shortName)}</a>`
+        ).join("");
+    }
+
+    const footerStrong = document.querySelector(".np-footer-inner strong");
+    if (footerStrong && SITE.title) footerStrong.textContent = SITE.title;
+
+    // Update Google Drive folder links
+    if (DRIVE_FOLDER_URL && document.querySelectorAll) {
+      document.querySelectorAll('a[href*="drive.google.com/drive/folders"]').forEach((a) => {
+        a.href = DRIVE_FOLDER_URL;
+      });
+    }
+
+    // Hydrate active desk header & source links (used on desk.html and named doc pages)
+    if (activeDesk) {
+      const kickerEl = document.getElementById("deskKicker") || document.querySelector(".desk-header .np-kicker");
+      const deskTitleEl = document.getElementById("deskTitle") || document.querySelector(".desk-header .desk-title");
+      const deskSubEl = document.getElementById("deskSubtitle") || document.querySelector(".desk-header .desk-subtitle");
+      if (kickerEl) kickerEl.textContent = activeDesk.kicker;
+      if (deskTitleEl) deskTitleEl.textContent = activeDesk.name;
+      if (deskSubEl && activeDesk.subtitle) deskSubEl.textContent = activeDesk.subtitle;
+
+      if (activeDesk.sourceUrl) {
+        const openBtn = document.getElementById("npOpenDocLink") || document.querySelector(".np-utility-right a.np-btn-subtle");
+        if (openBtn) openBtn.href = activeDesk.sourceUrl;
+        const footerSource = document.querySelector(".np-footer-inner a[target='_blank']");
+        if (footerSource) {
+          footerSource.href = activeDesk.sourceUrl;
+          footerSource.textContent = `${activeDesk.name} (${activeDesk.type === "doc" ? "Google Docs" : "Google Sheets"})`;
+        }
+      }
+    }
   }
 
   /* ------------------------------------------------------------------------
      Document Desk Page Controller (Broadsheet Mode)
      ------------------------------------------------------------------------ */
 
-  async function initDocPage(slug) {
-    hydrateDateline();
-    const desk = DESKS[slug];
+  async function initDocPage(explicitSlug) {
+    let slug = explicitSlug;
+    if (!slug && typeof window.location !== "undefined") {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        slug = params.get("slug") || "";
+      } catch {
+        slug = "";
+      }
+    }
+    if (!slug) {
+      const firstDoc = DESK_LIST.find((d) => d.type === "doc");
+      slug = firstDoc ? firstDoc.slug : "biscope";
+    }
+
+    const desk = DESKS[slug] || DESK_LIST.find((d) => d.template === slug) || DESK_LIST[0];
     if (!desk) return;
+
+    hydrateSiteChrome(desk.slug);
 
     const containerEl = document.getElementById("broadsheetContent") || document.getElementById("editorialArticle");
     const toolbarEl = document.getElementById("deskToolbar");
     const refreshBtn = document.getElementById("npRefreshBtn");
 
     function renderBroadsheetContent(md) {
-      if (slug === "biscope") {
-        containerEl.innerHTML = renderBiscopeBroadsheet(md);
-      } else if (slug === "portfolio") {
+      const tpl = desk.template || desk.slug;
+      if (tpl === "briefing" || tpl === "biscope") {
+        containerEl.innerHTML = renderBiscopeBroadsheet(md, desk);
+      } else if (tpl === "portfolio") {
         containerEl.innerHTML = renderPortfolioBroadsheet(md);
         const tableToolbar = document.getElementById("portfolioTableToolbar") || toolbarEl;
         enhancePortfolioTables(containerEl, tableToolbar);
-      } else if (slug === "ai-research") {
+      } else if (tpl === "research" || tpl === "ai-research") {
         const res = renderAiResearchBroadsheet(md, toolbarEl);
         containerEl.innerHTML = res.html;
         wireAiResearchToolbar(containerEl, toolbarEl, res.papersCount, res.essaysCount);
-      } else if (slug === "health") {
+      } else if (tpl === "health") {
         containerEl.innerHTML = renderHealthBroadsheet(md);
       } else {
-        containerEl.innerHTML = `<div class="bs-prose">${parseMarkdown(md)}</div>`;
+        containerEl.innerHTML = renderEditorialBroadsheet(md);
       }
+    }
+
+    if (isPlaceholderId(desk.docId) && !desk.fallback) {
+      setSyncState("fallback", "Setup required");
+      if (containerEl) {
+        containerEl.innerHTML = `<div class="bs-sidebar-box bs-prose"><span class="np-kicker">Configuration Needed</span><h3 class="bs-headline-md">Connect your Google Doc for ${escapeHtml(desk.name)}</h3><p>Add your Google Doc ID in <code>config.js</code> (or use the <a href="setup.html">Interactive Setup Wizard</a>) and set the document sharing to <strong>Anyone with the link → Viewer</strong>.</p></div>`;
+      }
+      return;
     }
 
     async function loadDesk(forceLive) {
@@ -1409,7 +1675,7 @@
       } catch (err) {
         setSyncState("fallback", "Offline snapshot");
         if (!containerEl.dataset.rendered) {
-          containerEl.innerHTML = `<p>Could not load ${escapeHtml(desk.name)}. <a href="${desk.sourceUrl}" target="_blank" rel="noopener noreferrer">Open source document directly</a>.</p>`;
+          containerEl.innerHTML = `<p>Could not load ${escapeHtml(desk.name)}. <a href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source document directly</a>.</p>`;
         }
       } finally {
         if (refreshBtn) refreshBtn.disabled = false;
@@ -1757,30 +2023,206 @@
     }
   }
 
+  function renderFrontPageDirectory() {
+    if (!document.querySelector) return;
+    const grid = document.querySelector(".fp-directory-grid");
+    if (!grid) return;
+    grid.innerHTML = DESK_LIST.map((desk) => {
+      const kind = desk.type === "doc" ? "DOC" : "SHEET";
+      return `
+        <a class="fp-dir-card" href="${escapeHtml(desk.page)}">
+          <span class="fp-dir-num">SECTION ${escapeHtml(desk.sectionNum)} · ${kind}</span>
+          <span class="fp-dir-name">${escapeHtml(desk.name)}</span>
+          <span class="fp-dir-desc">${escapeHtml(desk.description)}</span>
+        </a>
+      `;
+    }).join("");
+  }
+
+  function hydrateFrontPageSlots(slots) {
+    if (!document.querySelector) return;
+
+    // Lead column links & weather label
+    if (slots.lead) {
+      const card = document.querySelector('[data-fp-desk="biscope"]');
+      if (card) {
+        const kicker = card.querySelector(".np-kicker");
+        const headlineLink = document.getElementById("fpBiscopeHeadline");
+        const weatherLabel = card.querySelector(".fp-weather-label");
+        const cta = card.querySelector(".fp-cta");
+        if (kicker) kicker.textContent = `Lead Dispatch · ${slots.lead.name}`;
+        if (headlineLink) headlineLink.href = slots.lead.page;
+        if (weatherLabel) weatherLabel.textContent = slots.lead.weatherLabel || SITE.city || "Local";
+        if (cta) {
+          cta.href = slots.lead.page;
+          cta.innerHTML = `Read full ${escapeHtml(slots.lead.shortName)} briefing <span aria-hidden="true">→</span>`;
+        }
+      }
+    }
+
+    // Secondary column (Portfolio or any other configured secondary desk)
+    const secCard = document.querySelector('[data-fp-desk="portfolio"]');
+    if (secCard && slots.secondary) {
+      const kicker = secCard.querySelector(".np-kicker");
+      const headlineLink = document.getElementById("fpPortfolioHeadline");
+      const marketBox = secCard.querySelector(".fp-market-box");
+      const cta = secCard.querySelector(".fp-cta");
+      const isPortfolio = slots.secondary.template === "portfolio";
+      if (kicker) kicker.textContent = `${slots.secondary.kicker} · ${slots.secondary.name}`;
+      if (headlineLink) headlineLink.href = slots.secondary.page;
+      if (marketBox) marketBox.classList.toggle("hidden", !isPortfolio);
+      if (cta) {
+        cta.href = slots.secondary.page;
+        cta.innerHTML = `Open ${escapeHtml(slots.secondary.name)} <span aria-hidden="true">→</span>`;
+      }
+    } else if (secCard && !slots.secondary) {
+      secCard.classList.add("hidden");
+    }
+
+    // AI / Research column
+    const aiCard = document.querySelector('[data-fp-desk="ai-research"]');
+    if (aiCard && slots.research) {
+      const kicker = aiCard.querySelector(".np-kicker");
+      const headlineLink = document.getElementById("fpAiHeadline");
+      const cta = aiCard.querySelector(".fp-cta");
+      if (kicker) kicker.textContent = slots.research.kicker;
+      if (headlineLink) headlineLink.href = slots.research.page;
+      if (cta) {
+        cta.href = slots.research.page;
+        cta.innerHTML = `Read ${escapeHtml(slots.research.shortName)} <span aria-hidden="true">→</span>`;
+      }
+    } else if (aiCard && !slots.research) {
+      aiCard.classList.add("hidden");
+    }
+
+    // Health column
+    const healthCard = document.querySelector('[data-fp-desk="health"]');
+    if (healthCard && slots.health) {
+      const kicker = healthCard.querySelector(".np-kicker");
+      const headlineLink = document.getElementById("fpHealthHeadline");
+      const cta = healthCard.querySelector(".fp-cta");
+      if (kicker) kicker.textContent = slots.health.kicker;
+      if (headlineLink) headlineLink.href = slots.health.page;
+      if (cta) {
+        cta.href = slots.health.page;
+        cta.innerHTML = `Read ${escapeHtml(slots.health.shortName)} <span aria-hidden="true">→</span>`;
+      }
+    } else if (healthCard && !slots.health) {
+      healthCard.classList.add("hidden");
+    }
+
+    // Events column
+    const eventsCard = document.querySelector('[data-fp-desk="events"]');
+    if (eventsCard && slots.events) {
+      const kicker = eventsCard.querySelector(".np-kicker");
+      const headlineLink = eventsCard.querySelector(".fp-headline-md a");
+      const cta = eventsCard.querySelector(".fp-cta");
+      if (kicker) kicker.textContent = slots.events.kicker;
+      if (headlineLink) {
+        headlineLink.href = slots.events.page;
+        headlineLink.textContent = `${slots.events.name}: Live Concerts, Theatre & Sports`;
+      }
+      if (cta) {
+        cta.href = slots.events.page;
+        cta.innerHTML = `Open ${escapeHtml(slots.events.shortName)} Guide <span aria-hidden="true">→</span>`;
+      }
+    } else if (eventsCard && !slots.events) {
+      eventsCard.classList.add("hidden");
+    }
+  }
+
+  function renderGenericSecondaryDoc(md, desk) {
+    const tpl = desk.template;
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val) {
+        el.textContent = val;
+        if (el.classList) el.classList.remove("fp-loading-copy");
+      }
+    };
+    const list = document.getElementById("fpPortfolioActions");
+
+    if (tpl === "research" || tpl === "ai-research") {
+      const ai = extractAiSummary(md);
+      set("fpPortfolioHeadline", ai.leadPaper);
+      set("fpPortfolioDate", ai.edition || desk.name);
+      set("fpPortfolioSummary", `${ai.paperCount} research papers and ${ai.essayCount} long-form essays in this edition.`);
+      if (list && ai.highlights.length) {
+        list.innerHTML = ai.highlights.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      }
+    } else if (tpl === "health") {
+      const h = extractHealthSummary(md);
+      set("fpPortfolioHeadline", h.leadArticle);
+      set("fpPortfolioDate", h.edition || desk.name);
+      set("fpPortfolioSummary", desk.subtitle || "Evidence-based longevity science and clinical benchmarks.");
+      if (list && h.articles.length) {
+        list.innerHTML = h.articles.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      }
+    } else {
+      const level = detectBiscopeHeadingLevel(md);
+      const secs = splitMarkdownByHeading(md, level).filter((s) => s.heading || s.body);
+      const first = secs[0];
+      set("fpPortfolioHeadline", (first && first.heading) || desk.name);
+      set("fpPortfolioDate", formatTodayDateline());
+      set("fpPortfolioSummary", truncateExcerpt(stripMarkdown((first && first.body) || desk.subtitle), 240));
+      if (list && secs.length > 1) {
+        list.innerHTML = secs.slice(1, 4).map((s) => `<li><strong>${escapeHtml(s.heading || "Highlight")}</strong></li>`).join("");
+      }
+    }
+    markDeskLoaded("portfolio");
+  }
+
   async function initFrontPage() {
-    hydrateDateline();
+    hydrateSiteChrome("front-page");
+    renderFrontPageDirectory();
+
     const refreshBtn = document.getElementById("npRefreshBtn");
-    const docKeys = ["biscope", "portfolio", "ai-research", "health"];
+    const slots = {
+      lead:
+        DESKS[FRONT_PAGE_CONFIG.leadDesk] ||
+        DESK_LIST.find((d) => d.template === "briefing") ||
+        DESK_LIST.find((d) => d.type === "doc"),
+      secondary:
+        DESKS[FRONT_PAGE_CONFIG.secondaryDesk] ||
+        DESK_LIST.find((d) => d.template === "portfolio"),
+      research: DESK_LIST.find((d) => d.template === "research" && d !== DESKS[FRONT_PAGE_CONFIG.secondaryDesk]),
+      health: DESK_LIST.find((d) => d.template === "health" && d !== DESKS[FRONT_PAGE_CONFIG.secondaryDesk]),
+      events: DESK_LIST.find((d) => d.type === "events-sheet"),
+    };
+
+    hydrateFrontPageSlots(slots);
+
+    const slotEntries = [
+      slots.lead ? { slot: "biscope", desk: slots.lead } : null,
+      slots.secondary && slots.secondary.type === "doc" ? { slot: "portfolio", desk: slots.secondary } : null,
+      slots.research ? { slot: "ai-research", desk: slots.research } : null,
+      slots.health ? { slot: "health", desk: slots.health } : null,
+    ].filter(Boolean);
+
+    function renderSlot(slot, desk, markdown) {
+      if (slot === "portfolio" && desk.template !== "portfolio") {
+        renderGenericSecondaryDoc(markdown, desk);
+      } else {
+        renderFrontPageData({ [slot]: markdown });
+      }
+    }
 
     // Hydrate immediately from same-day live cache if present (never flashes stale snapshots)
-    const cachedInitial = {};
-    for (const key of docKeys) {
-      const cachedMd = getCachedLiveDoc(key);
-      if (cachedMd) cachedInitial[key] = cachedMd;
-    }
-    if (Object.keys(cachedInitial).length) {
-      renderFrontPageData(cachedInitial);
+    for (const { slot, desk } of slotEntries) {
+      const cachedMd = getCachedLiveDoc(desk.slug);
+      if (cachedMd) renderSlot(slot, desk, cachedMd);
     }
 
     async function loadAll(forceLive) {
-      setSyncState("loading", "Syncing all 5 desks…");
+      setSyncState("loading", `Syncing ${DESK_LIST.length} desks…`);
       if (refreshBtn) refreshBtn.disabled = true;
 
       let liveCount = 0;
 
       const eventsTask = (async () => {
+        if (!slots.events || !slots.events.fallback) return;
         try {
-          const evRes = await fetch(DESKS.events.fallback);
+          const evRes = await fetch(slots.events.fallback);
           if (evRes.ok) {
             const parsed = await evRes.json();
             const eventsData = Array.isArray(parsed) ? parsed : parsed.events || [];
@@ -1791,11 +2233,12 @@
         }
       })();
 
-      const docTasks = docKeys.map(async (key) => {
+      const docTasks = slotEntries.map(async ({ slot, desk }) => {
+        if (isPlaceholderId(desk.docId) && !desk.fallback) return;
         try {
-          const res = await fetchDocMarkdown(DESKS[key], { forceLive });
+          const res = await fetchDocMarkdown(desk, { forceLive });
           if (res.source === "live") liveCount++;
-          renderFrontPageData({ [key]: res.markdown });
+          renderSlot(slot, desk, res.markdown);
         } catch {
           // fallback already handled in fetchDocMarkdown
         }
@@ -1804,7 +2247,7 @@
       await Promise.all([eventsTask, ...docTasks]);
 
       if (liveCount > 0) {
-        setSyncState("live", `Live · ${liveCount}/${docKeys.length} Docs Synced`);
+        setSyncState("live", `Live · ${liveCount}/${slotEntries.length} Docs Synced`);
       } else {
         setSyncState("fallback", "Snapshot edition");
       }
@@ -1825,10 +2268,14 @@
      ------------------------------------------------------------------------ */
 
   window.Newspaper = {
+    SITE,
     DESKS,
+    DESK_LIST,
+    FRONT_PAGE_CONFIG,
     DRIVE_FOLDER_URL,
     initFrontPage,
     initDocPage,
     hydrateDateline,
+    hydrateSiteChrome,
   };
 })();

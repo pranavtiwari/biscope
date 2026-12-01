@@ -1,15 +1,36 @@
-const SPREADSHEET_ID = "1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q";
-const SHEET_GID = "0";
+const EVENTS_DESK_CFG =
+  (window.BISCOPE_CONFIG &&
+    Array.isArray(window.BISCOPE_CONFIG.desks) &&
+    window.BISCOPE_CONFIG.desks.find((d) => d.type === "events-sheet" || d.id === "events")) ||
+  {};
+const SITE_CITY =
+  EVENTS_DESK_CFG.city ||
+  (window.BISCOPE_CONFIG && window.BISCOPE_CONFIG.site && window.BISCOPE_CONFIG.site.city) ||
+  "Bengaluru";
+const ZONE_CONFIG =
+  Array.isArray(EVENTS_DESK_CFG.zones) && EVENTS_DESK_CFG.zones.length >= 3
+    ? EVENTS_DESK_CFG.zones
+    : [
+        { match: "Priority 1", shortLabel: "P1 · East", label: "Priority 1 · East" },
+        { match: "Priority 2", shortLabel: "P2 · Central", label: "Priority 2 · Central" },
+        { match: "Priority 3", shortLabel: "P3 · Rest", label: "Priority 3 · Rest" },
+      ];
+
+const SPREADSHEET_ID =
+  EVENTS_DESK_CFG.sheetId || "1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q";
+const SHEET_GID = EVENTS_DESK_CFG.gid || "0";
 const XLSX_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=xlsx&gid=${SHEET_GID}`;
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const FALLBACK_URL = "data/fallback-events.json";
-const STORAGE_KEY_SAVED = "blr_events_saved_v1";
-const STORAGE_KEY_SEEN = "blr_events_seen_v1";
+const FALLBACK_URL = EVENTS_DESK_CFG.fallback || "data/fallback-events.json";
+const STORAGE_KEY_SAVED = "biscope_events_saved_v1";
+const STORAGE_KEY_SEEN = "biscope_events_seen_v1";
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
 const state = {
-  title: "Bengaluru Upcoming Events",
-  subtitle: "Curated guide to live performances, concerts, plays, and sports prioritized by location.",
+  title: EVENTS_DESK_CFG.name ? `${EVENTS_DESK_CFG.name}` : `${SITE_CITY} Upcoming Events`,
+  subtitle:
+    EVENTS_DESK_CFG.subtitle ||
+    "Curated guide to live performances, concerts, plays, and sports prioritized by location.",
   events: [],
   savedIds: new Set(loadSavedIds()),
   filters: {
@@ -140,10 +161,10 @@ function getZoneClass(zone) {
 }
 
 function getZoneShortLabel(zone) {
-  if (!zone) return "Bengaluru";
-  if (zone.includes("Priority 1")) return "P1 · East";
-  if (zone.includes("Priority 2")) return "P2 · Central";
-  if (zone.includes("Priority 3")) return "P3 · Rest";
+  if (!zone) return SITE_CITY;
+  for (const z of ZONE_CONFIG) {
+    if (z.match && zone.includes(z.match)) return z.shortLabel || z.label || zone;
+  }
   return zone;
 }
 

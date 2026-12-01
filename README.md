@@ -1,21 +1,95 @@
-# The Primegraph Chronicle
+# Biscope — Personal Live-Synced Newspaper on GitHub Pages
 
-A multi-page, live-synced personal newspaper hosted on GitHub Pages (`biscope.primegraph.in`), powered directly by the 5 files in the [Google Drive source folder](https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing).
+Turn a folder of **Google Docs & Google Sheets** into a multi-page, broadsheet-style personal newspaper hosted for free on **GitHub Pages**—with zero backend, zero build steps, and zero API keys.
 
-## Pages & Live Sources
+Populate your Google Docs and Sheets automatically using **Gemini Scheduled Tasks** (ready-to-use prompts included in [`prompts/`](prompts/)), or plug in any automation workflow you prefer (Apps Script, n8n, Make, Zapier, GitHub Actions, or cron).
 
-| Page | Section | Source File |
-| :--- | :--- | :--- |
-| [`index.html`](index.html) | **Front Page** | Live-synced summary of all 5 desks with links to each section |
-| [`biscope.html`](biscope.html) | **Biscope** | Google Doc — Daily morning briefing, weather, inbox triage & world news |
-| [`portfolio.html`](portfolio.html) | **Portfolio Advice** | Google Doc — Market overview, SIP posture, priority actions & filterable India decision table |
-| [`ai-research.html`](ai-research.html) | **AI Research** | Google Doc — Weekly arXiv papers & long-form essays with keyword search and part filter |
-| [`health.html`](health.html) | **Health & Longevity** | Google Doc — Vitality & Longevity Digest with clinical takeaways |
-| [`events.html`](events.html) | **Bengaluru Events** | Google Sheet — Interactive live Bengaluru events tracker (Cards, Timeline & Table views) |
-| [`postman-pulse.html`](postman-pulse.html) | **Postman Pulse** | Google Sheet — Developer market intelligence, sentiment trends & competitor tracking |
+---
 
-## How Live Sync Works
+## Features
 
-- **Google Docs desks (`biscope.html`, `portfolio.html`, `ai-research.html`, `health.html`)** render instantly from local snapshots in `data/` and fetch the latest Markdown export directly from Google Docs in the browser, with a **Refresh** button in the top bar.
-- **Bengaluru Events (`events.html`)** fetches the live `.xlsx` export from Google Sheets via SheetJS, falling back to `gviz` JSON and `data/fallback-events.json`.
-- **Front Page (`index.html`)** aggregates headlines, metrics, and summaries across all 5 sources automatically.
+- **Single-File Configuration ([`config.js`](config.js)):** Change your newspaper title, edition city, accent color, Google Drive folder, and Doc/Sheet IDs in one file—or generate it visually with the built-in **[Setup Wizard (`setup.html`)](setup.html)**.
+- **5 Built-In Desk Templates + Unlimited Custom Topics:**
+  - **Daily Morning Briefing** (`template: "briefing"` — Google Doc): Weather & global overview banner, lead story with drop cap, privacy-sanitized inbox links, health sidebar, and multi-column topic grids.
+  - **Weekly Research & Reading Digest** (`template: "research"` — Google Doc): Part I research papers + Part II long-form essays with instant keyword search and filter pills.
+  - **Health & Longevity Digest** (`template: "health"` — Google Doc): Clinical deep dives + full-width actionable summary table.
+  - **Local Events Tracker** (`type: "events-sheet"` — Google Sheet): Interactive Cards, Timeline, and Table views with neighborhood priority zones, 24h "New" highlights, shortlisting, and Google Calendar / Maps export.
+  - **Brand / Competitor Pulse** (`type: "pulse-sheet"` — Google Sheet): Daily organic sentiment score, day-over-day delta, 4-channel breakdown, Chart.js trend lines, competitor benchmarking, and notable mentions.
+  - **Any Custom Topic Desk** (`template: "editorial"` via `desk.html?slug=<id>`): Add as many extra Google Doc desks as you want in `config.js` without writing any HTML or JavaScript.
+- **Fast Live Sync:** Fetches directly from Google Docs (`export?format=md`) and Google Sheets (`export?format=xlsx` / `gviz`), caches today's live edition in `localStorage` for instant repeat loads, and renders each front-page desk progressively as it arrives.
+
+---
+
+## Launch Your Own Newspaper in 5 Minutes
+
+### 1. Fork This Repository
+Click **Fork** on GitHub to copy `pranavtiwari/biscope` to your own account.
+
+> **Important:** Delete the [`CNAME`](CNAME) file in your fork unless you are connecting your own custom domain.
+
+### 2. Create Your Google Drive Folder & Files
+1. Create a folder in Google Drive (e.g., `My Newspaper`).
+2. Inside it, create a Google Doc or Google Sheet for each desk you want (e.g., `Morning Briefing`, `Weekly Research`, `Health & Longevity`, `Local Events`, `Brand Pulse`).
+3. On each file, click **Share → General access → Anyone with the link → Viewer**.
+   - *(This is read-only and lets your static GitHub Pages site fetch live exports directly in the browser.)*
+
+### 3. Configure `config.js`
+Choose whichever method you prefer:
+- **Option A — Interactive Setup Wizard (Easiest):** Open `setup.html` (locally or at `https://<your-username>.github.io/biscope/setup.html`), fill in your publication name, city, and paste your Google Doc/Sheet URLs. Click **Download `config.js`** and replace `config.js` in your fork.
+- **Option B — Manual Edit:** Copy [`config.example.js`](config.example.js) to `config.js` and replace the `YOUR_..._ID` placeholders with your Google Doc / Sheet IDs.
+
+### 4. Enable GitHub Pages
+1. Go to your fork's **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Select `main` and `/ (root)`, then click **Save**.
+4. Your newspaper will be live in ~1 minute at `https://<your-username>.github.io/biscope/` (or your custom domain if you add your own `CNAME`).
+
+### 5. Automate Content With Gemini Scheduled Tasks
+Open [`prompts/README.md`](prompts/README.md) (or copy pre-filled prompts from `setup.html`) and schedule each prompt as a **Gemini Scheduled Action** with the Google Workspace / Drive extension enabled:
+
+| Desk | Prompt Template | Target | Recommended Cadence |
+| :--- | :--- | :--- | :--- |
+| Daily Morning Briefing | [`prompts/01-daily-briefing.md`](prompts/01-daily-briefing.md) | Google Doc | Daily (morning) |
+| Weekly Research Digest | [`prompts/02-weekly-research.md`](prompts/02-weekly-research.md) | Google Doc | Weekly (Sunday) |
+| Health & Longevity | [`prompts/03-health-longevity.md`](prompts/03-health-longevity.md) | Google Doc | Weekly (Sunday) |
+| Local Events Tracker | [`prompts/04-local-events.md`](prompts/04-local-events.md) | Google Sheet | 2–3× per week |
+| Brand / Competitor Pulse | [`prompts/05-brand-pulse.md`](prompts/05-brand-pulse.md) | Google Sheet | Daily |
+
+---
+
+## Adding a Custom Topic Desk
+
+No HTML changes are needed to add a new Google Doc desk. Add an entry to `desks` in `config.js`:
+
+```js
+{
+  id: "climate",
+  type: "doc",
+  template: "editorial",
+  name: "Climate & Energy",
+  shortName: "Climate",
+  kicker: "Energy & Policy Desk",
+  subtitle: "Weekly grid, clean tech, and climate policy briefings.",
+  description: "Grid, renewables, and climate policy briefings.",
+  page: "desk.html?slug=climate",
+  docId: "YOUR_GOOGLE_DOC_ID",
+}
+```
+
+It will automatically appear in the sticky navigation bar, the Front Page section directory, and render as a full broadsheet at `desk.html?slug=climate`.
+
+---
+
+## Project Structure
+
+| File | Purpose |
+| :--- | :--- |
+| [`config.js`](config.js) | Active newspaper configuration (edit this file) |
+| [`config.example.js`](config.example.js) | Clean starter template for new forks |
+| [`setup.html`](setup.html) | Interactive wizard to generate `config.js` & tailored Gemini prompts |
+| [`index.html`](index.html) | Front Page broadsheet aggregating live desks |
+| [`desk.html`](desk.html) | Universal Google Doc desk page (`desk.html?slug=<id>`) |
+| [`events.html`](events.html) / [`app.js`](app.js) | Interactive Local Events Tracker (Google Sheet) |
+| [`postman-pulse.html`](postman-pulse.html) / [`postman-pulse.js`](postman-pulse.js) | Brand & Competitor Sentiment Pulse (Google Sheet) |
+| [`newspaper.js`](newspaper.js) / [`newspaper.css`](newspaper.css) | Shared live-sync engine, Markdown parser, and broadsheet design system |
+| [`prompts/`](prompts/) | Copy-paste Gemini Scheduled Task prompts for all 5 desk templates |

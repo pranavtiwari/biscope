@@ -5,10 +5,27 @@
 (function () {
   "use strict";
 
-  const SHEET_ID = "1UjgqkNUpbaKR4rJoFtGwblOtlH7VqoKVMCM7YE4wnvQ";
+  const PULSE_CFG =
+    (window.BISCOPE_CONFIG &&
+      Array.isArray(window.BISCOPE_CONFIG.desks) &&
+      window.BISCOPE_CONFIG.desks.find(
+        (d) => d.type === "pulse-sheet" || d.id === "postman-pulse" || d.id === "pulse"
+      )) ||
+    {};
+  const BRAND_NAME = PULSE_CFG.brandName || "Postman";
+  const COMPETITORS =
+    Array.isArray(PULSE_CFG.competitors) && PULSE_CFG.competitors.length
+      ? PULSE_CFG.competitors
+      : [
+          { key: "insomnia_score", label: "Insomnia", color: "#6d28d9" },
+          { key: "bruno_score", label: "Bruno", color: "#9a5204" },
+          { key: "hoppscotch_score", label: "Hoppscotch", color: "#166534" },
+          { key: "apidog_score", label: "Apidog", color: "#1e40af" },
+        ];
+  const SHEET_ID = PULSE_CFG.sheetId || "1UjgqkNUpbaKR4rJoFtGwblOtlH7VqoKVMCM7YE4wnvQ";
   const XLSX_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=xlsx`;
   const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
-  const FALLBACK_URL = "data/postman-pulse-fallback.json";
+  const FALLBACK_URL = PULSE_CFG.fallback || "data/postman-pulse-fallback.json";
 
   let historyData = [];
   let selectedDate = "";
@@ -108,7 +125,7 @@
   function normalizeRecord(raw) {
     const date = parseDateCell(raw.date);
     if (!date) return null;
-    return {
+    const rec = {
       date,
       overall_score: parseNumber(raw.overall_score),
       mentions_count: parseNumber(raw.mentions_count) ?? 0,
@@ -120,14 +137,14 @@
       dev_communities_score: parseNumber(raw.dev_communities_score),
       review_sites_score: parseNumber(raw.review_sites_score),
       social_video_score: parseNumber(raw.social_video_score),
-      insomnia_score: parseNumber(raw.insomnia_score),
-      bruno_score: parseNumber(raw.bruno_score),
-      hoppscotch_score: parseNumber(raw.hoppscotch_score),
-      apidog_score: parseNumber(raw.apidog_score),
       doing_well: parseJsonList(raw.doing_well ?? raw.doing_well_json),
       doing_poorly: parseJsonList(raw.doing_poorly ?? raw.doing_poorly_json),
       mentions: parseJsonList(raw.mentions ?? raw.mentions_json),
     };
+    for (const comp of COMPETITORS) {
+      rec[comp.key] = parseNumber(raw[comp.key]);
+    }
+    return rec;
   }
 
   function setSyncState(state, message) {
@@ -362,11 +379,12 @@
 
   function renderCompetitors(record) {
     const items = [
-      { name: "Postman", val: record.overall_score, isPostman: true },
-      { name: "Insomnia", val: record.insomnia_score, isPostman: false },
-      { name: "Bruno", val: record.bruno_score, isPostman: false },
-      { name: "Hoppscotch", val: record.hoppscotch_score, isPostman: false },
-      { name: "Apidog", val: record.apidog_score, isPostman: false },
+      { name: BRAND_NAME, val: record.overall_score, isPostman: true },
+      ...COMPETITORS.map((c) => ({
+        name: c.label,
+        val: record[c.key],
+        isPostman: false,
+      })),
     ];
 
     competitorListEl.innerHTML = items
@@ -435,12 +453,15 @@
     let datasets = [];
 
     if (activeSeries === "competitors") {
+      const fallbackColors = ["#6d28d9", "#9a5204", "#166534", "#1e40af", "#b5381b"];
       const palette = [
-        { key: "overall_score", label: "Postman", color: "#171614", width: 2.8 },
-        { key: "insomnia_score", label: "Insomnia", color: "#6d28d9", width: 2 },
-        { key: "bruno_score", label: "Bruno", color: "#9a5204", width: 2 },
-        { key: "hoppscotch_score", label: "Hoppscotch", color: "#166534", width: 2 },
-        { key: "apidog_score", label: "Apidog", color: "#1e40af", width: 2 },
+        { key: "overall_score", label: BRAND_NAME, color: "#171614", width: 2.8 },
+        ...COMPETITORS.map((c, idx) => ({
+          key: c.key,
+          label: c.label,
+          color: c.color || fallbackColors[idx % fallbackColors.length],
+          width: 2,
+        })),
       ];
       datasets = palette.map((p) => ({
         label: p.label,

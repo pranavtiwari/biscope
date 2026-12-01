@@ -237,9 +237,11 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script src="newspaper.js"></script>
   <script>
-    window.Newspaper.hydrateDateline();
+    const evDesk = window.Newspaper.DESK_LIST.find((d) => d.type === "events-sheet");
+    window.Newspaper.hydrateSiteChrome(evDesk ? evDesk.slug : "events");
   </script>
   <script src="app.js"></script>
 </body>

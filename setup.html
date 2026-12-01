@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup Wizard — Biscope</title>
+  <meta name="description" content="Configure your own personal live-synced newspaper on GitHub Pages powered by Google Drive and Gemini Scheduled Tasks." />
+  <meta name="theme-color" content="#b5381b" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="newspaper.css" />
+  <style>
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    .setup-card {
+      background: var(--paper-surface);
+      border: 1px solid var(--rule-subtle);
+      border-top: 2.5px solid var(--rule-ink);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .setup-card h2 {
+      margin: 0 0 0.35rem;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+    }
+    .setup-hint {
+      margin: 0 0 1.1rem;
+      font-family: var(--font-editorial);
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+    .setup-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1rem;
+    }
+    .setup-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .setup-field.full {
+      grid-column: 1 / -1;
+    }
+    .setup-field label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+    .setup-field input,
+    .setup-field select {
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      background: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+    }
+    .setup-field input:focus,
+    .setup-field select:focus {
+      outline: none;
+      border-color: var(--vermilion);
+    }
+    .desk-toggle-row {
+      border: 1px solid var(--rule-subtle);
+      background: var(--paper-bg);
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .desk-toggle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .desk-toggle-head label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .desk-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      background: var(--paper-tint);
+      border: 1px solid var(--rule-strong);
+      color: var(--ink-secondary);
+    }
+    .output-sticky {
+      position: sticky;
+      top: 4.5rem;
+    }
+    .code-output {
+      width: 100%;
+      min-height: 420px;
+      padding: 0.95rem 1rem;
+      border: 1px solid var(--rule-strong);
+      background: #171614;
+      color: #f6f3eb;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      resize: vertical;
+      tab-size: 2;
+    }
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.85rem 0 0;
+    }
+    .btn-primary-np {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.95rem;
+      border: 1px solid var(--vermilion);
+      border-radius: 2px;
+      background: var(--vermilion);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary-np:hover {
+      background: var(--vermilion-hover);
+      border-color: var(--vermilion-hover);
+    }
+    .prompt-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    @media (max-width: 980px) {
+      .setup-grid { grid-template-columns: 1fr; }
+      .output-sticky { position: static; }
+      .setup-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="newspaper-body">
+  <header class="np-masthead np-masthead-compact">
+    <div class="np-masthead-grid">
+      <div class="np-ear">
+        <strong>Open-Source Template</strong>
+        <span>Zero-Backend GitHub Pages</span>
+      </div>
+      <div class="np-nameplate">
+        <a href="index.html">
+          <div class="np-title">Biscope Setup Wizard</div>
+        </a>
+      </div>
+      <div class="np-ear np-ear-right">
+        <strong>5-Minute Launch</strong>
+        <span>Google Drive + Gemini</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="np-main">
+    <section class="desk-header">
+      <div class="desk-header-main">
+        <span class="np-kicker">Configuration Generator</span>
+        <h1 class="desk-title">Build Your Own Personal Newspaper</h1>
+        <p class="desk-subtitle">Fill in your newspaper details and paste your Google Doc / Sheet URLs (IDs are extracted automatically). Download <code>config.js</code> into your fork and copy your tailored Gemini Scheduled Task prompts below.</p>
+      </div>
+      <div class="desk-actions">
+        <a class="np-btn-subtle" href="index.html">← Back to Front Page</a>
+      </div>
+    </section>
+
+    <div class="setup-grid">
+      <!-- Left: Form -->
+      <div>
+        <section class="setup-card">
+          <span class="np-kicker">Step 1 · Publication Identity</span>
+          <h2>Masthead &amp; Google Drive</h2>
+          <p class="setup-hint">Customize your newspaper name, city, and shared Google Drive folder.</p>
+          <div class="setup-fields">
+            <div class="setup-field">
+              <label for="cfgTitle">Newspaper Title</label>
+              <input id="cfgTitle" type="text" value="The Morning Chronicle" />
+            </div>
+            <div class="setup-field">
+              <label for="cfgReader">Your First Name (for Prompts)</label>
+              <input id="cfgReader" type="text" value="Alex" />
+            </div>
+            <div class="setup-field">
+              <label for="cfgCity">City</label>
+              <input id="cfgCity" type="text" value="San Francisco" />
+            </div>
+            <div class="setup-field">
+              <label for="cfgLocale">Date / Time Locale</label>
+              <select id="cfgLocale">
+                <option value="en-US">en-US (United States)</option>
+                <option value="en-GB">en-GB (United Kingdom)</option>
+                <option value="en-IN">en-IN (India)</option>
+                <option value="en-AU">en-AU (Australia)</option>
+                <option value="en-CA">en-CA (Canada)</option>
+              </select>
+            </div>
+            <div class="setup-field full">
+              <label for="cfgDrive">Google Drive Folder URL</label>
+              <input id="cfgDrive" type="url" placeholder="https://drive.google.com/drive/folders/..." />
+            </div>
+            <div class="setup-field">
+              <label for="cfgAccent">Accent Color</label>
+              <input id="cfgAccent" type="text" value="#b5381b" />
+            </div>
+            <div class="setup-field">
+              <label for="cfgBeats">Daily Briefing Beats (for Prompt)</label>
+              <input id="cfgBeats" type="text" value="Geopolitics, Markets & AI, Hacker News, Sports" />
+            </div>
+          </div>
+        </section>
+
+        <section class="setup-card">
+          <span class="np-kicker">Step 2 · Desks &amp; Google Drive Sources</span>
+          <h2>Enable Desks &amp; Paste Doc / Sheet Links</h2>
+          <p class="setup-hint">Paste either a full Google Doc/Sheet URL or just its ID. Remember to set sharing to <strong>Anyone with the link → Viewer</strong>.</p>
+
+          <div class="desk-toggle-row">
+            <div class="desk-toggle-head">
+              <label><input type="checkbox" id="enBriefing" checked /> Daily Morning Briefing</label>
+              <span class="desk-badge">Google Doc · Daily</span>
+            </div>
+            <div class="setup-fields">
+              <div class="setup-field">
+                <label for="briefingName">Desk Name</label>
+                <input id="briefingName" type="text" value="Morning Briefing" />
+              </div>
+              <div class="setup-field">
+                <label for="briefingDoc">Google Doc URL or ID</label>
+                <input id="briefingDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-toggle-row">
+            <div class="desk-toggle-head">
+              <label><input type="checkbox" id="enResearch" checked /> Weekly Research Digest</label>
+              <span class="desk-badge">Google Doc · Weekly</span>
+            </div>
+            <div class="setup-fields">
+              <div class="setup-field">
+                <label for="researchName">Desk Name</label>
+                <input id="researchName" type="text" value="Weekly Research" />
+              </div>
+              <div class="setup-field">
+                <label for="researchDoc">Google Doc URL or ID</label>
+                <input id="researchDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-toggle-row">
+            <div class="desk-toggle-head">
+              <label><input type="checkbox" id="enHealth" checked /> Health &amp; Longevity</label>
+              <span class="desk-badge">Google Doc · Weekly</span>
+            </div>
+            <div class="setup-fields">
+              <div class="setup-field">
+                <label for="healthName">Desk Name</label>
+                <input id="healthName" type="text" value="Health & Longevity" />
+              </div>
+              <div class="setup-field">
+                <label for="healthDoc">Google Doc URL or ID</label>
+                <input id="healthDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-toggle-row">
+            <div class="desk-toggle-head">
+              <label><input type="checkbox" id="enEvents" checked /> Local Events Tracker</label>
+              <span class="desk-badge">Google Sheet · 2×/wk</span>
+            </div>
+            <div class="setup-fields">
+              <div class="setup-field">
+                <label for="eventsName">Desk Name</label>
+                <input id="eventsName" type="text" value="Local Events" />
+              </div>
+              <div class="setup-field">
+                <label for="eventsSheet">Google Sheet URL or ID</label>
+                <input id="eventsSheet" type="text" placeholder="Paste Google Sheet URL or ID" />
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-toggle-row">
+            <div class="desk-toggle-head">
+              <label><input type="checkbox" id="enPulse" checked /> Brand / Competitor Pulse</label>
+              <span class="desk-badge">Google Sheet · Daily</span>
+            </div>
+            <div class="setup-fields">
+              <div class="setup-field">
+                <label for="pulseBrand">Primary Brand</label>
+                <input id="pulseBrand" type="text" value="Acme" />
+              </div>
+              <div class="setup-field">
+                <label for="pulseSheet">Google Sheet URL or ID</label>
+                <input id="pulseSheet" type="text" placeholder="Paste Google Sheet URL or ID" />
+              </div>
+              <div class="setup-field full">
+                <label for="pulseCompetitors">Competitors (comma-separated, up to 4)</label>
+                <input id="pulseCompetitors" type="text" value="Competitor A, Competitor B, Competitor C, Competitor D" />
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-toggle-row">
+            <div class="desk-toggle-head">
+              <label><input type="checkbox" id="enCustom" /> Add a Custom Google Doc Topic</label>
+              <span class="desk-badge">Google Doc · Any Topic</span>
+            </div>
+            <div class="setup-fields">
+              <div class="setup-field">
+                <label for="customName">Custom Desk Name</label>
+                <input id="customName" type="text" value="Climate & Energy" />
+              </div>
+              <div class="setup-field">
+                <label for="customDoc">Google Doc URL or ID</label>
+                <input id="customDoc" type="text" placeholder="Paste Google Doc URL or ID" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Generated config.js + Tailored Gemini Prompts -->
+      <div class="output-sticky">
+        <section class="setup-card">
+          <span class="np-kicker">Step 3 · Export Configuration</span>
+          <h2>Generated <code>config.js</code></h2>
+          <p class="setup-hint">Replace <code>config.js</code> in the root of your forked repo, commit, and enable GitHub Pages.</p>
+          <textarea id="configOutput" class="code-output" readonly aria-label="Generated config.js"></textarea>
+          <div class="setup-actions">
+            <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy config.js</button>
+            <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download config.js</button>
+            <span id="copyStatus" class="np-dateline-text"></span>
+          </div>
+        </section>
+
+        <section class="setup-card">
+          <span class="np-kicker">Step 4 · Automate With Gemini</span>
+          <h2>Tailored Gemini Scheduled Task Prompts</h2>
+          <p class="setup-hint">Pick a desk below to copy a ready-to-use Gemini Scheduled Action prompt pre-filled with your settings. Full templates also live in <code>prompts/</code>.</p>
+          <div class="prompt-tabs" role="tablist">
+            <button type="button" class="desk-pill active" data-prompt="briefing">Morning Briefing</button>
+            <button type="button" class="desk-pill" data-prompt="research">Weekly Research</button>
+            <button type="button" class="desk-pill" data-prompt="health">Health &amp; Longevity</button>
+            <button type="button" class="desk-pill" data-prompt="events">Local Events</button>
+            <button type="button" class="desk-pill" data-prompt="pulse">Brand Pulse</button>
+          </div>
+          <textarea id="promptOutput" class="code-output" style="min-height:240px;" readonly aria-label="Generated Gemini prompt"></textarea>
+          <div class="setup-actions">
+            <button id="copyPromptBtn" class="btn-primary-np" type="button">Copy Prompt</button>
+            <span id="promptCopyStatus" class="np-dateline-text"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      let activePrompt = "briefing";
+
+      function extractGoogleId(input, fallback) {
+        const val = String(input || "").trim();
+        if (!val) return fallback;
+        const m = val.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+        if (m) return m[1];
+        const fm = val.match(/\/folders\/([a-zA-Z0-9_-]{10,})/);
+        if (fm) return fm[1];
+        return val;
+      }
+
+      function slugify(str) {
+        return String(str || "desk")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "desk";
+      }
+
+      function val(id) {
+        return document.getElementById(id).value.trim();
+      }
+
+      function checked(id) {
+        return document.getElementById(id).checked;
+      }
+
+      function buildConfigObject() {
+        const title = val("cfgTitle") || "The Morning Chronicle";
+        const city = val("cfgCity") || "San Francisco";
+        const locale = val("cfgLocale") || "en-US";
+        const accentColor = val("cfgAccent") || "#b5381b";
+        const driveFolderUrl =
+          val("cfgDrive") || "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID";
+
+        const desks = [];
+        if (checked("enBriefing")) {
+          const name = val("briefingName") || "Morning Briefing";
+          desks.push({
+            id: "briefing",
+            type: "doc",
+            template: "briefing",
+            name,
+            shortName: name,
+            kicker: "World & Morning Dispatch",
+            subtitle: `Daily morning briefing covering ${city} weather, world news, markets, technology, and sports.`,
+            description: "Daily morning briefing, local weather, world news & custom beats.",
+            page: "desk.html?slug=briefing",
+            docId: extractGoogleId(val("briefingDoc"), "YOUR_DAILY_BRIEFING_DOC_ID"),
+            weatherLabel: city,
+            sanitizeInbox: true,
+          });
+        }
+        if (checked("enResearch")) {
+          const name = val("researchName") || "Weekly Research";
+          desks.push({
+            id: "research",
+            type: "doc",
+            template: "research",
+            name,
+            shortName: name,
+            kicker: "Science & Technology Desk",
+            subtitle: "Weekly high-impact research papers and long-form essays with keyword search.",
+            description: "Weekly research papers and long-form essays with full-text search.",
+            page: "desk.html?slug=research",
+            docId: extractGoogleId(val("researchDoc"), "YOUR_WEEKLY_RESEARCH_DOC_ID"),
+          });
+        }
+        if (checked("enHealth")) {
+          const name = val("healthName") || "Health & Longevity";
+          desks.push({
+            id: "health",
+            type: "doc",
+            template: "health",
+            name,
+            shortName: name,
+            kicker: "Vitality & Science Desk",
+            subtitle: "Evidence-based longevity science, clinical studies, and actionable benchmarks.",
+            description: "Evidence-based longevity science and clinical takeaways.",
+            page: "desk.html?slug=health",
+            docId: extractGoogleId(val("healthDoc"), "YOUR_HEALTH_LONGEVITY_DOC_ID"),
+          });
+        }
+        if (checked("enEvents")) {
+          const name = val("eventsName") || `${city} Events`;
+          desks.push({
+            id: "events",
+            type: "events-sheet",
+            name,
+            shortName: name,
+            kicker: "City Culture & Listings",
+            subtitle: `Curated guide to live concerts, theatre, and sports in ${city} prioritized by zone.`,
+            description: "Interactive live tracker for concerts, theatre, and sports by zone.",
+            page: "events.html",
+            sheetId: extractGoogleId(val("eventsSheet"), "YOUR_LOCAL_EVENTS_SHEET_ID"),
+            gid: "0",
+            city,
+            zones: [
+              { match: "Priority 1", shortLabel: "P1 · Nearby", label: "Priority 1 · Nearby" },
+              { match: "Priority 2", shortLabel: "P2 · Central", label: "Priority 2 · Central" },
+              { match: "Priority 3", shortLabel: "P3 · Metro", label: "Priority 3 · Metro" },
+            ],
+          });
+        }
+        if (checked("enPulse")) {
+          const brand = val("pulseBrand") || "Acme";
+          const colors = ["#6d28d9", "#9a5204", "#166534", "#1e40af"];
+          const comps = val("pulseCompetitors")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 4)
+            .map((label, i) => ({
+              key: `${slugify(label).replace(/-/g, "_")}_score`,
+              label,
+              color: colors[i % colors.length],
+            }));
+          desks.push({
+            id: "pulse",
+            type: "pulse-sheet",
+            name: `${brand} Pulse`,
+            shortName: `${brand} Pulse`,
+            kicker: "Market & Sentiment Intelligence",
+            subtitle: `Daily organic sentiment, themes, and competitor benchmarking for ${brand}.`,
+            description: "Market intelligence, sentiment trends & competitor tracking.",
+            page: "postman-pulse.html",
+            sheetId: extractGoogleId(val("pulseSheet"), "YOUR_BRAND_PULSE_SHEET_ID"),
+            brandName: brand,
+            competitors: comps,
+          });
+        }
+        if (checked("enCustom")) {
+          const name = val("customName") || "Custom Topic";
+          const id = slugify(name);
+          desks.push({
+            id,
+            type: "doc",
+            template: "editorial",
+            name,
+            shortName: name,
+            kicker: "Special Desk",
+            subtitle: `Live-synced editorial briefings for ${name}.`,
+            description: `Curated briefings and analysis on ${name}.`,
+            page: `desk.html?slug=${id}`,
+            docId: extractGoogleId(val("customDoc"), "YOUR_CUSTOM_TOPIC_DOC_ID"),
+          });
+        }
+
+        const docIds = desks.filter((d) => d.type === "doc").map((d) => d.id);
+        const motto = desks.map((d) => d.shortName).join(" · ") || "Personal Live Newspaper";
+
+        return {
+          site: {
+            title,
+            motto,
+            editionLabel: `${city} Edition`,
+            city,
+            locale,
+            accentColor,
+            driveFolderUrl,
+          },
+          frontPage: {
+            leadDesk: docIds[0] || (desks[0] && desks[0].id) || "briefing",
+            secondaryDesk: docIds[1] || "",
+            featureDesks: desks.slice(2, 5).map((d) => d.id),
+          },
+          desks,
+        };
+      }
+
+      function buildPromptText(kind) {
+        const reader = val("cfgReader") || "Alex";
+        const city = val("cfgCity") || "San Francisco";
+        const beats = (val("cfgBeats") || "Geopolitics, Markets & AI, Hacker News, Sports")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const brand = val("pulseBrand") || "Acme";
+        const comps = val("pulseCompetitors")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .slice(0, 4);
+
+        if (kind === "briefing") {
+          const docName = val("briefingName") || "Morning Briefing";
+          const beatBlocks = beats
+            .map(
+              (b, i) =>
+                `### ${b}\n\n* ${i === 0 ? "**Lead Editorial — [Headline] (**[Source](https://...)): 4–5 sentence analytical lead story." : "**[Story 1 Headline] (**[Source](https://...)): 3–4 sentences with concrete facts."}\n* **[Story 2 Headline] (**[Source](https://...)): 3–4 sentences.\n* **[Story 3 Headline] (**[Source](https://...)): 3–4 sentences.`
+            )
+            .join("\n\n");
+          return `You are my personal morning newspaper editor. Research today's latest news (last 24 hours) and replace the entire contents of my Google Doc titled "${docName}" with today's briefing using this exact Markdown structure:\n\n### Good Morning, ${reader}!\n\n**[Weekday, DD Month YYYY | HH:MM AM — ${city}]**\n\n* **Local Weather**: Concise forecast for ${city} today (high/low, conditions) with source links.\n* **Global Overview**: 2–3 sentence synthesis of today's top developments with source links.\n\n${beatBlocks}\n\n### Health & Longevity\n\n* **[Recent Study 1] (**[Source](https://...)): 2–3 sentences with concrete findings.\n* **[Recent Study 2] (**[Source](https://...)): 2–3 sentences.`;
+        }
+        if (kind === "research") {
+          const docName = val("researchName") || "Weekly Research";
+          return `You are my weekly research editor. Find the 5–6 highest-impact research papers and 3–4 deep long-form essays from the past 7 days and replace the contents of my Google Doc titled "${docName}" using:\n\n# Weekly Research Digest: Week Ending [Month DD, YYYY]\n\n# Part 1: High-Impact Research Papers\n\n## 1. [Paper Title]\n* **Authors / Institution:** ...\n* **Published:** [Date] · **Link:** [arXiv](https://...)\n### Executive Summary\n...\n### Methodology & Key Findings\n* ...\n\n# Part 2: Deep Long-Form Articles & Essays\n\n## 1. [Essay Title]\n* **Author / Publication:** ...\n* **Published:** [Date] · **Link:** [Read Essay](https://...)\n### Core Thesis\n...\n### Key Takeaways\n* ...`;
+        }
+        if (kind === "health") {
+          const docName = val("healthName") || "Health & Longevity";
+          return `You are an evidence-based preventive medicine editor. Select 3 recent peer-reviewed studies or meta-analyses and replace my Google Doc titled "${docName}" using:\n\n# VITALITY & LONGEVITY DIGEST\n**Edition Date:** [Month DD, YYYY] · Evidence-Based Science Review\n\n# FEATURE ARTICLE 1: [CATEGORY]\n## [[Study Title]](https://pubmed.ncbi.nlm.nih.gov/...)\n**Source:** [Journal, Year]\n* **The Study:** ...\n* **Key Findings:** ...\n* **Actionable Protocol:** ...\n\n(Repeat for FEATURE ARTICLE 2 and FEATURE ARTICLE 3)\n\n# ACTIONABLE LONGEVITY SUMMARY\n| Domain | Biomarker / Habit | Evidence-Based Target | Primary Study |\n| :--- | :--- | :--- | :--- |`;
+        }
+        if (kind === "events") {
+          const sheetName = val("eventsName") || `${city} Events`;
+          return `Search major ticketing sites for notable upcoming live Music, Plays/Theatre, and Sports events in ${city} over the next 45 days and update my Google Sheet titled "${sheetName}".\n\nRemove past events, keep existing upcoming rows (preserving Added At), and add newly found events using these exact Row 1 headers:\nPriority Zone | Event Name | Category | Date | Time | Venue | Locality | Summary | Booking Link | Added At\n\nUse Priority 1 - Nearby, Priority 2 - Central, or Priority 3 - Metro; Category starting with "Music - ", "Plays - ", or "Sports - "; Date as YYYY-MM-DD; and Added At as ISO-8601 timestamp.`;
+        }
+        const compKeys = comps.map((c) => `${slugify(c).replace(/-/g, "_")}_score`).join(" | ");
+        return `You are a market intelligence analyst tracking organic public sentiment for ${brand} vs. ${comps.join(", ")} across News & Blogs, Developer/User Communities, Review Sites, and Social & Video.\n\nAppend ONE row for today (YYYY-MM-DD) to my Google Sheet titled "${brand} Pulse History" with exact columns:\ndate | overall_score | mentions_count | confidence | pos_pct | neu_pct | neg_pct | news_blogs_score | dev_communities_score | review_sites_score | social_video_score | ${compKeys} | doing_well_json | doing_poorly_json | mentions_json\n\nEnsure doing_well_json, doing_poorly_json, and mentions_json are valid single-line JSON arrays with verified URLs.`;
+      }
+
+      function refreshOutputs() {
+        const cfg = buildConfigObject();
+        document.getElementById("configOutput").value =
+          "window.BISCOPE_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n";
+        document.getElementById("promptOutput").value = buildPromptText(activePrompt);
+      }
+
+      document.querySelectorAll("input, select").forEach((el) => {
+        el.addEventListener("input", refreshOutputs);
+        el.addEventListener("change", refreshOutputs);
+      });
+
+      document.querySelectorAll("[data-prompt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activePrompt = btn.dataset.prompt;
+          document.querySelectorAll("[data-prompt]").forEach((b) =>
+            b.classList.toggle("active", b === btn)
+          );
+          refreshOutputs();
+        });
+      });
+
+      document.getElementById("copyConfigBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById("configOutput").value);
+          document.getElementById("copyStatus").textContent = "Copied config.js!";
+          setTimeout(() => (document.getElementById("copyStatus").textContent = ""), 2500);
+        } catch {
+          document.getElementById("configOutput").select();
+          document.execCommand("copy");
+        }
+      });
+
+      document.getElementById("downloadConfigBtn").addEventListener("click", () => {
+        const blob = new Blob([document.getElementById("configOutput").value], {
+          type: "application/javascript",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "config.js";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById("promptOutput").value);
+          document.getElementById("promptCopyStatus").textContent = "Prompt copied!";
+          setTimeout(() => (document.getElementById("promptCopyStatus").textContent = ""), 2500);
+        } catch {
+          document.getElementById("promptOutput").select();
+          document.execCommand("copy");
+        }
+      });
+
+      refreshOutputs();
+    })();
+  </script>
+</body>
+</html>

@@ -233,7 +233,12 @@
     </div>
   </footer>
 
+  <script src="config.js"></script>
   <script src="newspaper.js"></script>
+  <script>
+    const pulseDesk = window.Newspaper.DESK_LIST.find((d) => d.type === "pulse-sheet");
+    window.Newspaper.hydrateSiteChrome(pulseDesk ? pulseDesk.slug : "postman-pulse");
+  </script>
   <script src="postman-pulse.js"></script>
 </body>
 </html>
