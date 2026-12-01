@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Setup Wizard — Biscope</title>
-  <meta name="description" content="Configure your own personal live-synced newspaper on GitHub Pages powered by Google Drive and Gemini Scheduled Tasks." />
+  <meta name="description" content="Step-by-step guided setup to launch your own personal live-synced newspaper on GitHub Pages powered by Google Drive and Gemini Scheduled Tasks." />
   <meta name="theme-color" content="#b5381b" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,30 +12,162 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="newspaper.css" />
   <style>
-    .setup-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: 2rem;
-      align-items: start;
+    .setup-source-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      background: var(--paper-surface);
+      border: 1px solid var(--rule-subtle);
+      border-left: 3px solid var(--vermilion);
     }
+    .setup-source-text {
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    .setup-source-text strong {
+      color: var(--ink-primary);
+    }
+
+    /* Stepper Rail */
+    .wizard-stepper-wrap {
+      background: var(--paper-surface);
+      border: 1px solid var(--rule-subtle);
+      border-top: 2.5px solid var(--rule-ink);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .wizard-stepper-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .wizard-progress-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+    .wizard-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .wizard-step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid var(--rule-subtle);
+      border-bottom: 2.5px solid transparent;
+      background: var(--paper-bg);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .wizard-step-btn:hover {
+      border-color: var(--rule-strong);
+      background: var(--paper-tint);
+    }
+    .wizard-step-btn.is-active {
+      background: #ffffff;
+      border-color: var(--rule-strong);
+      border-bottom-color: var(--vermilion);
+    }
+    .wizard-step-btn.is-done .wizard-step-num {
+      color: #166534;
+    }
+    .wizard-step-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .wizard-step-btn.is-active .wizard-step-num {
+      color: var(--vermilion);
+    }
+    .wizard-step-name {
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    /* Step Panels */
+    .wizard-panel {
+      display: none;
+    }
+    .wizard-panel.is-visible {
+      display: block;
+    }
+    .wizard-all-mode .wizard-panel {
+      display: block;
+    }
+
     .setup-card {
       background: var(--paper-surface);
       border: 1px solid var(--rule-subtle);
       border-top: 2.5px solid var(--rule-ink);
-      padding: 1.35rem 1.5rem;
+      padding: 1.45rem 1.6rem;
       margin-bottom: 1.5rem;
     }
     .setup-card h2 {
-      margin: 0 0 0.35rem;
+      margin: 0.15rem 0 0.4rem;
       font-family: var(--font-display);
-      font-size: 1.3rem;
+      font-size: 1.45rem;
     }
     .setup-hint {
-      margin: 0 0 1.1rem;
+      margin: 0 0 1.15rem;
       font-family: var(--font-editorial);
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       color: var(--ink-muted);
+      line-height: 1.5;
     }
+
+    .guide-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .guide-box {
+      background: var(--paper-bg);
+      border: 1px solid var(--rule-subtle);
+      padding: 1rem 1.15rem;
+    }
+    .guide-box h3 {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+    }
+    .guide-steps {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+    .guide-steps li + li {
+      margin-top: 0.45rem;
+    }
+    .guide-steps strong {
+      color: var(--ink-primary);
+    }
+
     .setup-fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -59,7 +191,7 @@
     }
     .setup-field input,
     .setup-field select {
-      padding: 0.5rem 0.7rem;
+      padding: 0.52rem 0.72rem;
       border: 1px solid var(--rule-strong);
       border-radius: 2px;
       background: #ffffff;
@@ -72,6 +204,52 @@
       outline: none;
       border-color: var(--vermilion);
     }
+    .color-input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .color-input-row input[type="color"] {
+      width: 42px;
+      height: 36px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .color-input-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+    .input-action-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .input-action-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .input-action-row .np-btn-subtle {
+      white-space: nowrap;
+      padding: 0.48rem 0.68rem;
+    }
+    .manifest-pick-select {
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      background: var(--paper-bg);
+    }
+    .field-status {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+    .field-status.is-ok {
+      color: #166534;
+    }
+    .field-status.is-warn {
+      color: #9a5204;
+    }
+
     .desk-toggle-row {
       border: 1px solid var(--rule-subtle);
       background: var(--paper-bg);
@@ -103,13 +281,10 @@
       border: 1px solid var(--rule-strong);
       color: var(--ink-secondary);
     }
-    .output-sticky {
-      position: sticky;
-      top: 4.5rem;
-    }
+
     .code-output {
       width: 100%;
-      min-height: 420px;
+      min-height: 360px;
       padding: 0.95rem 1rem;
       border: 1px solid var(--rule-strong);
       background: #171614;
@@ -119,10 +294,12 @@
       line-height: 1.55;
       resize: vertical;
       tab-size: 2;
+      box-sizing: border-box;
     }
     .setup-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.6rem;
       margin: 0.85rem 0 0;
     }
@@ -130,15 +307,16 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.48rem 0.95rem;
+      padding: 0.5rem 1rem;
       border: 1px solid var(--vermilion);
       border-radius: 2px;
       background: var(--vermilion);
       color: #ffffff;
       font-family: var(--font-ui);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
     }
     .btn-primary-np:hover {
       background: var(--vermilion-hover);
@@ -150,37 +328,17 @@
       gap: 0.4rem;
       margin-bottom: 0.75rem;
     }
-    .setup-source-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1.5rem;
-      background: var(--paper-surface);
-      border: 1px solid var(--rule-subtle);
-      border-left: 3px solid var(--vermilion);
-    }
-    .setup-source-text {
-      font-family: var(--font-ui);
-      font-size: 0.85rem;
-      color: var(--ink-secondary);
-    }
-    .setup-source-text strong {
-      color: var(--ink-primary);
-    }
     .prompt-meta-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem 0.9rem;
       margin-bottom: 0.65rem;
-      padding: 0.45rem 0.7rem;
+      padding: 0.5rem 0.75rem;
       background: var(--paper-bg);
       border: 1px solid var(--rule-subtle);
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--ink-secondary);
     }
     .prompt-meta-bar a {
@@ -212,10 +370,101 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    .checklist-box {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--rule-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .checklist-box label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .quick-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .wizard-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule-subtle);
+    }
+    .wizard-all-mode .wizard-footer-nav {
+      display: none;
+    }
+
+    .custom-sections-block {
+      border: 1px dashed var(--rule-strong);
+      background: var(--paper-bg);
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .custom-sections-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+    .add-custom-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--vermilion);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .add-custom-link:hover {
+      color: var(--vermilion-hover);
+      text-decoration: underline;
+    }
+    .custom-desk-card {
+      border: 1px solid var(--rule-subtle);
+      background: #ffffff;
+      padding: 0.85rem 1rem;
+      margin-top: 0.75rem;
+    }
+    .custom-desk-remove {
+      background: none;
+      border: none;
+      padding: 0.15rem 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .custom-desk-remove:hover {
+      color: var(--vermilion);
+      text-decoration: underline;
+    }
+
     @media (max-width: 980px) {
-      .setup-grid { grid-template-columns: 1fr; }
-      .output-sticky { position: static; }
+      .wizard-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-split { grid-template-columns: 1fr; }
       .setup-fields { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wizard-stepper { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -238,12 +487,12 @@
     </div>
   </header>
 
-  <main class="np-main">
+  <main class="np-main" id="wizardMain">
     <section class="desk-header">
       <div class="desk-header-main">
-        <span class="np-kicker">Configuration Generator</span>
-        <h1 class="desk-title">Build Your Own Personal Newspaper</h1>
-        <p class="desk-subtitle">Fill in your newspaper details and paste your Google Doc / Sheet URLs (IDs are extracted automatically). Download <code>config.js</code> into your fork and copy your tailored Gemini Scheduled Task prompts below.</p>
+        <span class="np-kicker">Step-by-Step Setup Guide</span>
+        <h1 class="desk-title">Launch Your Personal Live Newspaper</h1>
+        <p class="desk-subtitle">Follow the 5 guided steps below to connect one shared Google Drive folder, publish <code>config.js</code> on GitHub Pages, create your Drive files automatically, and schedule Gemini to keep every desk updated.</p>
       </div>
       <div class="desk-actions">
         <a class="np-btn-subtle" href="index.html">← Back to Front Page</a>
@@ -260,200 +509,379 @@
       </div>
     </div>
 
-    <div class="setup-grid">
-      <!-- Left: Form -->
-      <div>
-        <section class="setup-card">
-          <span class="np-kicker">Step 1 · Publication Identity</span>
-          <h2>Masthead &amp; Google Drive</h2>
-          <p class="setup-hint">Customize your newspaper name, city, and shared Google Drive folder.</p>
+    <!-- Stepper Navigation -->
+    <nav class="wizard-stepper-wrap" aria-label="Setup steps">
+      <div class="wizard-stepper-head">
+        <span class="wizard-progress-label" id="wizardProgressLabel">Step 1 of 5</span>
+        <button id="toggleAllStepsBtn" class="np-btn-subtle" type="button">View All Steps</button>
+      </div>
+      <div class="wizard-stepper" id="wizardStepper" role="tablist">
+        <button type="button" class="wizard-step-btn is-active" data-step="1" role="tab" aria-selected="true">
+          <span class="wizard-step-num">Step 1</span>
+          <span class="wizard-step-name">Repo &amp; Drive Folder</span>
+        </button>
+        <button type="button" class="wizard-step-btn" data-step="2" role="tab" aria-selected="false">
+          <span class="wizard-step-num">Step 2</span>
+          <span class="wizard-step-name">Choose Desks</span>
+        </button>
+        <button type="button" class="wizard-step-btn" data-step="3" role="tab" aria-selected="false">
+          <span class="wizard-step-num">Step 3</span>
+          <span class="wizard-step-name">Save config.js &amp; Pages</span>
+        </button>
+        <button type="button" class="wizard-step-btn" data-step="4" role="tab" aria-selected="false">
+          <span class="wizard-step-num">Step 4</span>
+          <span class="wizard-step-name">Bootstrap Drive Files</span>
+        </button>
+        <button type="button" class="wizard-step-btn" data-step="5" role="tab" aria-selected="false">
+          <span class="wizard-step-num">Step 5</span>
+          <span class="wizard-step-name">Schedule Gemini Tasks</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- STEP 1 -->
+    <section class="wizard-panel is-visible" data-step-panel="1">
+      <div class="setup-card">
+        <span class="np-kicker">Step 1 of 5 · Fork &amp; Connect Google Drive</span>
+        <h2>Create Your Copy &amp; Share One Drive Folder</h2>
+        <p class="setup-hint">Everything runs on static files in your GitHub repository and one view-only Google Drive folder—no backend, no OAuth setup, and no API keys.</p>
+
+        <div class="guide-split">
+          <div>
+            <div class="setup-fields">
+              <div class="setup-field full">
+                <label for="cfgDrive">Google Drive Folder URL (Required)</label>
+                <div class="input-action-row">
+                  <input id="cfgDrive" type="url" placeholder="https://drive.google.com/drive/folders/..." />
+                  <button id="pasteDriveBtn" class="np-btn-subtle" type="button">Paste Link</button>
+                  <a id="openStep1DriveLink" class="np-btn-subtle" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Open Google Drive ↗</a>
+                </div>
+                <span id="driveFolderStatus" class="field-status">Paste the folder link after sharing it as Anyone with the link → Viewer.</span>
+              </div>
+              <div class="setup-field">
+                <label for="cfgTitle">Newspaper Title</label>
+                <input id="cfgTitle" type="text" value="The Morning Chronicle" />
+              </div>
+              <div class="setup-field">
+                <label for="cfgReader">Your First Name (for Prompts)</label>
+                <input id="cfgReader" type="text" value="Alex" />
+              </div>
+              <div class="setup-field">
+                <label for="cfgCity">City</label>
+                <input id="cfgCity" type="text" value="San Francisco" />
+              </div>
+              <div class="setup-field">
+                <label for="cfgLocale">Date / Time Locale</label>
+                <select id="cfgLocale">
+                  <option value="en-US">en-US (United States)</option>
+                  <option value="en-GB">en-GB (United Kingdom)</option>
+                  <option value="en-IN">en-IN (India)</option>
+                  <option value="en-AU">en-AU (Australia)</option>
+                  <option value="en-CA">en-CA (Canada)</option>
+                </select>
+              </div>
+              <div class="setup-field">
+                <label for="cfgAccent">Accent Color</label>
+                <div class="color-input-row">
+                  <input id="cfgAccentPicker" type="color" value="#b5381b" aria-label="Accent color picker" />
+                  <input id="cfgAccent" type="text" value="#b5381b" />
+                </div>
+              </div>
+              <div class="setup-field">
+                <label for="cfgBeats">Daily Briefing Beats (for Prompt)</label>
+                <input id="cfgBeats" type="text" value="Geopolitics, Markets & AI, Hacker News, Sports" />
+              </div>
+            </div>
+          </div>
+
+          <aside class="guide-box">
+            <h3>How to prepare your repo &amp; folder</h3>
+            <ol class="guide-steps">
+              <li>On GitHub, click <strong>Use this template</strong> (or <strong>Fork</strong>) on <a href="https://github.com/pranavtiwari/biscope-template" target="_blank" rel="noopener noreferrer">pranavtiwari/biscope-template</a>.</li>
+              <li><strong>Custom domain note:</strong> Delete the <code>CNAME</code> file in your copy unless you are pointing your own domain at GitHub Pages.</li>
+              <li>Create <strong>one folder</strong> in <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer">Google Drive</a> (e.g. <code>My Newspaper</code>).</li>
+              <li>Click <strong>Share → General access → Anyone with the link → Viewer</strong>, then copy the folder URL and paste it on the left.</li>
+            </ol>
+            <div class="checklist-box">
+              <label><input type="checkbox" id="chkRepoReady" /> I created my GitHub repo copy (and removed <code>CNAME</code> if unused)</label>
+              <label><input type="checkbox" id="chkDriveShared" /> My Google Drive folder is shared as "Anyone with the link → Viewer"</label>
+            </div>
+          </aside>
+        </div>
+
+        <div class="wizard-footer-nav">
+          <span></span>
+          <button type="button" class="btn-primary-np" data-goto-step="2">Next: Choose Your Desks →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="wizard-panel" data-step-panel="2">
+      <div class="setup-card">
+        <span class="np-kicker">Step 2 of 5 · Configure Sections</span>
+        <h2>Choose &amp; Name Your Newspaper Desks</h2>
+        <p class="setup-hint">Select which desks appear in your newspaper. You do <strong>not</strong> need to paste Doc or Sheet IDs—when you commit <code>config.js</code>, GitHub Actions scans your Drive folder and matches each file by name automatically. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
+
+        <div class="desk-toggle-row">
+          <div class="desk-toggle-head">
+            <label><input type="checkbox" id="enBriefing" checked /> Daily Morning Briefing</label>
+            <span class="desk-badge">Google Doc · Daily</span>
+          </div>
           <div class="setup-fields">
             <div class="setup-field">
-              <label for="cfgTitle">Newspaper Title</label>
-              <input id="cfgTitle" type="text" value="The Morning Chronicle" />
+              <label for="briefingName">Desk &amp; Google Doc Name</label>
+              <input id="briefingName" type="text" value="Morning Briefing" />
             </div>
             <div class="setup-field">
-              <label for="cfgReader">Your First Name (for Prompts)</label>
-              <input id="cfgReader" type="text" value="Alex" />
+              <label for="briefingDoc">Optional Doc URL Override</label>
+              <div class="input-action-row">
+                <input id="briefingDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
+                <button type="button" class="np-btn-subtle" data-paste-target="briefingDoc">Paste</button>
+                <a class="np-btn-subtle hidden" data-open-target="briefingDoc" data-open-kind="doc" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+              </div>
+              <select class="manifest-pick-select hidden" data-manifest-pick="briefingDoc" data-manifest-kind="doc" aria-label="Pick Morning Briefing Doc from folder"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-toggle-row">
+          <div class="desk-toggle-head">
+            <label><input type="checkbox" id="enResearch" checked /> Weekly Research Digest</label>
+            <span class="desk-badge">Google Doc · Weekly</span>
+          </div>
+          <div class="setup-fields">
+            <div class="setup-field">
+              <label for="researchName">Desk &amp; Google Doc Name</label>
+              <input id="researchName" type="text" value="Weekly Research" />
             </div>
             <div class="setup-field">
-              <label for="cfgCity">City</label>
-              <input id="cfgCity" type="text" value="San Francisco" />
+              <label for="researchDoc">Optional Doc URL Override</label>
+              <div class="input-action-row">
+                <input id="researchDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
+                <button type="button" class="np-btn-subtle" data-paste-target="researchDoc">Paste</button>
+                <a class="np-btn-subtle hidden" data-open-target="researchDoc" data-open-kind="doc" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+              </div>
+              <select class="manifest-pick-select hidden" data-manifest-pick="researchDoc" data-manifest-kind="doc" aria-label="Pick Weekly Research Doc from folder"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-toggle-row">
+          <div class="desk-toggle-head">
+            <label><input type="checkbox" id="enHealth" checked /> Health &amp; Longevity</label>
+            <span class="desk-badge">Google Doc · Weekly</span>
+          </div>
+          <div class="setup-fields">
+            <div class="setup-field">
+              <label for="healthName">Desk &amp; Google Doc Name</label>
+              <input id="healthName" type="text" value="Health & Longevity" />
             </div>
             <div class="setup-field">
-              <label for="cfgLocale">Date / Time Locale</label>
-              <select id="cfgLocale">
-                <option value="en-US">en-US (United States)</option>
-                <option value="en-GB">en-GB (United Kingdom)</option>
-                <option value="en-IN">en-IN (India)</option>
-                <option value="en-AU">en-AU (Australia)</option>
-                <option value="en-CA">en-CA (Canada)</option>
-              </select>
+              <label for="healthDoc">Optional Doc URL Override</label>
+              <div class="input-action-row">
+                <input id="healthDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
+                <button type="button" class="np-btn-subtle" data-paste-target="healthDoc">Paste</button>
+                <a class="np-btn-subtle hidden" data-open-target="healthDoc" data-open-kind="doc" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+              </div>
+              <select class="manifest-pick-select hidden" data-manifest-pick="healthDoc" data-manifest-kind="doc" aria-label="Pick Health Doc from folder"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-toggle-row">
+          <div class="desk-toggle-head">
+            <label><input type="checkbox" id="enEvents" checked /> Local Events Tracker</label>
+            <span class="desk-badge">Google Sheet · 2×/wk</span>
+          </div>
+          <div class="setup-fields">
+            <div class="setup-field">
+              <label for="eventsName">Desk &amp; Google Sheet Name</label>
+              <input id="eventsName" type="text" value="Local Events" />
+            </div>
+            <div class="setup-field">
+              <label for="eventsSheet">Optional Sheet URL Override</label>
+              <div class="input-action-row">
+                <input id="eventsSheet" type="text" placeholder="Leave blank (auto-discovered from folder)" />
+                <button type="button" class="np-btn-subtle" data-paste-target="eventsSheet">Paste</button>
+                <a class="np-btn-subtle hidden" data-open-target="eventsSheet" data-open-kind="sheet" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+              </div>
+              <select class="manifest-pick-select hidden" data-manifest-pick="eventsSheet" data-manifest-kind="sheet" aria-label="Pick Local Events Sheet from folder"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-toggle-row">
+          <div class="desk-toggle-head">
+            <label><input type="checkbox" id="enPulse" checked /> Brand / Competitor Pulse</label>
+            <span class="desk-badge">Google Sheet · Daily</span>
+          </div>
+          <div class="setup-fields">
+            <div class="setup-field">
+              <label for="pulseBrand">Primary Brand</label>
+              <input id="pulseBrand" type="text" value="Acme" />
+            </div>
+            <div class="setup-field">
+              <label for="pulseSheet">Optional Sheet URL Override</label>
+              <div class="input-action-row">
+                <input id="pulseSheet" type="text" placeholder="Leave blank (auto-discovered from folder)" />
+                <button type="button" class="np-btn-subtle" data-paste-target="pulseSheet">Paste</button>
+                <a class="np-btn-subtle hidden" data-open-target="pulseSheet" data-open-kind="sheet" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+              </div>
+              <select class="manifest-pick-select hidden" data-manifest-pick="pulseSheet" data-manifest-kind="sheet" aria-label="Pick Brand Pulse Sheet from folder"></select>
             </div>
             <div class="setup-field full">
-              <label for="cfgDrive">Google Drive Folder URL</label>
-              <input id="cfgDrive" type="url" placeholder="https://drive.google.com/drive/folders/..." />
-            </div>
-            <div class="setup-field">
-              <label for="cfgAccent">Accent Color</label>
-              <input id="cfgAccent" type="text" value="#b5381b" />
-            </div>
-            <div class="setup-field">
-              <label for="cfgBeats">Daily Briefing Beats (for Prompt)</label>
-              <input id="cfgBeats" type="text" value="Geopolitics, Markets & AI, Hacker News, Sports" />
+              <label for="pulseCompetitors">Competitors (comma-separated, up to 4)</label>
+              <input id="pulseCompetitors" type="text" value="Competitor A, Competitor B, Competitor C, Competitor D" />
             </div>
           </div>
-        </section>
+        </div>
 
-        <section class="setup-card">
-          <span class="np-kicker">Step 2 · Desks (Matched Automatically by Name)</span>
-          <h2>Choose &amp; Name Your Desks</h2>
-          <p class="setup-hint">You don't need to paste individual Doc or Sheet IDs! When you commit <code>config.js</code>, the included GitHub Action scans your shared Drive folder and matches each file by desk name automatically. <em>(Leave URL fields blank unless a file lives outside that folder.)</em></p>
-
-          <div class="desk-toggle-row">
-            <div class="desk-toggle-head">
-              <label><input type="checkbox" id="enBriefing" checked /> Daily Morning Briefing</label>
-              <span class="desk-badge">Google Doc · Daily</span>
+        <div class="custom-sections-block" id="customSectionsBlock">
+          <div class="custom-sections-head">
+            <div>
+              <span class="np-kicker">Custom Topic Sections (Google Docs)</span>
+              <p class="setup-hint" style="margin:0.2rem 0 0;">Add as many extra Google Doc desks as you want—each automatically gets its own page (<code>desk.html?slug=…</code>) and Gemini prompt.</p>
             </div>
-            <div class="setup-fields">
-              <div class="setup-field">
-                <label for="briefingName">Desk &amp; Google Doc Name</label>
-                <input id="briefingName" type="text" value="Morning Briefing" />
-              </div>
-              <div class="setup-field">
-                <label for="briefingDoc">Optional Doc URL Override</label>
-                <input id="briefingDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
-              </div>
-            </div>
+            <a href="#add-custom-section" id="addCustomSectionLink" class="add-custom-link">+ Add custom section</a>
           </div>
-
-          <div class="desk-toggle-row">
-            <div class="desk-toggle-head">
-              <label><input type="checkbox" id="enResearch" checked /> Weekly Research Digest</label>
-              <span class="desk-badge">Google Doc · Weekly</span>
-            </div>
-            <div class="setup-fields">
-              <div class="setup-field">
-                <label for="researchName">Desk &amp; Google Doc Name</label>
-                <input id="researchName" type="text" value="Weekly Research" />
-              </div>
-              <div class="setup-field">
-                <label for="researchDoc">Optional Doc URL Override</label>
-                <input id="researchDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
-              </div>
-            </div>
+          <div id="customDesksList"></div>
+          <div id="customDesksBottomAction" class="hidden" style="margin-top:0.75rem;">
+            <a href="#add-custom-section" id="addCustomSectionBottomLink" class="add-custom-link">+ Add another custom section</a>
           </div>
+        </div>
 
-          <div class="desk-toggle-row">
-            <div class="desk-toggle-head">
-              <label><input type="checkbox" id="enHealth" checked /> Health &amp; Longevity</label>
-              <span class="desk-badge">Google Doc · Weekly</span>
-            </div>
-            <div class="setup-fields">
-              <div class="setup-field">
-                <label for="healthName">Desk &amp; Google Doc Name</label>
-                <input id="healthName" type="text" value="Health & Longevity" />
-              </div>
-              <div class="setup-field">
-                <label for="healthDoc">Optional Doc URL Override</label>
-                <input id="healthDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
-              </div>
-            </div>
-          </div>
+        <div id="extraDesksBox" class="extra-desks-box hidden">
+          <span class="np-kicker">Additional Desks in config.js</span>
+          <p class="setup-hint" style="margin:0.25rem 0 0.4rem;">Preserved from your active <code>config.js</code> so they stay in your output and receive generated prompts.</p>
+          <div id="extraDesksList" class="extra-desks-list"></div>
+        </div>
 
-          <div class="desk-toggle-row">
-            <div class="desk-toggle-head">
-              <label><input type="checkbox" id="enEvents" checked /> Local Events Tracker</label>
-              <span class="desk-badge">Google Sheet · 2×/wk</span>
-            </div>
-            <div class="setup-fields">
-              <div class="setup-field">
-                <label for="eventsName">Desk &amp; Google Sheet Name</label>
-                <input id="eventsName" type="text" value="Local Events" />
-              </div>
-              <div class="setup-field">
-                <label for="eventsSheet">Optional Sheet URL Override</label>
-                <input id="eventsSheet" type="text" placeholder="Leave blank (auto-discovered from folder)" />
-              </div>
-            </div>
-          </div>
-
-          <div class="desk-toggle-row">
-            <div class="desk-toggle-head">
-              <label><input type="checkbox" id="enPulse" checked /> Brand / Competitor Pulse</label>
-              <span class="desk-badge">Google Sheet · Daily</span>
-            </div>
-            <div class="setup-fields">
-              <div class="setup-field">
-                <label for="pulseBrand">Primary Brand</label>
-                <input id="pulseBrand" type="text" value="Acme" />
-              </div>
-              <div class="setup-field">
-                <label for="pulseSheet">Optional Sheet URL Override</label>
-                <input id="pulseSheet" type="text" placeholder="Leave blank (auto-discovered from folder)" />
-              </div>
-              <div class="setup-field full">
-                <label for="pulseCompetitors">Competitors (comma-separated, up to 4)</label>
-                <input id="pulseCompetitors" type="text" value="Competitor A, Competitor B, Competitor C, Competitor D" />
-              </div>
-            </div>
-          </div>
-
-          <div class="desk-toggle-row">
-            <div class="desk-toggle-head">
-              <label><input type="checkbox" id="enCustom" /> Add a Custom Google Doc Topic</label>
-              <span class="desk-badge">Google Doc · Any Topic</span>
-            </div>
-            <div class="setup-fields">
-              <div class="setup-field">
-                <label for="customName">Custom Desk &amp; Doc Name</label>
-                <input id="customName" type="text" value="Climate & Energy" />
-              </div>
-              <div class="setup-field">
-                <label for="customDoc">Optional Doc URL Override</label>
-                <input id="customDoc" type="text" placeholder="Leave blank (auto-discovered from folder)" />
-              </div>
-            </div>
-          </div>
-
-          <div id="extraDesksBox" class="extra-desks-box hidden">
-            <span class="np-kicker">Additional Desks in config.js</span>
-            <p class="setup-hint" style="margin:0.25rem 0 0.4rem;">Preserved from your active <code>config.js</code> so they stay in your output and receive generated prompts.</p>
-            <div id="extraDesksList" class="extra-desks-list"></div>
-          </div>
-        </section>
+        <div class="wizard-footer-nav">
+          <button type="button" class="np-btn-subtle" data-goto-step="1">← Back: Repo &amp; Drive</button>
+          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Save config.js &amp; Enable Pages →</button>
+        </div>
       </div>
+    </section>
 
-      <!-- Right: Generated config.js + Tailored Gemini Prompts -->
-      <div class="output-sticky">
-        <section class="setup-card">
-          <span class="np-kicker">Step 3 · Export Configuration</span>
-          <h2>Generated <code>config.js</code></h2>
-          <p class="setup-hint">Click <strong>Copy config.js</strong>, open <code>config.js</code> in your GitHub fork, click the <strong>Edit (pencil) icon</strong>, paste, and commit—no local Git needed.</p>
-          <textarea id="configOutput" class="code-output" readonly aria-label="Generated config.js"></textarea>
-          <div class="setup-actions">
-            <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy config.js</button>
-            <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download config.js</button>
-            <span id="copyStatus" class="np-dateline-text"></span>
-          </div>
-        </section>
+    <!-- STEP 3 -->
+    <section class="wizard-panel" data-step-panel="3">
+      <div class="setup-card">
+        <span class="np-kicker">Step 3 of 5 · Commit &amp; Deploy</span>
+        <h2>Save <code>config.js</code> &amp; Enable GitHub Pages</h2>
+        <p class="setup-hint">Copy your generated configuration into <code>config.js</code> in your GitHub repository, then enable GitHub Actions and Pages.</p>
 
-        <section class="setup-card">
-          <span class="np-kicker">Step 4 · Automate With Gemini</span>
-          <h2>Tailored Gemini Scheduled Task Prompts</h2>
-          <p class="setup-hint">Auto-generated from your Google Drive folder URL, <code>config.js</code>, and discovered files in <code>drive-manifest.js</code>. Start with <strong>0. Bootstrap Folder</strong> if your Docs/Sheets haven't been created yet.</p>
-          <div id="promptTabs" class="prompt-tabs" role="tablist"></div>
-          <div id="promptMeta" class="prompt-meta-bar"></div>
-          <textarea id="promptOutput" class="code-output" style="min-height:260px;" readonly aria-label="Generated Gemini prompt"></textarea>
-          <div class="setup-actions">
-            <button id="copyPromptBtn" class="btn-primary-np" type="button">Copy Prompt</button>
-            <button id="copyAllPromptsBtn" class="np-btn-subtle" type="button">Copy All (.md)</button>
-            <button id="downloadPromptsBtn" class="np-btn-subtle" type="button">Download All (.md)</button>
-            <span id="promptCopyStatus" class="np-dateline-text"></span>
+        <div class="guide-split">
+          <div>
+            <textarea id="configOutput" class="code-output" readonly aria-label="Generated config.js"></textarea>
+            <div class="setup-actions">
+              <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy config.js</button>
+              <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download config.js</button>
+              <span id="copyStatus" class="np-dateline-text"></span>
+            </div>
           </div>
-        </section>
+
+          <aside class="guide-box">
+            <h3>Publish directly from GitHub (no Git needed)</h3>
+            <div class="setup-field" style="margin-bottom:0.85rem;">
+              <label for="cfgGithubRepo">Your GitHub Repo (Optional, for direct links)</label>
+              <input id="cfgGithubRepo" type="text" placeholder="username/my-newspaper" />
+            </div>
+            <ol class="guide-steps">
+              <li>Click <strong>Copy config.js</strong> on the left.</li>
+              <li>Open <code>config.js</code> in your GitHub repo → click the <strong>Edit (pencil) icon</strong> → replace all contents → <strong>Commit changes</strong>.</li>
+              <li>Open the <strong>Actions</strong> tab and enable workflows if prompted. Committing <code>config.js</code> automatically generates <code>drive-manifest.js</code> and <code>prompts/generated/</code>.</li>
+              <li>Go to <strong>Settings → Pages</strong>, set <strong>Deploy from a branch</strong> to <code>main</code> / <code>/ (root)</code>, and click <strong>Save</strong>.</li>
+            </ol>
+            <div id="githubQuickLinks" class="quick-links-row"></div>
+            <div class="checklist-box">
+              <label><input type="checkbox" id="chkCommittedConfig" /> I committed <code>config.js</code> to my repository</label>
+              <label><input type="checkbox" id="chkPagesEnabled" /> I enabled GitHub Actions &amp; GitHub Pages</label>
+            </div>
+          </aside>
+        </div>
+
+        <div class="wizard-footer-nav">
+          <button type="button" class="np-btn-subtle" data-goto-step="2">← Back: Choose Desks</button>
+          <button type="button" class="btn-primary-np" data-goto-step="4">Next: Bootstrap Drive Files →</button>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="wizard-panel" data-step-panel="4">
+      <div class="setup-card">
+        <span class="np-kicker">Step 4 of 5 · One-Time Drive Setup</span>
+        <h2>Create All Google Docs &amp; Sheets Automatically</h2>
+        <p class="setup-hint">Skip creating files one by one! Run this single <strong>Bootstrap Drive Folder</strong> prompt once in Gemini (with the Google Workspace / Drive extension enabled) to create every missing Doc and Sheet inside your folder with the exact titles and column headers.</p>
+
+        <div class="guide-split">
+          <div>
+            <div id="bootstrapMeta" class="prompt-meta-bar"></div>
+            <textarea id="bootstrapOutput" class="code-output" style="min-height:320px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
+            <div class="setup-actions">
+              <button id="copyBootstrapBtn" class="btn-primary-np" type="button">Copy Bootstrap Prompt</button>
+              <a id="openDriveFolderBtn" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Drive Folder ↗</a>
+              <span id="bootstrapCopyStatus" class="np-dateline-text"></span>
+            </div>
+          </div>
+
+          <aside class="guide-box">
+            <h3>What happens when you run this</h3>
+            <ol class="guide-steps">
+              <li>Open <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a> and verify the <strong>Google Workspace</strong> extension is enabled in Settings → Extensions.</li>
+              <li>Paste and run the Bootstrap prompt on the left. Gemini creates each missing Google Doc &amp; Sheet inside your shared folder and sets Row 1 headers for your Sheets.</li>
+              <li>Once files appear in the folder, run <strong>Sync Google Drive Folder &amp; Prompts</strong> in GitHub Actions (or wait for its 6-hour schedule) so <code>drive-manifest.js</code> maps every file ID automatically.</li>
+            </ol>
+            <div class="checklist-box">
+              <label><input type="checkbox" id="chkBootstrapped" /> My Docs &amp; Sheets now exist inside my Drive folder</label>
+            </div>
+          </aside>
+        </div>
+
+        <div class="wizard-footer-nav">
+          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: Save config.js</button>
+          <button type="button" class="btn-primary-np" data-goto-step="5">Next: Schedule Gemini Tasks →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="wizard-panel" data-step-panel="5">
+      <div class="setup-card">
+        <span class="np-kicker">Step 5 of 5 · Recurring Automation</span>
+        <h2>Schedule Your Gemini Desk Prompts &amp; Go Live</h2>
+        <p class="setup-hint">Select each desk below to copy its tailored prompt—already pre-filled with your Google Drive folder, exact Doc/Sheet title, and direct file link (when present in <code>config.js</code> or <code>drive-manifest.js</code>).</p>
+
+        <div id="promptTabs" class="prompt-tabs" role="tablist"></div>
+        <div id="promptMeta" class="prompt-meta-bar"></div>
+        <textarea id="promptOutput" class="code-output" style="min-height:280px;" readonly aria-label="Generated Gemini prompt"></textarea>
+        <div class="setup-actions">
+          <button id="copyPromptBtn" class="btn-primary-np" type="button">Copy Prompt</button>
+          <button id="copyAllPromptsBtn" class="np-btn-subtle" type="button">Copy All (.md)</button>
+          <button id="downloadPromptsBtn" class="np-btn-subtle" type="button">Download All (.md)</button>
+          <span id="promptCopyStatus" class="np-dateline-text"></span>
+        </div>
+
+        <div class="guide-box" style="margin-top:1.25rem;">
+          <h3>Finish Line · Schedule &amp; Verify</h3>
+          <ol class="guide-steps">
+            <li>In Gemini, create a <strong>Scheduled Action</strong> for each desk using its recommended cadence shown above (e.g., <strong>Daily at 7:00 AM</strong> for Morning Briefing, <strong>Weekly on Sunday</strong> for Research &amp; Health).</li>
+            <li>Make sure the <strong>Google Workspace</strong> extension is enabled for each scheduled task so Gemini can update your Drive files.</li>
+            <li>Open your newspaper Front Page and click <strong>Refresh All</strong> to confirm live content renders from your Drive folder!</li>
+          </ol>
+          <div class="setup-actions" style="margin-top:0.85rem;">
+            <a class="btn-primary-np" href="index.html">Open Front Page ↗</a>
+            <a id="liveRepoSiteLink" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Your GitHub Pages Site ↗</a>
+          </div>
+        </div>
+
+        <div class="wizard-footer-nav">
+          <button type="button" class="np-btn-subtle" data-goto-step="4">← Back: Bootstrap Drive Files</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="1">↺ Start Over at Step 1</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="config.js"></script>
@@ -464,8 +892,12 @@
       "use strict";
 
       const PB = window.BiscopePromptBuilder;
-      let activePromptId = "__bootstrap__";
+      const TOTAL_STEPS = 5;
+      let currentStep = 1;
+      let viewAllSteps = false;
+      let activePromptId = "";
       let loadedDesksBySlot = {};
+      let customDesks = [];
       let extraDesks = [];
 
       function escapeHtml(str) {
@@ -524,6 +956,216 @@
         sel.value = locale;
       }
 
+      function setStep(stepNum, updateHash) {
+        const clamped = Math.max(1, Math.min(TOTAL_STEPS, Number(stepNum) || 1));
+        currentStep = clamped;
+
+        document.querySelectorAll("[data-step-panel]").forEach((panel) => {
+          panel.classList.toggle("is-visible", Number(panel.dataset.stepPanel) === clamped);
+        });
+
+        document.querySelectorAll("#wizardStepper [data-step]").forEach((btn) => {
+          const n = Number(btn.dataset.step);
+          const active = n === clamped;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        document.getElementById("wizardProgressLabel").textContent = viewAllSteps
+          ? "Showing all 5 steps"
+          : `Step ${clamped} of ${TOTAL_STEPS}`;
+
+        if (updateHash !== false && typeof history !== "undefined" && history.replaceState) {
+          history.replaceState(null, "", `#step-${clamped}`);
+        }
+      }
+
+      function updateStepCompletionBadges(cfg) {
+        const folderId = PB.extractFolderId(cfg.site && cfg.site.driveFolderUrl);
+        const stepDone = {
+          1: Boolean(folderId) || (checked("chkRepoReady") && checked("chkDriveShared")),
+          2: Array.isArray(cfg.desks) && cfg.desks.length > 0,
+          3: checked("chkCommittedConfig") && checked("chkPagesEnabled"),
+          4:
+            checked("chkBootstrapped") ||
+            Boolean(
+              window.BISCOPE_DRIVE_MANIFEST &&
+                Array.isArray(window.BISCOPE_DRIVE_MANIFEST.files) &&
+                window.BISCOPE_DRIVE_MANIFEST.files.length > 0 &&
+                folderId &&
+                window.BISCOPE_DRIVE_MANIFEST.folderId === folderId
+            ),
+          5: false,
+        };
+
+        document.querySelectorAll("#wizardStepper [data-step]").forEach((btn) => {
+          const n = Number(btn.dataset.step);
+          btn.classList.toggle("is-done", Boolean(stepDone[n]));
+        });
+      }
+
+      function renderCustomDesks(focusIndex) {
+        const listEl = document.getElementById("customDesksList");
+        const bottomAction = document.getElementById("customDesksBottomAction");
+        bottomAction.classList.toggle("hidden", customDesks.length === 0);
+
+        if (!customDesks.length) {
+          listEl.innerHTML = "";
+          return;
+        }
+
+        const templates = [
+          { value: "editorial", label: "Editorial Broadsheet (default)" },
+          { value: "briefing", label: "Daily Briefing" },
+          { value: "research", label: "Research & Essays" },
+          { value: "health", label: "Health & Longevity" },
+          { value: "portfolio", label: "Markets / Portfolio" },
+        ];
+
+        listEl.innerHTML = customDesks
+          .map((item, idx) => {
+            const tplOptions = templates
+              .map(
+                (t) =>
+                  `<option value="${t.value}"${
+                    item.template === t.value ? " selected" : ""
+                  }>${escapeHtml(t.label)}</option>`
+              )
+              .join("");
+            return `<div class="custom-desk-card" data-custom-idx="${idx}">
+              <div class="desk-toggle-head">
+                <label><input type="checkbox" data-custom-field="enabled"${
+                  item.enabled ? " checked" : ""
+                } /> ${escapeHtml(item.name || `Custom Section ${idx + 1}`)}</label>
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                  <span class="desk-badge">Google Doc · Custom #${idx + 1}</span>
+                  <button type="button" class="custom-desk-remove" data-custom-remove="${idx}">× Remove</button>
+                </div>
+              </div>
+              <div class="setup-fields">
+                <div class="setup-field">
+                  <label>Section &amp; Google Doc Name</label>
+                  <input type="text" data-custom-field="name" value="${escapeHtml(item.name)}" placeholder="e.g. Climate &amp; Energy" />
+                </div>
+                <div class="setup-field">
+                  <label>Layout Template</label>
+                  <select data-custom-field="template">${tplOptions}</select>
+                </div>
+                <div class="setup-field">
+                  <label>Topic / Focus (for Subtitle &amp; Prompt)</label>
+                  <input type="text" data-custom-field="subtitle" value="${escapeHtml(item.subtitle)}" placeholder="e.g. Weekly clean tech, grid &amp; policy briefings" />
+                </div>
+                <div class="setup-field">
+                  <label>Optional Doc URL Override</label>
+                  <div class="input-action-row">
+                    <input type="text" data-custom-field="docId" value="${escapeHtml(item.docId)}" placeholder="Leave blank (auto-discovered from folder)" />
+                    <button type="button" class="np-btn-subtle" data-custom-paste="${idx}">Paste</button>
+                    <a class="np-btn-subtle hidden" data-custom-open="${idx}" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                  </div>
+                  <select class="manifest-pick-select hidden" data-custom-pick="${idx}" aria-label="Pick Google Doc from folder"></select>
+                </div>
+              </div>
+            </div>`;
+          })
+          .join("");
+
+        listEl.querySelectorAll(".custom-desk-card").forEach((card) => {
+          const idx = Number(card.dataset.customIdx);
+          card.querySelectorAll("[data-custom-field]").forEach((input) => {
+            const field = input.dataset.customField;
+            const onUpdate = () => {
+              if (!customDesks[idx]) return;
+              if (field === "enabled") {
+                customDesks[idx].enabled = input.checked;
+              } else {
+                customDesks[idx][field] = input.value;
+                if (field === "name") {
+                  const titleNode = card.querySelector(".desk-toggle-head label");
+                  if (titleNode && titleNode.lastChild) {
+                    titleNode.lastChild.textContent = " " + (input.value.trim() || `Custom Section ${idx + 1}`);
+                  }
+                }
+              }
+              refreshOutputs();
+            };
+            input.addEventListener("input", onUpdate);
+            input.addEventListener("change", onUpdate);
+          });
+        });
+
+        listEl.querySelectorAll("[data-custom-paste]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const idx = Number(btn.dataset.customPaste);
+            const card = listEl.querySelector(`.custom-desk-card[data-custom-idx="${idx}"]`);
+            const input = card && card.querySelector('input[data-custom-field="docId"]');
+            if (!input || !customDesks[idx]) return;
+            const text = await readClipboardText(input);
+            if (text) {
+              input.value = text;
+              customDesks[idx].docId = text;
+              refreshOutputs();
+            }
+          });
+        });
+
+        listEl.querySelectorAll("[data-custom-pick]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const idx = Number(sel.dataset.customPick);
+            const card = listEl.querySelector(`.custom-desk-card[data-custom-idx="${idx}"]`);
+            const input = card && card.querySelector('input[data-custom-field="docId"]');
+            if (!input || !customDesks[idx]) return;
+            input.value = sel.value;
+            customDesks[idx].docId = sel.value;
+            refreshOutputs();
+          });
+        });
+
+        listEl.querySelectorAll("[data-custom-remove]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.customRemove);
+            customDesks.splice(idx, 1);
+            renderCustomDesks();
+            refreshOutputs();
+          });
+        });
+
+        if (typeof focusIndex === "number") {
+          const targetInput = listEl.querySelector(
+            `.custom-desk-card[data-custom-idx="${focusIndex}"] input[data-custom-field="name"]`
+          );
+          if (targetInput) {
+            targetInput.focus();
+            targetInput.select();
+          }
+        }
+      }
+
+      function addCustomSection(initial) {
+        const nextNum = customDesks.length + 1;
+        const defaults = [
+          { name: "Climate & Energy", subtitle: "Weekly grid, clean tech, and climate policy briefings." },
+          { name: "Book Notes & Essays", subtitle: "Curated book summaries, long-form essays, and reading notes." },
+          { name: "Product & Startups", subtitle: "Founder memos, launches, and product strategy teardowns." },
+        ];
+        const preset = defaults[(nextNum - 1) % defaults.length];
+        customDesks.push({
+          enabled: true,
+          name: (initial && initial.name) || (nextNum <= defaults.length ? preset.name : `Custom Topic ${nextNum}`),
+          template: (initial && initial.template) || "editorial",
+          subtitle: (initial && initial.subtitle) || (nextNum <= defaults.length ? preset.subtitle : ""),
+          docId: (initial && initial.docId) || "",
+          baseId: (initial && initial.baseId) || "",
+          baseName: (initial && initial.baseName) || "",
+          basePage: (initial && initial.basePage) || "",
+          baseShortName: (initial && initial.baseShortName) || "",
+          baseKicker: (initial && initial.baseKicker) || "",
+          baseDescription: (initial && initial.baseDescription) || "",
+          baseFallback: (initial && initial.baseFallback) || "",
+        });
+        renderCustomDesks(customDesks.length - 1);
+        refreshOutputs();
+      }
+
       function renderExtraDesks() {
         const box = document.getElementById("extraDesksBox");
         const list = document.getElementById("extraDesksList");
@@ -559,6 +1201,12 @@
         document.getElementById("setupSourceStatus").innerHTML = html;
       }
 
+      function syncAccentPicker(colorStr) {
+        if (/^#[0-9a-fA-F]{6}$/.test(colorStr)) {
+          document.getElementById("cfgAccentPicker").value = colorStr;
+        }
+      }
+
       function loadFromConfig(cfg) {
         if (!cfg || typeof cfg !== "object") {
           resetToStarter();
@@ -576,10 +1224,13 @@
             ? site.driveFolderUrl
             : ""
         );
-        setVal("cfgAccent", site.accentColor || "#b5381b");
+        const accent = site.accentColor || "#b5381b";
+        setVal("cfgAccent", accent);
+        syncAccentPicker(accent);
 
         const desks = Array.isArray(cfg.desks) ? cfg.desks : [];
         loadedDesksBySlot = {};
+        customDesks = [];
         extraDesks = [];
 
         const matched = new Set();
@@ -597,13 +1248,25 @@
         const dHealth = takeFirst("health", (d) => d.template === "health");
         const dEvents = takeFirst("events", (d) => d.type === "events-sheet");
         const dPulse = takeFirst("pulse", (d) => d.type === "pulse-sheet");
-        const dCustom = takeFirst(
-          "custom",
-          (d) => (d.type || "doc") === "doc" && (d.template || "editorial") === "editorial"
-        );
 
         desks.forEach((d, i) => {
-          if (!matched.has(i)) {
+          if (matched.has(i)) return;
+          if ((d.type || "doc") === "doc") {
+            customDesks.push({
+              enabled: true,
+              name: d.name || d.shortName || d.id || "Custom Topic",
+              template: d.template || "editorial",
+              subtitle: d.subtitle || "",
+              docId: PB.isValidDriveId(d.docId) ? d.docId : "",
+              baseId: d.id || "",
+              baseName: d.name || "",
+              basePage: d.page || "",
+              baseShortName: d.shortName || "",
+              baseKicker: d.kicker || "",
+              baseDescription: d.description || "",
+              baseFallback: d.fallback || "",
+            });
+          } else {
             extraDesks.push({ enabled: true, desk: d });
           }
         });
@@ -634,10 +1297,7 @@
             : "Competitor A, Competitor B, Competitor C, Competitor D"
         );
 
-        setChecked("enCustom", Boolean(dCustom));
-        setVal("customName", dCustom ? dCustom.name : "Climate & Energy");
-        setVal("customDoc", dCustom && PB.isValidDriveId(dCustom.docId) ? dCustom.docId : "");
-
+        renderCustomDesks();
         renderExtraDesks();
 
         const manifest = window.BISCOPE_DRIVE_MANIFEST;
@@ -648,14 +1308,15 @@
           `<strong>Loaded from active <code>config.js</code></strong> · ${desks.length} desks` +
             (folderId
               ? ` · Drive folder connected${manifestCount ? ` (${manifestCount} files in manifest)` : ""}`
-              : " · Add your Drive folder URL below")
+              : " · Add your Drive folder URL in Step 1")
         );
-        activePromptId = "__bootstrap__";
+        activePromptId = "";
         refreshOutputs();
       }
 
       function resetToStarter() {
         loadedDesksBySlot = {};
+        customDesks = [];
         extraDesks = [];
         setVal("cfgTitle", "The Morning Chronicle");
         setVal("cfgReader", "Alex");
@@ -663,6 +1324,7 @@
         ensureLocaleOption("en-US");
         setVal("cfgDrive", "");
         setVal("cfgAccent", "#b5381b");
+        syncAccentPicker("#b5381b");
         setVal("cfgBeats", "Geopolitics, Markets & AI, Hacker News, Sports");
 
         setChecked("enBriefing", true);
@@ -686,15 +1348,12 @@
         setVal("pulseSheet", "");
         setVal("pulseCompetitors", "Competitor A, Competitor B, Competitor C, Competitor D");
 
-        setChecked("enCustom", false);
-        setVal("customName", "Climate & Energy");
-        setVal("customDoc", "");
-
+        renderCustomDesks();
         renderExtraDesks();
         setSourceStatus(
-          `<strong>Starter Template defaults</strong> · Paste your Google Drive Folder URL below to generate <code>config.js</code> and prompts.`
+          `<strong>Starter Template defaults</strong> · Follow Steps 1–5 to configure <code>config.js</code> and generate your Drive &amp; Gemini prompts.`
         );
-        activePromptId = "__bootstrap__";
+        activePromptId = "";
         refreshOutputs();
       }
 
@@ -842,22 +1501,46 @@
             competitors: comps,
           });
         }
-        if (checked("enCustom")) {
-          const base = loadedDesksBySlot.custom || {};
-          const name = val("customName") || "Custom Topic";
-          const id = base.id && base.name === name ? base.id : slugify(name);
-          const docId = optId(val("customDoc"));
+        const usedIds = new Set(desks.map((d) => d.id));
+        const uniqueSlug = (candidate) => {
+          const base = slugify(candidate);
+          let id = base;
+          let suffix = 2;
+          while (usedIds.has(id)) {
+            id = `${base}-${suffix++}`;
+          }
+          usedIds.add(id);
+          return id;
+        };
+
+        for (const item of customDesks) {
+          if (!item.enabled) continue;
+          const name = String(item.name || "").trim() || "Custom Topic";
+          const sameAsLoaded = item.baseName && item.baseName === name;
+          const id =
+            sameAsLoaded && item.baseId && !usedIds.has(item.baseId)
+              ? (usedIds.add(item.baseId), item.baseId)
+              : uniqueSlug(name);
+          const docId = optId(item.docId);
+          const subtitle =
+            String(item.subtitle || "").trim() ||
+            `Live-synced editorial briefings for ${name}.`;
+          const description =
+            sameAsLoaded && item.baseDescription
+              ? item.baseDescription
+              : subtitle;
           desks.push({
             id,
             type: "doc",
-            template: "editorial",
+            template: item.template || "editorial",
             name,
-            shortName: name,
-            kicker: base.kicker || "Special Desk",
-            subtitle: base.subtitle || `Live-synced editorial briefings for ${name}.`,
-            description: base.description || `Curated briefings and analysis on ${name}.`,
-            page: base.page || `desk.html?slug=${id}`,
+            shortName: sameAsLoaded && item.baseShortName ? item.baseShortName : name,
+            kicker: (sameAsLoaded && item.baseKicker) || "Special Desk",
+            subtitle,
+            description,
+            page: sameAsLoaded && item.basePage ? item.basePage : `desk.html?slug=${id}`,
             ...(docId ? { docId } : {}),
+            ...(sameAsLoaded && item.baseFallback ? { fallback: item.baseFallback } : {}),
           });
         }
 
@@ -905,15 +1588,202 @@
         };
       }
 
+      function renderDriveFolderValidation(cfg) {
+        const raw = val("cfgDrive");
+        const folderId = PB.extractFolderId(raw);
+        const el = document.getElementById("driveFolderStatus");
+        const openBtn = document.getElementById("openStep1DriveLink");
+        if (folderId) {
+          openBtn.href = PB.normalizeFolderUrl(raw, null);
+          openBtn.textContent = "Open Folder ↗";
+        } else {
+          openBtn.href = "https://drive.google.com/drive/my-drive";
+          openBtn.textContent = "Open Google Drive ↗";
+        }
+        if (!raw) {
+          el.className = "field-status";
+          el.textContent = "Paste the folder link after sharing it as Anyone with the link → Viewer.";
+          return;
+        }
+        if (folderId) {
+          el.className = "field-status is-ok";
+          el.textContent = `Folder ID detected: ${folderId}`;
+        } else {
+          el.className = "field-status is-warn";
+          el.textContent = "Could not detect a Google Drive folder ID (expected .../folders/<id>).";
+        }
+      }
+
+      function buildFileUrl(kind, id) {
+        if (!PB.isValidDriveId(id)) return "";
+        return kind === "sheet"
+          ? `https://docs.google.com/spreadsheets/d/${id}/edit`
+          : `https://docs.google.com/document/d/${id}/edit`;
+      }
+
+      function populateManifestSelect(sel, files, kind, currentId) {
+        const matching = files.filter((f) => f && f.kind === kind);
+        if (!matching.length) {
+          sel.classList.add("hidden");
+          sel.innerHTML = "";
+          return;
+        }
+        sel.classList.remove("hidden");
+        const options = [
+          `<option value="">Pick discovered ${kind === "sheet" ? "Sheet" : "Doc"} from folder (or leave blank to auto-discover)…</option>`,
+          ...matching.map(
+            (f) =>
+              `<option value="${escapeHtml(f.id)}">${escapeHtml(f.title)}</option>`
+          ),
+        ];
+        sel.innerHTML = options.join("");
+        sel.value = matching.some((f) => f.id === currentId) ? currentId : "";
+      }
+
+      function syncManifestPickersAndOpenLinks(cfg) {
+        const manifest = getEffectiveManifest(cfg);
+        const files =
+          manifest && Array.isArray(manifest.files) ? manifest.files : [];
+
+        // Built-in override selects & open links
+        document.querySelectorAll("[data-manifest-pick]").forEach((sel) => {
+          const inputId = sel.dataset.manifestPick;
+          const kind = sel.dataset.manifestKind || "doc";
+          const currentId = extractGoogleId(val(inputId), "");
+          populateManifestSelect(sel, files, kind, currentId);
+        });
+
+        document.querySelectorAll("[data-open-target]").forEach((link) => {
+          const inputId = link.dataset.openTarget;
+          const kind = link.dataset.openKind || "doc";
+          const currentId = extractGoogleId(val(inputId), "");
+          const url = buildFileUrl(kind, currentId);
+          if (url) {
+            link.href = url;
+            link.classList.remove("hidden");
+          } else {
+            link.classList.add("hidden");
+          }
+        });
+
+        // Custom section override selects & open links
+        const listEl = document.getElementById("customDesksList");
+        customDesks.forEach((item, idx) => {
+          const currentId = extractGoogleId(item.docId, "");
+          const sel = listEl.querySelector(`[data-custom-pick="${idx}"]`);
+          if (sel) {
+            populateManifestSelect(sel, files, "doc", currentId);
+          }
+          const link = listEl.querySelector(`[data-custom-open="${idx}"]`);
+          if (link) {
+            const url = buildFileUrl("doc", currentId);
+            if (url) {
+              link.href = url;
+              link.classList.remove("hidden");
+            } else {
+              link.classList.add("hidden");
+            }
+          }
+        });
+      }
+
+      async function readClipboardText(fallbackInput) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const text = (await navigator.clipboard.readText()).trim();
+            if (text) return text;
+          }
+        } catch {
+          // Clipboard read permission denied or unsupported
+        }
+        if (fallbackInput) {
+          fallbackInput.focus();
+          fallbackInput.select();
+        }
+        return "";
+      }
+
+      function renderGithubLinks() {
+        const rawRepo = val("cfgGithubRepo")
+          .replace(/^https?:\/\/github\.com\//i, "")
+          .replace(/\/+$/, "");
+        const linksEl = document.getElementById("githubQuickLinks");
+        const liveBtn = document.getElementById("liveRepoSiteLink");
+
+        if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(rawRepo)) {
+          linksEl.innerHTML = "";
+          liveBtn.classList.add("hidden");
+          return;
+        }
+
+        const [owner, repo] = rawRepo.split("/");
+        const base = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+        linksEl.innerHTML = [
+          `<a class="np-btn-subtle" href="${base}/edit/main/config.js" target="_blank" rel="noopener noreferrer">Edit config.js on GitHub ↗</a>`,
+          `<a class="np-btn-subtle" href="${base}/actions" target="_blank" rel="noopener noreferrer">Open Actions ↗</a>`,
+          `<a class="np-btn-subtle" href="${base}/settings/pages" target="_blank" rel="noopener noreferrer">Open Pages Settings ↗</a>`,
+        ].join("");
+
+        const pagesUrl =
+          repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
+            ? `https://${owner}.github.io/`
+            : `https://${owner}.github.io/${repo}/`;
+        liveBtn.href = pagesUrl;
+        liveBtn.classList.remove("hidden");
+      }
+
+      function renderMetaBar(el, entry) {
+        if (!entry) {
+          el.innerHTML = "";
+          return;
+        }
+        const typeLabel =
+          entry.kind === "bootstrap"
+            ? "Drive Setup"
+            : entry.kind === "sheet"
+            ? "Google Sheet"
+            : "Google Doc";
+        const parts = [
+          `<span><strong>${escapeHtml(typeLabel)}:</strong> ${escapeHtml(entry.targetTitle)}</span>`,
+        ];
+        if (entry.targetUrl && entry.kind !== "bootstrap") {
+          parts.push(
+            `<a href="${escapeHtml(entry.targetUrl)}" target="_blank" rel="noopener noreferrer">Open File ↗</a>`
+          );
+        }
+        if (entry.folderUrl) {
+          parts.push(
+            `<a href="${escapeHtml(entry.folderUrl)}" target="_blank" rel="noopener noreferrer">Drive Folder ↗</a>`
+          );
+        }
+        parts.push(`<span>Cadence: ${escapeHtml(entry.cadence)}</span>`);
+        el.innerHTML = parts.join("");
+      }
+
       function renderPrompts(cfg) {
         const manifest = getEffectiveManifest(cfg);
-        const entries = PB.buildAllPrompts(cfg, manifest, getPromptOptions());
-        if (!entries.some((e) => e.id === activePromptId)) {
-          activePromptId = entries[0] ? entries[0].id : "__bootstrap__";
+        const allEntries = PB.buildAllPrompts(cfg, manifest, getPromptOptions());
+        const bootstrapEntry = allEntries.find((e) => e.id === "__bootstrap__");
+        const deskEntries = allEntries.filter((e) => e.id !== "__bootstrap__");
+
+        // Step 4: Bootstrap prompt
+        renderMetaBar(document.getElementById("bootstrapMeta"), bootstrapEntry);
+        document.getElementById("bootstrapOutput").value = bootstrapEntry ? bootstrapEntry.prompt : "";
+        const folderBtn = document.getElementById("openDriveFolderBtn");
+        if (bootstrapEntry && bootstrapEntry.folderUrl) {
+          folderBtn.href = bootstrapEntry.folderUrl;
+          folderBtn.classList.remove("hidden");
+        } else {
+          folderBtn.classList.add("hidden");
+        }
+
+        // Step 5: Desk prompts
+        if (!deskEntries.some((e) => e.id === activePromptId)) {
+          activePromptId = deskEntries[0] ? deskEntries[0].id : "";
         }
 
         const tabsEl = document.getElementById("promptTabs");
-        tabsEl.innerHTML = entries
+        tabsEl.innerHTML = deskEntries
           .map(
             (e) =>
               `<button type="button" class="desk-pill${
@@ -931,47 +1801,110 @@
           });
         });
 
-        const current = entries.find((e) => e.id === activePromptId) || entries[0];
-        const metaEl = document.getElementById("promptMeta");
-        if (current) {
-          const typeLabel =
-            current.kind === "bootstrap"
-              ? "Drive Setup"
-              : current.kind === "sheet"
-              ? "Google Sheet"
-              : "Google Doc";
-          const parts = [
-            `<span><strong>${escapeHtml(typeLabel)}:</strong> ${escapeHtml(current.targetTitle)}</span>`,
-          ];
-          if (current.targetUrl && current.kind !== "bootstrap") {
-            parts.push(
-              `<a href="${escapeHtml(current.targetUrl)}" target="_blank" rel="noopener noreferrer">Open File ↗</a>`
-            );
-          }
-          if (current.folderUrl) {
-            parts.push(
-              `<a href="${escapeHtml(current.folderUrl)}" target="_blank" rel="noopener noreferrer">Drive Folder ↗</a>`
-            );
-          }
-          parts.push(`<span>Cadence: ${escapeHtml(current.cadence)}</span>`);
-          metaEl.innerHTML = parts.join("");
-          document.getElementById("promptOutput").value = current.prompt;
-        } else {
-          metaEl.innerHTML = "";
-          document.getElementById("promptOutput").value = "";
-        }
+        const current = deskEntries.find((e) => e.id === activePromptId) || deskEntries[0];
+        renderMetaBar(document.getElementById("promptMeta"), current);
+        document.getElementById("promptOutput").value = current ? current.prompt : "";
       }
 
       function refreshOutputs() {
         const cfg = buildConfigObject();
         document.getElementById("configOutput").value =
           "window.BISCOPE_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n";
+        document.getElementById("deskCountBadge").textContent = `${cfg.desks.length} ${
+          cfg.desks.length === 1 ? "desk" : "desks"
+        } enabled`;
+        renderDriveFolderValidation(cfg);
+        syncManifestPickersAndOpenLinks(cfg);
+        renderGithubLinks();
         renderPrompts(cfg);
+        updateStepCompletionBadges(cfg);
       }
 
+      // Wire stepper & navigation buttons
+      document.querySelectorAll("#wizardStepper [data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (viewAllSteps) {
+            viewAllSteps = false;
+            document.getElementById("wizardMain").classList.remove("wizard-all-mode");
+            document.getElementById("toggleAllStepsBtn").textContent = "View All Steps";
+          }
+          setStep(Number(btn.dataset.step));
+        });
+      });
+
+      document.querySelectorAll("[data-goto-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setStep(Number(btn.dataset.gotoStep));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("toggleAllStepsBtn").addEventListener("click", () => {
+        viewAllSteps = !viewAllSteps;
+        document.getElementById("wizardMain").classList.toggle("wizard-all-mode", viewAllSteps);
+        document.getElementById("toggleAllStepsBtn").textContent = viewAllSteps
+          ? "Step-by-Step View"
+          : "View All Steps";
+        setStep(currentStep, false);
+      });
+
+      // Wire form inputs & color picker
+      document.getElementById("cfgAccentPicker").addEventListener("input", (e) => {
+        setVal("cfgAccent", e.target.value);
+        refreshOutputs();
+      });
+      document.getElementById("cfgAccent").addEventListener("input", (e) => {
+        syncAccentPicker(e.target.value.trim());
+      });
+
       document.querySelectorAll("input, select").forEach((el) => {
+        if (el.id === "cfgAccentPicker" || el.dataset.manifestPick) return;
         el.addEventListener("input", refreshOutputs);
         el.addEventListener("change", refreshOutputs);
+      });
+
+      document.getElementById("pasteDriveBtn").addEventListener("click", async () => {
+        const input = document.getElementById("cfgDrive");
+        const text = await readClipboardText(input);
+        if (text) {
+          input.value = text;
+          refreshOutputs();
+        } else {
+          const statusEl = document.getElementById("driveFolderStatus");
+          statusEl.className = "field-status is-warn";
+          statusEl.textContent = "Clipboard empty or permission blocked — press Ctrl+V (Cmd+V on Mac) to paste.";
+        }
+      });
+
+      document.querySelectorAll("[data-paste-target]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const input = document.getElementById(btn.dataset.pasteTarget);
+          const text = await readClipboardText(input);
+          if (text && input) {
+            input.value = text;
+            refreshOutputs();
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-manifest-pick]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const input = document.getElementById(sel.dataset.manifestPick);
+          if (input) {
+            input.value = sel.value;
+            refreshOutputs();
+          }
+        });
+      });
+
+      document.getElementById("addCustomSectionLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        addCustomSection();
+      });
+
+      document.getElementById("addCustomSectionBottomLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        addCustomSection();
       });
 
       document.getElementById("loadActiveConfigBtn").addEventListener("click", () => {
@@ -984,15 +1917,20 @@
 
       document.getElementById("resetStarterBtn").addEventListener("click", resetToStarter);
 
-      document.getElementById("copyConfigBtn").addEventListener("click", async () => {
+      async function copyTextFrom(textareaId, statusId, msg) {
+        const el = document.getElementById(textareaId);
         try {
-          await navigator.clipboard.writeText(document.getElementById("configOutput").value);
-          document.getElementById("copyStatus").textContent = "Copied config.js!";
-          setTimeout(() => (document.getElementById("copyStatus").textContent = ""), 2500);
+          await navigator.clipboard.writeText(el.value);
+          document.getElementById(statusId).textContent = msg;
+          setTimeout(() => (document.getElementById(statusId).textContent = ""), 2500);
         } catch {
-          document.getElementById("configOutput").select();
+          el.select();
           document.execCommand("copy");
         }
+      }
+
+      document.getElementById("copyConfigBtn").addEventListener("click", () => {
+        copyTextFrom("configOutput", "copyStatus", "Copied config.js!");
       });
 
       document.getElementById("downloadConfigBtn").addEventListener("click", () => {
@@ -1007,15 +1945,12 @@
         URL.revokeObjectURL(url);
       });
 
-      document.getElementById("copyPromptBtn").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(document.getElementById("promptOutput").value);
-          document.getElementById("promptCopyStatus").textContent = "Prompt copied!";
-          setTimeout(() => (document.getElementById("promptCopyStatus").textContent = ""), 2500);
-        } catch {
-          document.getElementById("promptOutput").select();
-          document.execCommand("copy");
-        }
+      document.getElementById("copyBootstrapBtn").addEventListener("click", () => {
+        copyTextFrom("bootstrapOutput", "bootstrapCopyStatus", "Bootstrap prompt copied!");
+      });
+
+      document.getElementById("copyPromptBtn").addEventListener("click", () => {
+        copyTextFrom("promptOutput", "promptCopyStatus", "Prompt copied!");
       });
 
       document.getElementById("copyAllPromptsBtn").addEventListener("click", async () => {
@@ -1026,7 +1961,7 @@
           document.getElementById("promptCopyStatus").textContent = "All prompts copied!";
           setTimeout(() => (document.getElementById("promptCopyStatus").textContent = ""), 2500);
         } catch {
-          // Fallback no-op if clipboard unavailable
+          // Clipboard unavailable
         }
       });
 
@@ -1054,6 +1989,9 @@
       } else {
         resetToStarter();
       }
+
+      const hashMatch = window.location.hash.match(/^#step-(\d+)$/);
+      setStep(hashMatch ? Number(hashMatch[1]) : 1, false);
     })();
   </script>
 </body>
