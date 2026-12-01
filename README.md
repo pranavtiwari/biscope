@@ -35,7 +35,7 @@ Click **Fork** on GitHub to copy `pranavtiwari/biscope` to your own account.
 
 ### 3. Configure `config.js`
 Choose whichever method you prefer:
-- **Option A — Interactive Setup Wizard (Easiest):** Open `setup.html` (locally or at `https://<your-username>.github.io/biscope/setup.html`), fill in your publication name, city, and paste your Google Doc/Sheet URLs. Click **Download `config.js`** and replace `config.js` in your fork.
+- **Option A — Interactive Setup Wizard (Easiest):** Open the hosted wizard at [biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html) *(runs 100% locally in your browser—nothing is sent to a server)* or open `setup.html` from your local clone. Fill in your publication name, city, and paste your Google Doc/Sheet URLs, then click **Download `config.js`** and commit it to replace `config.js` in your fork.
 - **Option B — Manual Edit:** Copy [`config.example.js`](config.example.js) to `config.js` and replace the `YOUR_..._ID` placeholders with your Google Doc / Sheet IDs.
 
 ### 4. Enable GitHub Pages
