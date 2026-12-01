@@ -634,6 +634,16 @@ a:hover {
   color: var(--ink-secondary);
 }
 
+.fp-loading-copy {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.fp-desk-loading {
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+
 /* Directory Index Strip at bottom of Front Page */
 .fp-directory {
   margin-top: 2.5rem;

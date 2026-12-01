@@ -366,8 +366,40 @@
   }
 
   /* ------------------------------------------------------------------------
-     Live Google Doc Fetcher (with Local Snapshot Fallback)
+     Live Google Doc Fetcher (Same-Day Cache + Local Snapshot Fallback)
      ------------------------------------------------------------------------ */
+
+  const LIVE_CACHE_PREFIX = "primegraph_live_doc_v1_";
+
+  function getTodayCacheKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  }
+
+  function getCachedLiveDoc(slug) {
+    try {
+      const raw = window.localStorage.getItem(LIVE_CACHE_PREFIX + slug);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.day === getTodayCacheKey() && typeof parsed.markdown === "string" && parsed.markdown.trim().length > 40) {
+        return parsed.markdown;
+      }
+    } catch {
+      // Ignore storage access or JSON errors
+    }
+    return null;
+  }
+
+  function setCachedLiveDoc(slug, markdown) {
+    try {
+      window.localStorage.setItem(
+        LIVE_CACHE_PREFIX + slug,
+        JSON.stringify({ day: getTodayCacheKey(), markdown })
+      );
+    } catch {
+      // Ignore quota / private browsing errors
+    }
+  }
 
   async function fetchDocMarkdown(desk, { forceLive = true } = {}) {
     const liveUrl = `https://docs.google.com/document/d/${desk.docId}/export?format=md`;
@@ -378,6 +410,7 @@
         if (res.ok) {
           const text = await res.text();
           if (text && text.trim().length > 40) {
+            setCachedLiveDoc(desk.slug, text);
             return { markdown: text, source: "live" };
           }
         }
@@ -1357,12 +1390,10 @@
       if (refreshBtn) refreshBtn.disabled = true;
 
       if (!containerEl.dataset.rendered) {
-        try {
-          const snap = await fetchDocMarkdown(desk, { forceLive: false });
-          renderBroadsheetContent(snap.markdown);
+        const cached = getCachedLiveDoc(desk.slug);
+        if (cached) {
+          renderBroadsheetContent(cached);
           containerEl.dataset.rendered = "1";
-        } catch {
-          // ignore; live fetch will handle
         }
       }
 
@@ -1513,23 +1544,26 @@
   }
 
   function extractPortfolioSummary(md) {
-    const lines = md.split("\n");
+    const lines = md.replace(/\r\n/g, "\n").split("\n");
     const titleLine = lines.find((l) => /^#\s+.*Portfolio Advice/i.test(l.trim())) || "";
-    const gapLine = lines.find((l) => /Gap-Up|Nifty 50/i.test(l) && l.trim().startsWith("*")) || "";
+    const asOfLine = lines.find((l) => /^\*\*As of:?\*\*/i.test(l.trim())) || "";
+    const gapLine =
+      lines.find((l) => /Gap-Up|Nifty 50|Benchmark/i.test(l) && /^[*+-]\s+/.test(l.trim())) || "";
     const sipLine = lines.find((l) => /SIP Posture|SIP Guidance/i.test(l)) || "";
 
     const actions = [];
-    const actIdx = lines.findIndex((l) => /Priority Buy\/Sell Actions/i.test(l));
+    const actIdx = lines.findIndex((l) => /^#{1,3}\s+.*Priority (?:Buy\/Sell )?Actions/i.test(l.trim()));
     if (actIdx !== -1) {
       for (let i = actIdx + 1; i < lines.length && actions.length < 3; i++) {
         const t = lines[i].trim();
-        if (t.startsWith("#")) break;
-        if (/^\d+\.\s+/.test(t)) {
-          const clean = stripMarkdown(t.replace(/^\d+\.\s+/, ""));
+        if (/^#\s+/.test(t)) break;
+        if (/^##\s+/.test(t) && !/Priority Actions/i.test(t)) break;
+        if (/^\d+\\?\.\s+/.test(t)) {
+          const clean = stripMarkdown(t.replace(/^\d+\\?\.\s+/, ""));
           const colon = clean.indexOf(":");
           actions.push({
             title: colon > 0 ? clean.slice(0, colon) : "Action",
-            detail: colon > 0 ? clean.slice(colon + 1).trim().slice(0, 130) + "…" : clean,
+            detail: colon > 0 ? truncateExcerpt(clean.slice(colon + 1).trim(), 135) : truncateExcerpt(clean, 135),
           });
         }
       }
@@ -1542,12 +1576,18 @@
       ? `Nifty 50 ${niftyPctMatch[1]}`
       : "Indian Equities Brief";
     const sipMatch = stripMarkdown(sipLine).match(/(HOLD\s*\/\s*PAUSE SIP|RESUME SIP|DEPLOY|PAUSE)/i);
+    const cleanTitle = stripMarkdown(titleLine);
+    const edition = asOfLine
+      ? stripMarkdown(asOfLine).replace(/^As of:\s*/i, "")
+      : cleanTitle.replace(/^Portfolio Advice\s*[—–-]\s*/i, "");
 
     return {
-      edition: stripMarkdown(titleLine).replace(/^Portfolio Advice\s*[—–-]\s*/i, ""),
+      headline: cleanTitle || "Portfolio Advice — India Equities & Watchlist Review",
+      edition,
       niftyNote,
+      niftyDir: niftyPctMatch && niftyPctMatch[1].startsWith("-") ? "down" : "up",
       sipStance: sipMatch ? sipMatch[0] : "See Desk",
-      summary: stripMarkdown(gapLine).replace(/^[-*]\s*[^:]+:\s*/, ""),
+      summary: truncateExcerpt(cleanGap.replace(/^[*+-]\s*[^:]+:\s*/, ""), 280),
       actions,
     };
   }
@@ -1590,14 +1630,24 @@
     };
   }
 
+  function markDeskLoaded(deskKey) {
+    if (!document.querySelector) return;
+    const card = document.querySelector(`[data-fp-desk="${deskKey}"]`);
+    if (card) card.classList.remove("fp-desk-loading");
+  }
+
   function renderFrontPageData(data) {
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val) {
+        el.textContent = val;
+        if (el.classList) el.classList.remove("fp-loading-copy");
+      }
+    };
+
     // 1. Biscope Lead Dispatch
     if (data.biscope) {
       const b = extractBiscopeSummary(data.biscope);
-      const set = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val) el.textContent = val;
-      };
       set("fpBiscopeDate", b.date);
       set("fpBiscopeHeadline", b.headline);
       set("fpBiscopeLead", b.lead);
@@ -1611,19 +1661,25 @@
           )
           .join("");
       }
+      markDeskLoaded("biscope");
     }
 
     // 2. Portfolio Advice
     if (data.portfolio) {
       const p = extractPortfolioSummary(data.portfolio);
-      const set = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val) el.textContent = val;
-      };
+      set("fpPortfolioHeadline", p.headline);
       set("fpPortfolioDate", p.edition);
       set("fpPortfolioSummary", p.summary);
       set("fpPortfolioNifty", p.niftyNote);
       set("fpPortfolioSip", p.sipStance);
+      const niftyEl = document.getElementById("fpPortfolioNifty");
+      if (niftyEl && niftyEl.classList) {
+        niftyEl.classList.toggle("is-up", p.niftyDir !== "down");
+      }
+      const sipEl = document.getElementById("fpPortfolioSip");
+      if (sipEl && sipEl.classList) {
+        sipEl.classList.toggle("is-hold", /HOLD|PAUSE/i.test(p.sipStance));
+      }
       const list = document.getElementById("fpPortfolioActions");
       if (list && p.actions.length) {
         list.innerHTML = p.actions
@@ -1633,15 +1689,12 @@
           )
           .join("");
       }
+      markDeskLoaded("portfolio");
     }
 
     // 3. AI Research
     if (data["ai-research"]) {
       const ai = extractAiSummary(data["ai-research"]);
-      const set = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val) el.textContent = val;
-      };
       set("fpAiDate", ai.edition);
       set("fpAiHeadline", ai.leadPaper);
       const stats = document.getElementById("fpAiStats");
@@ -1657,15 +1710,12 @@
           .map((title) => `<li>${escapeHtml(title)}</li>`)
           .join("");
       }
+      markDeskLoaded("ai-research");
     }
 
     // 4. Health & Longevity
     if (data.health) {
       const h = extractHealthSummary(data.health);
-      const set = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val) el.textContent = val;
-      };
       set("fpHealthDate", h.edition);
       set("fpHealthHeadline", h.leadArticle);
       const list = document.getElementById("fpHealthList");
@@ -1674,6 +1724,7 @@
           .map((title) => `<li>${escapeHtml(title)}</li>`)
           .join("");
       }
+      markDeskLoaded("health");
     }
 
     // 5. Bangalore Events
@@ -1702,6 +1753,7 @@
           })
           .join("");
       }
+      markDeskLoaded("events");
     }
   }
 
@@ -1710,38 +1762,46 @@
     const refreshBtn = document.getElementById("npRefreshBtn");
     const docKeys = ["biscope", "portfolio", "ai-research", "health"];
 
+    // Hydrate immediately from same-day live cache if present (never flashes stale snapshots)
+    const cachedInitial = {};
+    for (const key of docKeys) {
+      const cachedMd = getCachedLiveDoc(key);
+      if (cachedMd) cachedInitial[key] = cachedMd;
+    }
+    if (Object.keys(cachedInitial).length) {
+      renderFrontPageData(cachedInitial);
+    }
+
     async function loadAll(forceLive) {
       setSyncState("loading", "Syncing all 5 desks…");
       if (refreshBtn) refreshBtn.disabled = true;
 
-      // Load fallback events JSON
-      let eventsData = [];
-      try {
-        const evRes = await fetch(DESKS.events.fallback);
-        if (evRes.ok) {
-          const parsed = await evRes.json();
-          eventsData = Array.isArray(parsed) ? parsed : parsed.events || [];
-        }
-      } catch {
-        // ignore
-      }
-
-      const results = { events: eventsData };
       let liveCount = 0;
 
-      await Promise.all(
-        docKeys.map(async (key) => {
-          try {
-            const res = await fetchDocMarkdown(DESKS[key], { forceLive });
-            results[key] = res.markdown;
-            if (res.source === "live") liveCount++;
-          } catch {
-            // fallback already handled in fetchDocMarkdown
+      const eventsTask = (async () => {
+        try {
+          const evRes = await fetch(DESKS.events.fallback);
+          if (evRes.ok) {
+            const parsed = await evRes.json();
+            const eventsData = Array.isArray(parsed) ? parsed : parsed.events || [];
+            renderFrontPageData({ events: eventsData });
           }
-        })
-      );
+        } catch {
+          // ignore
+        }
+      })();
 
-      renderFrontPageData(results);
+      const docTasks = docKeys.map(async (key) => {
+        try {
+          const res = await fetchDocMarkdown(DESKS[key], { forceLive });
+          if (res.source === "live") liveCount++;
+          renderFrontPageData({ [key]: res.markdown });
+        } catch {
+          // fallback already handled in fetchDocMarkdown
+        }
+      });
+
+      await Promise.all([eventsTask, ...docTasks]);
 
       if (liveCount > 0) {
         setSyncState("live", `Live · ${liveCount}/${docKeys.length} Docs Synced`);
@@ -1756,8 +1816,7 @@
       refreshBtn.addEventListener("click", () => loadAll(true));
     }
 
-    // Instant initial paint from snapshots, then live refresh
-    await loadAll(false);
+    // Fetch live Google Docs immediately; local snapshots are only used if a live fetch fails
     loadAll(true);
   }
 
