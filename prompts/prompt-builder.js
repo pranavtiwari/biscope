@@ -218,81 +218,22 @@
     const folderUrl = normalizeFolderUrl(site.driveFolderUrl, manifest);
     const folderDisplay = folderUrl || "[YOUR_SHARED_GOOGLE_DRIVE_FOLDER_URL]";
 
-    const fileSpecs = desks
+    const fileLines = desks
       .map((desk, idx) => {
         const target = resolveDeskTarget(desk, manifest);
         const typeLabel = target.kind === "sheet" ? "Google Sheet" : "Google Doc";
-        const status = target.url
-          ? `Already exists: ${target.url} (verify it sits in this folder and keep its exact title)`
-          : `Create inside this folder with exact title "${target.title}"`;
-
-        let initNote = `Initial content if newly created: \`# ${target.title}\``;
-        if (desk.type === "events-sheet") {
-          initNote =
-            "Row 1 headers: `Priority Zone | Event Name | Category | Date | Time | Venue | Locality | Summary | Booking Link | Added At`";
-        } else if (desk.type === "pulse-sheet") {
-          const compKeys = getCompetitorList(desk)
-            .map((c) => c.key)
-            .join(" | ");
-          initNote = `Row 1 headers: \`date | overall_score | mentions_count | confidence | pos_pct | neu_pct | neg_pct | news_blogs_score | dev_communities_score | review_sites_score | social_video_score | ${compKeys} | doing_well_json | doing_poorly_json | mentions_json\``;
+        if (target.url) {
+          return `${idx + 1}. ${typeLabel}: "${target.title}" (already exists: ${target.url})`;
         }
-
-        return `${idx + 1}. **${typeLabel}:** \`${target.title}\`\n   - Status: ${status}\n   - ${initNote}`;
+        return `${idx + 1}. ${typeLabel}: "${target.title}"`;
       })
-      .join("\n\n");
+      .join("\n");
 
-    const configTemplate = {
-      site: {
-        title: site.title || "My Morning Chronicle",
-        motto: site.motto || "Daily Briefing · Research · Vitality · Local Events",
-        editionLabel: site.editionLabel || `${site.city || "Local"} Edition`,
-        city: site.city || "San Francisco",
-        readerName: site.readerName || "Reader",
-        locale: site.locale || "en-US",
-        accentColor: site.accentColor || "#b5381b",
-        driveFolderUrl: folderDisplay,
-      },
-      frontPage: (config && config.frontPage) || {
-        leadDesk: (desks[0] && desks[0].id) || "biscope",
-        secondaryDesk: (desks[1] && desks[1].id) || "",
-        featureDesks: desks.slice(2, 5).map((d) => d.id),
-      },
-      desks: desks.map((desk) => {
-        const target = resolveDeskTarget(desk, manifest);
-        const clean = { ...desk };
-        delete clean.fallback;
-        if (target.kind === "sheet") {
-          clean.sheetId = target.id || `REPLACE_WITH_SHEET_ID_FOR_${target.title}`;
-          delete clean.docId;
-        } else {
-          clean.docId = target.id || `REPLACE_WITH_DOC_ID_FOR_${target.title}`;
-          delete clean.sheetId;
-        }
-        return clean;
-      }),
-    };
+    return `Inside my Google Drive folder ${folderDisplay}, create any missing files from this list with the exact titles below (do not overwrite existing files):
 
-    const configJsonBlock = JSON.stringify(configTemplate, null, 2);
+${fileLines || '1. Google Doc: "Morning Briefing"'}
 
-    return `You are setting up the Google Drive workspace for my personal newspaper "${site.title || "My Newspaper"}" (${site.city || "Local Edition"}).
-
-Target Google Drive folder: ${folderDisplay}
-
-STEP 1 — Create or verify all section files directly inside that folder:
-Check that folder and ensure ALL of the following Google Docs and Google Sheets exist directly inside it with the exact titles below (create any missing files inside that folder and set Row 1 headers for Sheets; do not overwrite existing populated files):
-
-${fileSpecs || "1. (No desks configured yet.)"}
-
-STEP 2 — Create (or update) a Google Doc titled "Biscope Config" directly inside the SAME folder:
-Replace its contents with ONLY the JSON below inside a \`\`\`json code block, substituting every \`REPLACE_WITH_DOC_ID_FOR_...\` and \`REPLACE_WITH_SHEET_ID_FOR_...\` placeholder with the actual Google Doc/Sheet ID from Step 1 (the long ID between \`/d/\` and \`/edit\` in each file's URL):
-
-\`\`\`json
-${configJsonBlock}
-\`\`\`
-
-STEP 3 — Reply to me in this chat:
-- Confirm every file sits inside ${folderDisplay} (so the folder's "Anyone with the link → Viewer" sharing applies to all of them automatically).
-- Put the direct URL of the **"Biscope Config"** Google Doc right at the top of your reply so I can paste it into https://biscope.primegraph.in/setup.html to open my personal newspaper.`;
+Reply with ONLY a simple list of each file's title and its direct Google Docs or Google Sheets URL (one per line, like \`Title: https://docs.google.com/...\`).`;
   }
 
   function buildDeskPrompt(desk, config, manifest, options) {

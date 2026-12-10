@@ -763,67 +763,85 @@
       </div>
     </section>
 
-    <!-- STEP 3: Bootstrap Drive Folder -->
+    <!-- STEP 3: Create Drive Files -->
     <section class="wizard-panel" data-step-panel="3">
       <div class="setup-card">
         <span class="np-kicker">Step 3 of 5 · One-Time Drive Setup</span>
-        <h2>Create All Docs, Sheets &amp; <code>Biscope Config</code> Automatically</h2>
-        <p class="setup-hint">Run this single <strong>Bootstrap Prompt</strong> once in Gemini (with the Google Workspace / Drive extension enabled). Gemini will create every Google Doc &amp; Sheet in your shared folder <strong>plus</strong> a <code>Biscope Config</code> Doc containing all their IDs.</p>
+        <h2>Create Your Docs &amp; Sheets, Then Paste Their Links</h2>
+        <p class="setup-hint">Run this short prompt in Gemini (with the Google Workspace extension enabled) — or create blank Google Docs &amp; Sheets directly in your Drive folder. Then paste Gemini's reply (or the file links) below to auto-fill every desk ID.</p>
 
         <div class="guide-split">
           <div>
             <div id="bootstrapMeta" class="prompt-meta-bar"></div>
-            <textarea id="bootstrapOutput" class="code-output" style="min-height:340px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
+            <textarea id="bootstrapOutput" class="code-output" style="min-height:175px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
             <div class="setup-actions">
-              <button id="copyBootstrapBtn" class="btn-primary-np" type="button">Copy Bootstrap Prompt</button>
+              <button id="copyBootstrapBtn" class="btn-primary-np" type="button">Copy Short Prompt</button>
               <a id="openDriveFolderBtn" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Drive Folder ↗</a>
               <span id="bootstrapCopyStatus" class="np-dateline-text"></span>
+            </div>
+
+            <div class="setup-field full" style="margin-top:1.15rem;">
+              <label for="bulkLinksInput">Paste Gemini's Reply or Your Google Doc / Sheet URLs</label>
+              <textarea id="bulkLinksInput" class="code-output" style="min-height:110px;background:#fff;" placeholder="Paste Gemini's reply (e.g. Morning Briefing: https://docs.google.com/document/d/.../edit) or any list of Doc/Sheet links…"></textarea>
+              <div class="setup-actions">
+                <button id="parseBulkLinksBtn" class="btn-primary-np" type="button">Auto-Match Links to Desks</button>
+                <span id="bulkLinksStatus" class="field-status"></span>
+              </div>
             </div>
           </div>
 
           <aside class="guide-box">
-            <h3>What happens when you run this</h3>
+            <h3>Two easy ways to create your files</h3>
             <ol class="guide-steps">
-              <li>Open <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a> and verify the <strong>Google Workspace</strong> extension is enabled in Settings → Extensions.</li>
-              <li>Paste and run the Bootstrap prompt on the left.</li>
-              <li>Gemini creates each Google Doc &amp; Sheet inside your shared folder, plus a Google Doc titled <strong>Biscope Config</strong>.</li>
-              <li>Copy the direct Google Docs URL for <strong>Biscope Config</strong> from Gemini's reply — you'll paste it in Step 4 to generate your personal link.</li>
+              <li><strong>Option A (Gemini):</strong> Copy the short prompt on the left and run it in <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>. Paste Gemini's reply into the box below it and click <strong>Auto-Match Links</strong>.</li>
+              <li><strong>Option B (Direct in Drive — 30 sec, always works):</strong> Click <strong>Open Drive Folder ↗</strong>, click <strong>+ New → Google Docs / Google Sheets</strong> for each desk, then paste the links into the box on the left (or in Step 2 under each desk).</li>
+              <li>Once matched, click <strong>Next</strong> to save your <code>Biscope Config</code> Doc and get your personal link.</li>
             </ol>
             <div class="checklist-box">
-              <label><input type="checkbox" id="chkBootstrapped" /> Gemini created my Docs, Sheets &amp; <code>Biscope Config</code> Doc</label>
+              <label><input type="checkbox" id="chkBootstrapped" /> My Docs &amp; Sheets exist in my Drive folder and their links are matched</label>
             </div>
           </aside>
         </div>
 
         <div class="wizard-footer-nav">
           <button type="button" class="np-btn-subtle" data-goto-step="2">← Back: Choose Desks</button>
-          <button type="button" class="btn-primary-np" data-goto-step="4">Next: Get Your Personal Link →</button>
+          <button type="button" class="btn-primary-np" data-goto-step="4">Next: Save Config &amp; Get Link →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 4: Get Your Personal Newspaper Link -->
+    <!-- STEP 4: Save Biscope Config & Get Personal Link -->
     <section class="wizard-panel" data-step-panel="4">
       <div class="setup-card">
-        <span class="np-kicker">Step 4 of 5 · Connect &amp; Verify</span>
-        <h2>Generate Your Personal Newspaper Link</h2>
-        <p class="setup-hint">Paste the URL (or ID) of your <code>Biscope Config</code> Google Doc from Step 3. We verify it live in your browser and give you your permanent, bookmarkable newspaper link on <code>biscope.primegraph.in</code>.</p>
+        <span class="np-kicker">Step 4 of 5 · Save &amp; Verify</span>
+        <h2>Save <code>Biscope Config</code> Doc &amp; Get Your Personal Link</h2>
+        <p class="setup-hint">Copy the ready-made JSON below into a new Google Doc titled <code>Biscope Config</code> inside your shared Drive folder, then paste that Doc's URL below to verify and generate your permanent link on <code>biscope.primegraph.in</code>.</p>
 
         <div class="guide-split">
           <div>
-            <div class="setup-fields">
+            <div class="setup-field full">
+              <label for="configOutput">1. Copy Your Ready-Made <code>Biscope Config</code> JSON</label>
+              <textarea id="configOutput" class="code-output" style="min-height:190px;" readonly aria-label="Generated Biscope Config JSON"></textarea>
+              <div class="setup-actions">
+                <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy Config JSON</button>
+                <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download JSON</button>
+                <span id="copyStatus" class="np-dateline-text"></span>
+              </div>
+            </div>
+
+            <div class="setup-fields" style="margin-top:1.15rem;">
               <div class="setup-field full">
-                <label for="cfgConfigDoc">Your <code>Biscope Config</code> Google Doc URL or ID</label>
+                <label for="cfgConfigDoc">2. Paste Your <code>Biscope Config</code> Google Doc URL or ID</label>
                 <div class="input-action-row">
                   <input id="cfgConfigDoc" type="text" placeholder="https://docs.google.com/document/d/.../edit" />
                   <button id="pasteConfigDocBtn" class="np-btn-subtle" type="button">Paste Link</button>
                   <button id="verifyConfigDocBtn" class="btn-primary-np" type="button">Verify &amp; Load</button>
                 </div>
-                <span id="configDocStatus" class="field-status">Paste the Biscope Config Doc URL from Gemini's reply.</span>
+                <span id="configDocStatus" class="field-status">Create a Google Doc named Biscope Config in your Drive folder, paste the JSON above, then paste its URL here.</span>
               </div>
 
               <div class="setup-field full">
-                <label for="personalLinkOutput">Your Personal Newspaper Link (Bookmark This!)</label>
+                <label for="personalLinkOutput">3. Your Personal Newspaper Link (Bookmark This!)</label>
                 <div class="input-action-row">
                   <input id="personalLinkOutput" type="text" readonly placeholder="https://biscope.primegraph.in/?c=..." />
                   <button id="copyPersonalLinkBtn" class="btn-primary-np" type="button" disabled>Copy Link</button>
@@ -832,36 +850,24 @@
                 <span id="personalLinkCopyStatus" class="field-status"></span>
               </div>
             </div>
-
-            <details style="margin-top:1.1rem;">
-              <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.85rem;color:var(--ink-secondary);">
-                Manual option: View / copy raw <code>Biscope Config</code> JSON
-              </summary>
-              <p class="setup-hint" style="margin:0.5rem 0;">If you ever edit your <code>Biscope Config</code> Google Doc by hand, paste this JSON inside a <code>```json</code> block.</p>
-              <textarea id="configOutput" class="code-output" style="min-height:220px;" readonly aria-label="Generated Biscope Config JSON"></textarea>
-              <div class="setup-actions">
-                <button id="copyConfigBtn" class="np-btn-subtle" type="button">Copy JSON</button>
-                <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download JSON</button>
-                <span id="copyStatus" class="np-dateline-text"></span>
-              </div>
-            </details>
           </div>
 
           <aside class="guide-box">
-            <h3>How your personal link works</h3>
+            <h3>How to save &amp; verify (15 seconds)</h3>
             <ol class="guide-steps">
-              <li>Your link encodes only your <code>Biscope Config</code> Doc ID: <code>https://biscope.primegraph.in/?c=…</code>.</li>
-              <li>Whenever you open that bookmark, your browser reads your <code>Biscope Config</code> Doc and every desk's Google Doc/Sheet directly from Google Drive.</li>
-              <li>Bookmark it on your phone or desktop — no login, no GitHub account, and if you add a new desk to <code>Biscope Config</code> later, your URL never changes.</li>
+              <li>Click <strong>Copy Config JSON</strong> on the left.</li>
+              <li>In your shared Google Drive folder, click <strong>+ New → Google Docs</strong>, title it <code>Biscope Config</code>, and press <strong>Ctrl+V / Cmd+V</strong>.</li>
+              <li>Copy that Doc's URL from the address bar, paste it in box #2 on the left, and click <strong>Verify &amp; Load</strong>.</li>
+              <li>Bookmark your permanent link (<code>https://biscope.primegraph.in/?c=…</code>) on your phone or desktop.</li>
             </ol>
             <div class="checklist-box">
-              <label><input type="checkbox" id="chkPersonalLinkReady" /> I verified and bookmarked my personal newspaper link</label>
+              <label><input type="checkbox" id="chkPersonalLinkReady" /> I saved <code>Biscope Config</code> and bookmarked my personal link</label>
             </div>
           </aside>
         </div>
 
         <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: Bootstrap Drive Folder</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: Create Drive Files</button>
           <button type="button" class="btn-primary-np" data-goto-step="5">Next: Schedule Gemini Tasks →</button>
         </div>
       </div>
@@ -1973,6 +1979,87 @@
 
       document.getElementById("verifyConfigDocBtn").addEventListener("click", () => {
         verifyAndLoadConfigDoc();
+      });
+
+      document.getElementById("parseBulkLinksBtn").addEventListener("click", () => {
+        const raw = document.getElementById("bulkLinksInput").value || "";
+        const statusEl = document.getElementById("bulkLinksStatus");
+        const lines = raw.split(/\r?\n/);
+        const extracted = [];
+        const seen = new Set();
+        const urlRe = /https?:\/\/docs\.google\.com\/(document|spreadsheets)\/d\/([a-zA-Z0-9_-]{10,})/g;
+
+        for (const line of lines) {
+          let m;
+          while ((m = urlRe.exec(line)) !== null) {
+            const kind = m[1] === "spreadsheets" ? "sheet" : "doc";
+            const id = m[2];
+            if (seen.has(id)) continue;
+            seen.add(id);
+            const label = line
+              .replace(urlRe, "")
+              .replace(/[*`[\]()]/g, " ")
+              .replace(/^\s*\d+\.\s*/, "")
+              .replace(/:\s*$/, "")
+              .trim()
+              .toLowerCase();
+            extracted.push({ kind, id, label });
+          }
+        }
+
+        if (!extracted.length) {
+          statusEl.className = "field-status is-warn";
+          statusEl.textContent = "No Google Docs or Sheets URLs found in the pasted text.";
+          return;
+        }
+
+        // Build list of enabled desk targets (standard + custom)
+        const targets = [];
+        if (checked("enBriefing")) targets.push({ kind: "doc", name: val("briefingName"), set: (id) => setVal("briefingDoc", id) });
+        if (checked("enResearch")) targets.push({ kind: "doc", name: val("researchName"), set: (id) => setVal("researchDoc", id) });
+        if (checked("enHealth")) targets.push({ kind: "doc", name: val("healthName"), set: (id) => setVal("healthDoc", id) });
+        if (checked("enEvents")) targets.push({ kind: "sheet", name: val("eventsName"), set: (id) => setVal("eventsSheet", id) });
+        if (checked("enPulse")) targets.push({ kind: "sheet", name: val("pulseName"), set: (id) => setVal("pulseSheet", id) });
+        customDesks.forEach((cd) => {
+          targets.push({ kind: "doc", name: cd.name, set: (id) => { cd.docId = id; } });
+        });
+
+        const usedFiles = new Set();
+        const matchedTargets = new Set();
+
+        // Pass 1: Match by title overlap on the same line
+        targets.forEach((t, ti) => {
+          const tKey = (t.name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+          const tWords = tKey.split(" ").filter((w) => w.length > 2);
+          const idx = extracted.findIndex(
+            (f, fi) =>
+              !usedFiles.has(fi) &&
+              f.kind === t.kind &&
+              f.label &&
+              (f.label.includes(tKey) || (tWords.length && tWords.some((w) => f.label.includes(w))))
+          );
+          if (idx !== -1) {
+            t.set(extracted[idx].id);
+            usedFiles.add(idx);
+            matchedTargets.add(ti);
+          }
+        });
+
+        // Pass 2: Fill any remaining targets in order by kind
+        targets.forEach((t, ti) => {
+          if (matchedTargets.has(ti)) return;
+          const idx = extracted.findIndex((f, fi) => !usedFiles.has(fi) && f.kind === t.kind);
+          if (idx !== -1) {
+            t.set(extracted[idx].id);
+            usedFiles.add(idx);
+            matchedTargets.add(ti);
+          }
+        });
+
+        renderCustomDesks();
+        refreshOutputs();
+        statusEl.className = matchedTargets.size ? "field-status is-ok" : "field-status is-warn";
+        statusEl.textContent = `✓ Matched ${matchedTargets.size} of ${targets.length} desks. Your Step 4 Config JSON is ready!`;
       });
 
       document.getElementById("copyPersonalLinkBtn").addEventListener("click", () => {
