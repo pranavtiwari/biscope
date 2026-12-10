@@ -2169,11 +2169,13 @@
 
     return {
       date: stripMarkdown(dateLine),
-      weather: stripMarkdown(weatherLine).replace(/^[*+-]\s*[^:]*weather[^:]*:\s*/i, ""),
+      weather: stripMarkdown(weatherLine.replace(/^[*+-]\s+\*\*[^*]*weather[^*]*\*\*:?\s*/i, "")),
       headline: headline || "Daily World & Morning Briefing",
       lead:
         leadPara ||
-        stripMarkdown(globalLine).replace(/^[*+-]\s*global\s+(?:overview|snapshot|summary)[^:]*:\s*/i, ""),
+        stripMarkdown(
+          globalLine.replace(/^[*+-]\s+\*\*global\s+(?:overview|snapshot|summary)[^*]*\*\*:?\s*/i, "")
+        ),
       quickHits,
     };
   }
