@@ -1,0 +1,124 @@
+name: Sync Upstream Template
+
+# Keeps repos created via "Use this template" up to date with
+# pranavtiwari/biscope-template by opening (or updating) a Pull Request.
+#
+# How it works:
+#   1. Shallow-clone the upstream template.
+#   2. Copy its files over this repo with rsync (file-level copy, so the
+#      unrelated git histories created by "Use this template" never matter).
+#   3. Open/update a PR on `sync/biscope-template` if anything changed.
+#
+# Never touched by this workflow:
+#   - config.js, drive-manifest.js, CNAME  (your personal configuration)
+#   - prompts/generated/                   (auto-generated from your own config.js)
+#   - .github/workflows/                   (GITHUB_TOKEN cannot push workflow files)
+#   - Any file you added yourself          (rsync runs WITHOUT --delete)
+#
+# One-time setup in your repo:
+#   Settings → Actions → General → Workflow permissions →
+#   ✅ Allow GitHub Actions to create and approve pull requests
+
+on:
+  schedule:
+    # Every Monday at 08:00 UTC
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-template
+  cancel-in-progress: true
+
+env:
+  TEMPLATE_REPO: pranavtiwari/biscope-template
+  TEMPLATE_BRANCH: main
+  SYNC_BRANCH: sync/biscope-template
+
+jobs:
+  sync:
+    # Never run against the template repository itself.
+    if: github.repository != 'pranavtiwari/biscope-template'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Fetch upstream template
+        id: upstream
+        run: |
+          git clone --depth 1 --branch "$TEMPLATE_BRANCH" \
+            "https://github.com/${TEMPLATE_REPO}.git" "$RUNNER_TEMP/template"
+          cd "$RUNNER_TEMP/template"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "subject=$(git log -1 --format=%s | tr -d '\r')" >> "$GITHUB_OUTPUT"
+          echo "date=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+
+      - name: Copy template files (preserving personal configuration)
+        run: |
+          # No --delete: files you added to your own repo are left alone.
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='/config.js' \
+            --exclude='/drive-manifest.js' \
+            --exclude='/CNAME' \
+            --exclude='/prompts/generated/' \
+            --exclude='/.github/workflows/' \
+            "$RUNNER_TEMP/template/" ./
+          rm -rf "$RUNNER_TEMP/template"
+
+      - name: Summarize changes
+        id: changes
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already up to date with ${TEMPLATE_REPO}@${TEMPLATE_BRANCH}."
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "files<<EOF_FILES"
+              git diff --cached --name-status | sed -E \
+                -e 's/^A\t/- 🆕 `/' -e 's/^M\t/- ✏️ `/' -e 's/^D\t/- 🗑️ `/' \
+                -e 's/^(R|C)[0-9]*\t/- 🔀 `/' -e 's/$/`/' -e 's/\t/` → `/'
+              echo "EOF_FILES"
+            } >> "$GITHUB_OUTPUT"
+            git diff --cached --stat
+          fi
+          # Leave changes unstaged; create-pull-request commits them itself.
+          git reset -q
+
+      - name: Open or update Pull Request
+        if: steps.changes.outputs.has_changes == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ env.SYNC_BRANCH }}
+          delete-branch: true
+          commit-message: "Sync with ${{ env.TEMPLATE_REPO }}@${{ steps.upstream.outputs.short_sha }}"
+          committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          title: "chore: sync with upstream Biscope template"
+          labels: template-sync
+          body: |
+            This PR brings in the latest updates from the upstream template
+            [`${{ env.TEMPLATE_REPO }}`](https://github.com/${{ env.TEMPLATE_REPO }}).
+
+            **Upstream commit:** [`${{ steps.upstream.outputs.short_sha }}`](https://github.com/${{ env.TEMPLATE_REPO }}/commit/${{ steps.upstream.outputs.sha }}) — ${{ steps.upstream.outputs.subject }} (${{ steps.upstream.outputs.date }})
+            **Upstream history:** https://github.com/${{ env.TEMPLATE_REPO }}/commits/${{ env.TEMPLATE_BRANCH }}
+
+            ### Changed files
+            ${{ steps.changes.outputs.files }}
+
+            ### Preserved (never synced)
+            - `config.js`, `drive-manifest.js`, `CNAME` — your personal configuration
+            - `prompts/generated/` — personalized prompts auto-generated from your `config.js`
+            - `.github/workflows/` — workflow files (the default `GITHUB_TOKEN` cannot modify them; copy upstream workflow changes manually if desired)
+            - Any files you added yourself — nothing is deleted
+
+            Review the diff, adjust anything you've customized, and merge when ready.
+            This PR is updated automatically every Monday and whenever **Sync Upstream Template** is run manually.

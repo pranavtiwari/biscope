@@ -60,6 +60,19 @@ Open **`setup.html` on your own live site** (e.g. `https://<your-username>.githu
 
 ---
 
+## Staying Up to Date
+
+Repos created via **Use this template** receive updates from [`pranavtiwari/biscope-template`](https://github.com/pranavtiwari/biscope-template) automatically. The included [`sync-template.yml`](.github/workflows/sync-template.yml) workflow runs **every Monday** (or on demand via **Actions → Sync Upstream Template → Run workflow**) and opens or updates a Pull Request on the `sync/biscope-template` branch listing the upstream changes. If nothing changed upstream, no PR is opened.
+
+- **Your configuration is never overwritten:** `config.js`, `drive-manifest.js`, `CNAME`, and `prompts/generated/` are always skipped.
+- **Your own files are kept:** files you added yourself are never deleted.
+- **Workflow files are skipped:** files in `.github/workflows/` are not synced because the default `GITHUB_TOKEN` cannot modify them. Copy upstream workflow changes manually if desired.
+- **No secrets needed:** runs with the built-in `GITHUB_TOKEN`.
+
+> **One-time setup:** Go to **Settings → Actions → General → Workflow permissions** and enable **Allow GitHub Actions to create and approve pull requests**. Without this, the workflow cannot open the update PR.
+
+---
+
 ## Adding a Custom Topic Desk
 
 No HTML changes are needed to add a new Google Doc desk. Add an entry to `desks` in `config.js`:
@@ -96,3 +109,4 @@ It will automatically appear in the sticky navigation bar, the Front Page sectio
 | [`postman-pulse.html`](postman-pulse.html) / [`postman-pulse.js`](postman-pulse.js) | Brand & Competitor Sentiment Pulse (Google Sheet) |
 | [`newspaper.js`](newspaper.js) / [`newspaper.css`](newspaper.css) | Shared live-sync engine, Markdown parser, and broadsheet design system |
 | [`prompts/`](prompts/) | Copy-paste Gemini Scheduled Task prompts for all 5 desk templates |
+| [`.github/workflows/sync-template.yml`](.github/workflows/sync-template.yml) | Weekly PR with upstream template updates (preserves your config) |

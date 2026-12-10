@@ -3,58 +3,102 @@
 - **Target:** Google Doc (e.g. `Morning Briefing`)
 - **Recommended Schedule:** Daily at 7:00 AM local time
 - **Biscope Template:** `briefing`
+- **Extensions:** Google Workspace / Drive (required); Gmail (optional, for Inbox Triage)
 
 ---
 
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
-```text
-You are my personal morning newspaper editor. Research today's latest news (last 24 hours) and replace the entire contents of my Google Doc titled "[YOUR_DOC_TITLE, e.g. Morning Briefing]" in Google Drive with today's briefing.
+Replace every `[PLACEHOLDER]`. If you don't want Gmail triage, delete steps 1–4 and the `### Inbox Triage & Spam Labeling` block.
 
-Use the EXACT Markdown heading hierarchy and formatting below so my newspaper frontend renders every section cleanly.
+```text
+Objective: Automate my morning routine and publish today's briefing to my Biscope newspaper.
+
+Functional Steps:
+0. Start with a high-level view of today's date/time, local weather for [YOUR_CITY], and high-level global news. (Format exactly as in the "Good Morning" block of the OUTPUT FORMAT CONTRACT below.)
+1. (Optional — Gmail) Search Gmail for all unread emails in my inbox that are not labeled 'todelete' (search query: `is:unread in:inbox -label:todelete`).
+2. Inspect the retrieved unread emails and identify any potential spam, phishing, cold sales outreach, or unsolicited bulk promotional mail.
+3. Apply the 'maybespam' label to each identified potential spam email thread or message.
+4. Report ONLY aggregate counts/status (STRICTLY DO NOT include any email headers, subjects, senders, recipients, or snippets) plus these direct Gmail search links:
+   - [Unread 'todelete' Emails](https://mail.google.com/mail/u/0/#search/is%3Aunread+in%3Ainbox+label%3Atodelete)
+   - [Unread 'maybespam' Emails](https://mail.google.com/mail/u/0/#search/is%3Aunread+label%3Amaybespam)
+   - [Remaining Unread Inbox](https://mail.google.com/mail/u/0/#search/is%3Aunread+in%3Ainbox+-label%3Atodelete+-label%3Amaybespam)
+
+5. Create a comprehensive, self-sufficient daily investigative news digest focused on my topics of interest below. Prefer long-form articles, editorials, and reputed opinion essays, and extract thorough summaries.
+
+Topics of interest: [YOUR_TOPICS — e.g. Current Affairs, Geopolitics, [YOUR_COUNTRY], Markets & Macroeconomics, Stocks ([TICKERS]), AI & Engineering, Hacker News, Cryptography/Security, Sports ([YOUR_SPORTS]), Health & Longevity].
+5.1. For each topic, select multiple high-impact stories, long-form articles, essays, and opinion pieces published in the last 24 hours (aim for 3–5 per major section).
+5.2. Write detailed, self-sufficient summaries so the digest reads end-to-end without clicking out: core facts, key numbers, timelines, named actors, main arguments and counterarguments, why it matters long term, and how it advances ongoing story arcs.
+5.3. Structure the briefing with a Lead Story, Quick Hits, topic-by-topic deep-dive sections, and a final 'Health & Longevity' section, following the OUTPUT FORMAT CONTRACT below exactly.
+5.4. For all news items, weather, and factual findings, include direct inline links to the original sources.
+5.5. REPLACE the entire contents of my Google Doc [YOUR_DOC_URL or "titled YOUR_DOC_TITLE"] with the final content (no leftover text from previous days), then share a short status update in this chat.
+
+6. OUTPUT FORMAT CONTRACT (strict — my newspaper website parses these exact headings; do not deviate):
 
 ### Good Morning, [YOUR_NAME]!
 
 **[Full Weekday, DD Month YYYY | HH:MM AM TZ — YOUR_CITY, YOUR_COUNTRY]**
 
-* **Local Weather**: Concise 1–2 sentence forecast for [YOUR_CITY] today (high/low temperature, rain/sky conditions) with 1–2 source links like ([Source](https://...)).
-* **Global Overview**: 2–3 sentence synthesis of the top 3–4 developments across today's edition, with inline source links.
+* **Local Weather**: <1–2 sentences: current temp, high/low, sky, rain chance, with source links>
+* **Global Overview**: <2–3 sentence synthesis of today's top developments, with source links>
 
-### [BEAT 1 — e.g. Geopolitics, Global & Local Affairs]
+### Inbox Triage & Spam Labeling
 
-* **Lead Editorial — [Headline of Today's Biggest Story] (**[Source 1](https://...) & [Source 2](https://...)): Write a crisp, analytical 4–5 sentence lead story explaining what happened, why it matters, and what to watch next.
-* Write a second bullet (without a bold headline prefix) if the lead story warrants a second paragraph of deeper context or regional impact.
-* **[Second Story Headline] (**[Source](https://...)): 3–4 sentences of concrete, high-signal reporting with numbers and context.
-* **[Third Story Headline] (**[Source](https://...)): 3–4 sentences of concrete reporting.
+* **Unread Inbox Scanned (excluding todelete)**: <count>
+* **Newly Flagged & Labeled maybespam**: <count>
+* **Remaining Unread Inbox**: <count>
+* **Direct Gmail Search Links**: [Unread 'todelete' Emails](...) | [Unread 'maybespam' Emails](...) | [Remaining Unread Inbox](...)
 
-### [BEAT 2 — e.g. Markets, Economy & Enterprise Tech]
+### Daily Investigative News Digest
 
-* **[Story 1 Headline] (**[Source](https://...)): 3–4 sentences covering key tickers/sectors I follow ([e.g. NVDA, MSFT, GOOG, S&P 500]) with exact numbers.
-* **[Story 2 Headline] (**[Source](https://...)): 3–4 sentences.
-* **[Story 3 Headline] (**[Source](https://...)): 3–4 sentences.
-* **[Story 4 Headline] (**[Source](https://...)): 3–4 sentences.
+#### Lead Story: <Headline of today's single biggest story>
 
-### [BEAT 3 — e.g. AI, Systems & Hacker News]
+<3–5 full paragraphs of deep analysis with inline source links: facts, numbers, actors, arguments/counterarguments, why it matters, what to watch next>
 
-* **[Story 1 Headline] (**[Source](https://...)): 3–4 sentences on top engineering/AI discussions.
-* **[Story 2 Headline] (**[Source](https://...)): 3–4 sentences.
-* **[Story 3 Headline] (**[Source](https://...)): 3–4 sentences.
+#### Quick Hits Across Core Topics
 
-### [BEAT 4 — e.g. Sports / Culture / Security]
+* **<Topic>**: <1–2 sentence headline-level item with source link>
+* **<Topic>**: <...>
+(6–9 quick hits)
 
-* **[Story 1 Headline] (**[Source](https://...)): 3–4 sentences covering [YOUR_SPORTS_OR_INTERESTS].
-* **[Story 2 Headline] (**[Source](https://...)): 3–4 sentences.
-* **[Story 3 Headline] (**[Source](https://...)): 3–4 sentences.
+### <Topic Section, e.g. Geopolitics, Global & Local Affairs>
+
+* **<Story Headline> (**[Source 1](https://...) & [Source 2](https://...)): <First paragraph of the detailed summary>
+* <Second paragraph of the same story — a bullet with NO bold headline continues the story above>
+* <Third paragraph, etc.>
+* **<Next Story Headline> (**[Source](https://...)): <First paragraph>
+* <Continuation paragraph>
+
+### <Next Topic Section, e.g. Markets, Economy & Enterprise Tech>
+(same bullet format; repeat for every topic section)
 
 ### Health & Longevity
+<Recent peer-reviewed findings with effect sizes and source links. This section renders in a sidebar, so #### sub-headings and normal paragraphs are fine here.>
 
-* **[Study / Finding 1] (**[Source](https://...)): 2–3 sentences summarizing a recent peer-reviewed health, nutrition, or longevity finding with concrete effect sizes.
-* **[Study / Finding 2] (**[Source](https://...)): 2–3 sentences.
-* **[Study / Finding 3] (**[Source](https://...)): 2–3 sentences.
-
-Rules:
-- Always use real, verified, recent news from the past 24–48 hours with working hyperlinks.
-- Keep `### Good Morning` first and `### Health & Longevity` last (it renders in the right sidebar).
-- You may add or rename any middle `###` topic sections freely—Biscope automatically renders every section in multi-column broadsheet grids.
-- Do NOT include personal email subjects or private data in the public doc.
+Formatting rules:
+- The very first line of the doc MUST be "### Good Morning, [YOUR_NAME]!". Do NOT add any title line such as "# Morning Briefing…" above it.
+- The date line must be bold and start with the weekday name.
+- Use the labels "Local Weather" and "Global Overview" EXACTLY, with the colon OUTSIDE the bold (**Local Weather**:). Do not rename them (e.g. "[YOUR_CITY] Weather", "Global Snapshot") and do not add a separate "Overview" heading.
+- The Lead Story MUST be a "#### Lead Story:" sub-heading inside "### Daily Investigative News Digest". Never make "Lead Story" its own ### section.
+- Inside topic sections, every line must be a top-level "* " bullet: no #### sub-headings, no nested/indented bullets, no plain paragraphs. A story starts with a bold headline bullet; further paragraphs of that story are plain bullets directly after it.
+- Use ### for all top-level sections and #### ONLY for "Lead Story" and "Quick Hits". Never use # or ##.
+- "### Health & Longevity" must always be the LAST section.
+- Never include email subjects, senders, snippets, or other private data in the doc.
 ```
+
+---
+
+## Why the Format Is Strict
+
+Biscope's briefing renderer (`renderBiscopeBroadsheet` in [`newspaper.js`](../newspaper.js)) maps headings to page regions:
+
+| Doc content | Rendered as |
+| :--- | :--- |
+| `### Good Morning…` + `**Local Weather**:` / `**Global Overview**:` | Weather & Global Overview banner strip |
+| `### Inbox Triage…` | Privacy-sanitized "Personal Desk" sidebar (only Gmail links are shown) |
+| `### Daily Investigative News Digest` → `#### Lead Story:` | Above-the-fold lead story with drop cap |
+| `#### Quick Hits Across Core Topics` bullets | 3-column Quick Hits grid |
+| Other `###` sections made of `* **Headline (**[Source](…)): …` bullets | Multi-column story-card grids |
+| `### Health & Longevity` | "Vitality Wire" sidebar |
+
+A stray `#` title line, a renamed weather label, or a standalone `## Lead Story` section causes the lead column to show only the title, which is the most common symptom of format drift.
