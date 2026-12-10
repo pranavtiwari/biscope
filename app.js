@@ -1,3 +1,5 @@
+(window.Newspaper && window.Newspaper.ready ? window.Newspaper.ready : Promise.resolve()).then(function () {
+const IS_HOSTED_MODE = Boolean(window.Newspaper && window.Newspaper.HOSTED_CONFIG_ID);
 const EVENTS_DESK_CFG =
   (window.Newspaper &&
     Array.isArray(window.Newspaper.DESK_LIST) &&
@@ -6,6 +8,9 @@ const EVENTS_DESK_CFG =
     Array.isArray(window.BISCOPE_CONFIG.desks) &&
     window.BISCOPE_CONFIG.desks.find((d) => d.type === "events-sheet" || d.id === "events")) ||
   {};
+if (IS_HOSTED_MODE && window.Newspaper && window.Newspaper.hydrateSiteChrome) {
+  window.Newspaper.hydrateSiteChrome(EVENTS_DESK_CFG.slug || "events");
+}
 const SITE_CITY =
   EVENTS_DESK_CFG.city ||
   (window.Newspaper && window.Newspaper.SITE && window.Newspaper.SITE.city) ||
@@ -21,13 +26,13 @@ const ZONE_CONFIG =
       ];
 
 const SPREADSHEET_ID =
-  EVENTS_DESK_CFG.sheetId || "1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q";
+  EVENTS_DESK_CFG.sheetId || (IS_HOSTED_MODE ? "" : "1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q");
 const SHEET_GID = EVENTS_DESK_CFG.gid || "0";
 const XLSX_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=xlsx&gid=${SHEET_GID}`;
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const FALLBACK_URL = EVENTS_DESK_CFG.fallback || "data/fallback-events.json";
-const STORAGE_KEY_SAVED = "biscope_events_saved_v1";
-const STORAGE_KEY_SEEN = "biscope_events_seen_v1";
+const FALLBACK_URL = IS_HOSTED_MODE ? "" : EVENTS_DESK_CFG.fallback || "data/fallback-events.json";
+const STORAGE_KEY_SAVED = `biscope_events_saved_v1_${(window.Newspaper && window.Newspaper.HOSTED_CONFIG_ID) || "default"}`;
+const STORAGE_KEY_SEEN = `biscope_events_seen_v1_${(window.Newspaper && window.Newspaper.HOSTED_CONFIG_ID) || "default"}`;
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
 const state = {
@@ -444,21 +449,25 @@ async function fetchLiveData() {
       const data = parseGvizResponse(text);
       applyLoadedData(data, "live");
     } catch (gvizErr) {
-      console.warn("GViz live fetch failed, using fallback snapshot:", gvizErr);
-      try {
-        const res = await fetch(FALLBACK_URL, { cache: "no-store" });
-        const data = await res.json();
-        applyLoadedData(
-          {
-            title: data.title || state.title,
-            subtitle: data.subtitle || state.subtitle,
-            events: (data.events || []).map(enrichEvent),
-          },
-          "fallback"
-        );
-      } catch (fallbackErr) {
-        console.error("All data sources failed:", fallbackErr);
-        setSyncStatus("fallback", "Unable to load events");
+      console.warn("GViz live fetch failed:", gvizErr);
+      if (!FALLBACK_URL) {
+        setSyncStatus("fallback", "Waiting for Google Sheet data");
+      } else {
+        try {
+          const res = await fetch(FALLBACK_URL, { cache: "no-store" });
+          const data = await res.json();
+          applyLoadedData(
+            {
+              title: data.title || state.title,
+              subtitle: data.subtitle || state.subtitle,
+              events: (data.events || []).map(enrichEvent),
+            },
+            "fallback"
+          );
+        } catch (fallbackErr) {
+          console.error("All data sources failed:", fallbackErr);
+          setSyncStatus("fallback", "Unable to load events");
+        }
       }
     }
   } finally {
@@ -1060,3 +1069,4 @@ document.addEventListener("keydown", (e) => {
 
 // Initialize
 fetchLiveData();
+});

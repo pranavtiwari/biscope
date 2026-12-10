@@ -119,7 +119,35 @@
       .trim();
   }
 
-  const MANIFEST_FILES =
+  function extractHostedConfigId() {
+    if (typeof window === "undefined" || !window.location) return "";
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get("c") || params.get("config") || "").trim();
+      if (!raw) return "";
+      const docMatch = raw.match(/\/document\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (docMatch) return docMatch[1];
+      if (/^[a-zA-Z0-9_-]{10,}$/.test(raw)) return raw;
+    } catch {
+      // ignore URL parsing errors
+    }
+    return "";
+  }
+
+  const HOSTED_CONFIG_ID = extractHostedConfigId();
+  let HOSTED_CONFIG_ERROR = "";
+
+  function withConfigParam(url) {
+    if (!HOSTED_CONFIG_ID || !url) return url;
+    if (/^(https?:|mailto:|#)/i.test(url)) return url;
+    const [base, hash] = String(url).split("#");
+    const [pathPart, queryPart] = base.split("?");
+    const params = new URLSearchParams(queryPart || "");
+    params.set("c", HOSTED_CONFIG_ID);
+    return `${pathPart}?${params.toString()}${hash ? `#${hash}` : ""}`;
+  }
+
+  let MANIFEST_FILES =
     window.BISCOPE_DRIVE_MANIFEST && Array.isArray(window.BISCOPE_DRIVE_MANIFEST.files)
       ? window.BISCOPE_DRIVE_MANIFEST.files
       : [];
@@ -169,7 +197,7 @@
     return null;
   }
 
-  function normalizeDesk(raw, index) {
+  function normalizeDesk(raw, index, hostedMode) {
     const slug = raw.id || raw.slug || `desk-${index + 1}`;
     const type = raw.type || (raw.sheetId ? "events-sheet" : "doc");
     const isSheet = type !== "doc";
@@ -192,13 +220,14 @@
         : !isSheet && isValidDriveId(docId)
           ? `https://docs.google.com/document/d/${docId}/edit`
           : "");
-    const page =
+    const rawPage =
       raw.page ||
       (type === "events-sheet"
         ? "events.html"
         : type === "pulse-sheet"
           ? "postman-pulse.html"
           : `desk.html?slug=${encodeURIComponent(slug)}`);
+    const page = withConfigParam(rawPage);
 
     return {
       ...raw,
@@ -207,6 +236,7 @@
       type,
       docId,
       sheetId,
+      fallback: hostedMode ? "" : raw.fallback || "",
       template: raw.template || (type === "doc" ? "editorial" : type),
       name: raw.name || slug,
       shortName: raw.shortName || raw.name || slug,
@@ -219,59 +249,203 @@
     };
   }
 
-  const RAW_CONFIG = window.BISCOPE_CONFIG || DEFAULT_CONFIG;
-  const SITE = { ...DEFAULT_CONFIG.site, ...(RAW_CONFIG.site || {}) };
-  const DRIVE_FOLDER_URL = SITE.driveFolderUrl || DEFAULT_CONFIG.site.driveFolderUrl;
-  const DESK_LIST = (
-    Array.isArray(RAW_CONFIG.desks) && RAW_CONFIG.desks.length
-      ? RAW_CONFIG.desks
-      : DEFAULT_CONFIG.desks
-  )
-    .filter((d) => d && d.enabled !== false)
-    .map(normalizeDesk);
+  let SITE = {};
+  let DRIVE_FOLDER_URL = "";
+  let DESK_LIST = [];
+  let DESKS = {};
+  let FRONT_PAGE_CONFIG = {};
 
-  // Auto-discover any extra Google Docs in the shared Drive folder as editorial desks
-  if (SITE.autoDiscoverDesks !== false && MANIFEST_FILES.length) {
-    const usedIds = new Set(DESK_LIST.map((d) => d.docId || d.sheetId).filter(Boolean));
-    const usedSlugs = new Set(DESK_LIST.map((d) => d.slug));
-    for (const file of MANIFEST_FILES) {
-      if (file.kind !== "doc" || usedIds.has(file.id)) continue;
-      let slug = file.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "desk";
-      if (usedSlugs.has(slug)) slug = `${slug}-doc`;
-      usedSlugs.add(slug);
-      usedIds.add(file.id);
-      DESK_LIST.push(
-        normalizeDesk(
-          {
-            id: slug,
-            type: "doc",
-            template: "editorial",
-            name: file.title,
-            shortName: file.title,
-            kicker: "Drive Dispatch",
-            subtitle: `Live-synced Google Doc from your shared Drive folder.`,
-            description: `Live-synced editorial desk for ${file.title}.`,
-            page: `desk.html?slug=${encodeURIComponent(slug)}`,
-            docId: file.id,
-          },
-          DESK_LIST.length
-        )
-      );
+  function applyConfig(rawConfig, manifestFiles, { hostedMode = false } = {}) {
+    const cfg = rawConfig || DEFAULT_CONFIG;
+    MANIFEST_FILES = Array.isArray(manifestFiles) ? manifestFiles : [];
+    SITE = { ...DEFAULT_CONFIG.site, ...(cfg.site || {}) };
+    if (hostedMode && (!cfg.site || !cfg.site.driveFolderUrl)) {
+      SITE.driveFolderUrl = "";
+    }
+    DRIVE_FOLDER_URL = SITE.driveFolderUrl || (hostedMode ? "" : DEFAULT_CONFIG.site.driveFolderUrl);
+
+    const rawDesks =
+      Array.isArray(cfg.desks) && cfg.desks.length
+        ? cfg.desks
+        : hostedMode
+          ? []
+          : DEFAULT_CONFIG.desks;
+
+    DESK_LIST = rawDesks
+      .filter((d) => d && d.enabled !== false)
+      .map((d, i) => normalizeDesk(d, i, hostedMode));
+
+    // Auto-discover any extra Google Docs in the manifest as editorial desks
+    if (SITE.autoDiscoverDesks !== false && MANIFEST_FILES.length) {
+      const usedIds = new Set(DESK_LIST.map((d) => d.docId || d.sheetId).filter(Boolean));
+      const usedSlugs = new Set(DESK_LIST.map((d) => d.slug));
+      for (const file of MANIFEST_FILES) {
+        if (file.kind !== "doc" || usedIds.has(file.id)) continue;
+        let slug =
+          file.title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "desk";
+        if (usedSlugs.has(slug)) slug = `${slug}-doc`;
+        usedSlugs.add(slug);
+        usedIds.add(file.id);
+        DESK_LIST.push(
+          normalizeDesk(
+            {
+              id: slug,
+              type: "doc",
+              template: "editorial",
+              name: file.title,
+              shortName: file.title,
+              kicker: "Drive Dispatch",
+              subtitle: "Live-synced Google Doc from your shared Drive folder.",
+              description: `Live-synced editorial desk for ${file.title}.`,
+              page: `desk.html?slug=${encodeURIComponent(slug)}`,
+              docId: file.id,
+            },
+            DESK_LIST.length,
+            hostedMode
+          )
+        );
+      }
+    }
+
+    DESKS = {};
+    for (const desk of DESK_LIST) {
+      DESKS[desk.slug] = desk;
+    }
+
+    FRONT_PAGE_CONFIG = {
+      ...DEFAULT_CONFIG.frontPage,
+      ...(cfg.frontPage || {}),
+    };
+
+    if (typeof window !== "undefined") {
+      window.BISCOPE_CONFIG = cfg;
+      if (window.Newspaper) {
+        window.Newspaper.SITE = SITE;
+        window.Newspaper.DESKS = DESKS;
+        window.Newspaper.DESK_LIST = DESK_LIST;
+        window.Newspaper.FRONT_PAGE_CONFIG = FRONT_PAGE_CONFIG;
+        window.Newspaper.DRIVE_FOLDER_URL = DRIVE_FOLDER_URL;
+        window.Newspaper.HOSTED_CONFIG_ERROR = HOSTED_CONFIG_ERROR;
+      }
     }
   }
 
-  const DESKS = {};
-  for (const desk of DESK_LIST) {
-    DESKS[desk.slug] = desk;
+  applyConfig(
+    window.BISCOPE_CONFIG || DEFAULT_CONFIG,
+    window.BISCOPE_DRIVE_MANIFEST && window.BISCOPE_DRIVE_MANIFEST.files,
+    { hostedMode: false }
+  );
+
+  function parseConfigFromMarkdown(md) {
+    const text = String(md || "").replace(/\r\n/g, "\n");
+    const normalizeQuotes = (s) =>
+      s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+
+    const candidates = [];
+    const fenceRe = /```(?:json|js|javascript)?\s*\n([\s\S]*?)```/gi;
+    let m;
+    while ((m = fenceRe.exec(text)) !== null) {
+      candidates.push(m[1]);
+    }
+    const firstBrace = text.indexOf("{");
+    const lastBrace = text.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      candidates.push(text.slice(firstBrace, lastBrace + 1));
+    }
+
+    for (const raw of candidates) {
+      const trimmed = raw.trim();
+      const attempts = [
+        trimmed,
+        normalizeQuotes(trimmed),
+        normalizeQuotes(unescapeGdocMarkdown(trimmed)),
+      ];
+      for (const attempt of attempts) {
+        try {
+          const parsed = JSON.parse(attempt);
+          if (
+            parsed &&
+            typeof parsed === "object" &&
+            (parsed.site || Array.isArray(parsed.desks))
+          ) {
+            return parsed;
+          }
+        } catch {
+          // Try next cleanup pass
+        }
+      }
+    }
+    throw new Error(
+      "No valid JSON configuration block was found in the Biscope Config Google Doc."
+    );
   }
 
-  const FRONT_PAGE_CONFIG = {
-    ...DEFAULT_CONFIG.frontPage,
-    ...(RAW_CONFIG.frontPage || {}),
-  };
+  async function fetchHostedConfigDoc(docId, { force = false } = {}) {
+    const cacheKey = `biscope_hosted_cfg_v1_${docId}`;
+    const TTL_MS = 5 * 60 * 1000;
+
+    if (!force && typeof window !== "undefined" && window.sessionStorage) {
+      try {
+        const cached = JSON.parse(window.sessionStorage.getItem(cacheKey) || "null");
+        if (cached && cached.ts && Date.now() - cached.ts < TTL_MS && cached.config) {
+          return cached.config;
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+
+    const url = `https://docs.google.com/document/d/${encodeURIComponent(docId)}/export?format=md`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(
+        `Could not read Biscope Config Doc (HTTP ${res.status}). Make sure the Doc or its Drive folder is shared as "Anyone with the link → Viewer".`
+      );
+    }
+    const md = await res.text();
+    const parsed = parseConfigFromMarkdown(md);
+
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      try {
+        window.sessionStorage.setItem(
+          cacheKey,
+          JSON.stringify({ ts: Date.now(), config: parsed })
+        );
+      } catch {
+        // Ignore quota errors
+      }
+    }
+    return parsed;
+  }
+
+  async function loadHostedConfig({ force = false } = {}) {
+    if (!HOSTED_CONFIG_ID) return null;
+    try {
+      let forceRefresh = force;
+      if (!forceRefresh && typeof window !== "undefined" && window.location) {
+        try {
+          forceRefresh = new URLSearchParams(window.location.search).get("refresh") === "1";
+        } catch {
+          // ignore
+        }
+      }
+      const cfg = await fetchHostedConfigDoc(HOSTED_CONFIG_ID, { force: forceRefresh });
+      HOSTED_CONFIG_ERROR = "";
+      applyConfig(cfg, Array.isArray(cfg.files) ? cfg.files : [], { hostedMode: true });
+      return cfg;
+    } catch (err) {
+      HOSTED_CONFIG_ERROR = (err && err.message) || "Failed to load hosted Biscope Config Doc.";
+      if (typeof window !== "undefined" && window.Newspaper) {
+        window.Newspaper.HOSTED_CONFIG_ERROR = HOSTED_CONFIG_ERROR;
+      }
+      return null;
+    }
+  }
+
+  const ready = HOSTED_CONFIG_ID ? loadHostedConfig() : Promise.resolve(null);
 
   /* ------------------------------------------------------------------------
      Utilities
@@ -588,9 +762,13 @@
     return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   }
 
+  function getScopedCacheKey(slug) {
+    return `${LIVE_CACHE_PREFIX}${HOSTED_CONFIG_ID || "default"}_${slug}`;
+  }
+
   function getCachedLiveDoc(slug) {
     try {
-      const raw = window.localStorage.getItem(LIVE_CACHE_PREFIX + slug);
+      const raw = window.localStorage.getItem(getScopedCacheKey(slug));
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (parsed && parsed.day === getTodayCacheKey() && typeof parsed.markdown === "string" && parsed.markdown.trim().length > 40) {
@@ -605,7 +783,7 @@
   function setCachedLiveDoc(slug, markdown) {
     try {
       window.localStorage.setItem(
-        LIVE_CACHE_PREFIX + slug,
+        getScopedCacheKey(slug),
         JSON.stringify({ day: getTodayCacheKey(), markdown })
       );
     } catch {
@@ -614,9 +792,12 @@
   }
 
   async function fetchDocMarkdown(desk, { forceLive = true } = {}) {
-    const liveUrl = `https://docs.google.com/document/d/${desk.docId}/export?format=md`;
-
-    if (forceLive) {
+    if (!isValidDriveId(desk.docId)) {
+      if (HOSTED_CONFIG_ID || !desk.fallback) {
+        throw new Error(`No Google Doc ID configured for ${desk.name}`);
+      }
+    } else if (forceLive) {
+      const liveUrl = `https://docs.google.com/document/d/${desk.docId}/export?format=md`;
       try {
         const res = await fetch(liveUrl, { cache: "no-store" });
         if (res.ok) {
@@ -627,8 +808,12 @@
           }
         }
       } catch {
-        // Fall through to local fallback
+        // Fall through to local fallback (if not hosted)
       }
+    }
+
+    if (HOSTED_CONFIG_ID || !desk.fallback) {
+      throw new Error(`Waiting for content in ${desk.name}`);
     }
 
     const fallbackRes = await fetch(desk.fallback);
@@ -1648,10 +1833,12 @@
     }
 
     // Dynamic sticky navigation bar
+    const homeHref = withConfigParam("index.html");
+    const setupHref = withConfigParam("setup.html");
     const navEl = document.querySelector(".np-nav");
     if (navEl) {
       const navParts = [
-        `<a class="np-nav-link${activeSlug === "front-page" ? " active" : ""}" href="index.html"${activeSlug === "front-page" ? ' aria-current="page"' : ""}>Front Page</a>`,
+        `<a class="np-nav-link${activeSlug === "front-page" ? " active" : ""}" href="${escapeHtml(homeHref)}"${activeSlug === "front-page" ? ' aria-current="page"' : ""}>Front Page</a>`,
       ];
       for (const desk of DESK_LIST) {
         const isActive = activeSlug === desk.slug;
@@ -1663,14 +1850,25 @@
       navEl.innerHTML = navParts.join("");
     }
 
+    // Preserve ?c= on any static masthead / home / setup links
+    if (HOSTED_CONFIG_ID && document.querySelectorAll) {
+      document.querySelectorAll('a[href="index.html"], a[href="./index.html"]').forEach((a) => {
+        a.setAttribute("href", homeHref);
+      });
+      document.querySelectorAll('a[href="setup.html"], a[href="./setup.html"]').forEach((a) => {
+        a.setAttribute("href", setupHref);
+      });
+    }
+
     // Dynamic footer links & brand
     const footerLinksEl = document.querySelector(".np-footer-links");
     if (footerLinksEl) {
       footerLinksEl.innerHTML =
-        `<a href="index.html">Front Page</a>` +
+        `<a href="${escapeHtml(homeHref)}">Front Page</a>` +
         DESK_LIST.map(
           (desk) => `<a href="${escapeHtml(desk.page)}">${escapeHtml(desk.shortName)}</a>`
-        ).join("");
+        ).join("") +
+        `<a href="${escapeHtml(setupHref)}">${HOSTED_CONFIG_ID ? "Edit My Paper" : "Create Your Own"}</a>`;
     }
 
     const footerStrong = document.querySelector(".np-footer-inner strong");
@@ -1681,6 +1879,27 @@
       document.querySelectorAll('a[href*="drive.google.com/drive/folders"]').forEach((a) => {
         a.href = DRIVE_FOLDER_URL;
       });
+    }
+
+    // Show a helpful banner if hosted ?c= config failed to load
+    const existingBanner = document.getElementById("npHostedConfigError");
+    if (HOSTED_CONFIG_ERROR) {
+      const mainEl = document.querySelector("main") || document.body;
+      if (mainEl && !existingBanner) {
+        const docUrl = `https://docs.google.com/document/d/${encodeURIComponent(HOSTED_CONFIG_ID)}/edit`;
+        const banner = document.createElement("div");
+        banner.id = "npHostedConfigError";
+        banner.className = "bs-sidebar-box bs-prose";
+        banner.style.cssText = "max-width:1180px;margin:1rem auto;border-left:4px solid var(--vermilion);";
+        banner.innerHTML =
+          `<span class="np-kicker">Hosted Edition Notice</span>` +
+          `<h3 class="bs-headline-md">Could not load your Biscope Config Google Doc</h3>` +
+          `<p>${escapeHtml(HOSTED_CONFIG_ERROR)}</p>` +
+          `<p><a href="${escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer">Open your Biscope Config Doc ↗</a> · <a href="${escapeHtml(setupHref)}">Fix in Setup Wizard</a></p>`;
+        mainEl.prepend(banner);
+      }
+    } else if (existingBanner) {
+      existingBanner.remove();
     }
 
     // Hydrate active desk header & source links (used on desk.html and named doc pages)
@@ -1709,6 +1928,8 @@
      ------------------------------------------------------------------------ */
 
   async function initDocPage(explicitSlug) {
+    await ready;
+
     let slug = explicitSlug;
     if (!slug && typeof window.location !== "undefined") {
       try {
@@ -1724,7 +1945,10 @@
     }
 
     const desk = DESKS[slug] || DESK_LIST.find((d) => d.template === slug) || DESK_LIST[0];
-    if (!desk) return;
+    if (!desk) {
+      hydrateSiteChrome("front-page");
+      return;
+    }
 
     hydrateSiteChrome(desk.slug);
 
@@ -1754,7 +1978,8 @@
     if (isPlaceholderId(desk.docId) && !desk.fallback) {
       setSyncState("fallback", "Setup required");
       if (containerEl) {
-        containerEl.innerHTML = `<div class="bs-sidebar-box bs-prose"><span class="np-kicker">Configuration Needed</span><h3 class="bs-headline-md">Connect your Google Doc for ${escapeHtml(desk.name)}</h3><p>Add your Google Doc ID in <code>config.js</code> (or use the <a href="setup.html">Interactive Setup Wizard</a>) and set the document sharing to <strong>Anyone with the link → Viewer</strong>.</p></div>`;
+        const setupHref = withConfigParam("setup.html");
+        containerEl.innerHTML = `<div class="bs-sidebar-box bs-prose"><span class="np-kicker">Configuration Needed</span><h3 class="bs-headline-md">Connect your Google Doc for ${escapeHtml(desk.name)}</h3><p>Add a Google Doc ID for this desk in your <code>Biscope Config</code> Doc (or open the <a href="${escapeHtml(setupHref)}">Setup Wizard</a>) and set sharing to <strong>Anyone with the link → Viewer</strong>.</p></div>`;
       }
       return;
     }
@@ -1781,9 +2006,12 @@
           setSyncState("fallback", "Snapshot edition");
         }
       } catch (err) {
-        setSyncState("fallback", "Offline snapshot");
+        setSyncState("fallback", HOSTED_CONFIG_ID ? "Waiting for Doc content" : "Offline snapshot");
         if (!containerEl.dataset.rendered) {
-          containerEl.innerHTML = `<p>Could not load ${escapeHtml(desk.name)}. <a href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source document directly</a>.</p>`;
+          const setupHref = withConfigParam("setup.html");
+          containerEl.innerHTML = HOSTED_CONFIG_ID
+            ? `<div class="bs-sidebar-box bs-prose"><span class="np-kicker">Waiting for First Edition</span><h3 class="bs-headline-md">${escapeHtml(desk.name)} has no content yet</h3><p>Run your Gemini Scheduled Task for this desk, or make sure the Google Doc is shared as <strong>Anyone with the link → Viewer</strong>.</p><p>${desk.sourceUrl ? `<a href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open Google Doc ↗</a> · ` : ""}<a href="${escapeHtml(setupHref)}">Open Setup &amp; Prompts</a></p></div>`
+            : `<p>Could not load ${escapeHtml(desk.name)}. <a href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source document directly</a>.</p>`;
         }
       } finally {
         if (refreshBtn) refreshBtn.disabled = false;
@@ -2281,6 +2509,8 @@
   }
 
   async function initFrontPage() {
+    await ready;
+
     hydrateSiteChrome("front-page");
     renderFrontPageDirectory();
 
@@ -2356,6 +2586,8 @@
 
       if (liveCount > 0) {
         setSyncState("live", `Live · ${liveCount}/${slotEntries.length} Docs Synced`);
+      } else if (HOSTED_CONFIG_ID) {
+        setSyncState("fallback", "Waiting for Doc content");
       } else {
         setSyncState("fallback", "Snapshot edition");
       }
@@ -2364,7 +2596,13 @@
     }
 
     if (refreshBtn) {
-      refreshBtn.addEventListener("click", () => loadAll(true));
+      refreshBtn.addEventListener("click", async () => {
+        if (HOSTED_CONFIG_ID) {
+          await loadHostedConfig({ force: true });
+          hydrateSiteChrome("front-page");
+        }
+        loadAll(true);
+      });
     }
 
     // Fetch live Google Docs immediately; local snapshots are only used if a live fetch fails
@@ -2381,6 +2619,13 @@
     DESK_LIST,
     FRONT_PAGE_CONFIG,
     DRIVE_FOLDER_URL,
+    HOSTED_CONFIG_ID,
+    HOSTED_CONFIG_ERROR,
+    ready,
+    withConfigParam,
+    parseConfigFromMarkdown,
+    fetchHostedConfigDoc,
+    loadHostedConfig,
     initFrontPage,
     initDocPage,
     hydrateDateline,

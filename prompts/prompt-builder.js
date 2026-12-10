@@ -241,17 +241,58 @@
       })
       .join("\n\n");
 
+    const configTemplate = {
+      site: {
+        title: site.title || "My Morning Chronicle",
+        motto: site.motto || "Daily Briefing · Research · Vitality · Local Events",
+        editionLabel: site.editionLabel || `${site.city || "Local"} Edition`,
+        city: site.city || "San Francisco",
+        readerName: site.readerName || "Reader",
+        locale: site.locale || "en-US",
+        accentColor: site.accentColor || "#b5381b",
+        driveFolderUrl: folderDisplay,
+      },
+      frontPage: (config && config.frontPage) || {
+        leadDesk: (desks[0] && desks[0].id) || "biscope",
+        secondaryDesk: (desks[1] && desks[1].id) || "",
+        featureDesks: desks.slice(2, 5).map((d) => d.id),
+      },
+      desks: desks.map((desk) => {
+        const target = resolveDeskTarget(desk, manifest);
+        const clean = { ...desk };
+        delete clean.fallback;
+        if (target.kind === "sheet") {
+          clean.sheetId = target.id || `REPLACE_WITH_SHEET_ID_FOR_${target.title}`;
+          delete clean.docId;
+        } else {
+          clean.docId = target.id || `REPLACE_WITH_DOC_ID_FOR_${target.title}`;
+          delete clean.sheetId;
+        }
+        return clean;
+      }),
+    };
+
+    const configJsonBlock = JSON.stringify(configTemplate, null, 2);
+
     return `You are setting up the Google Drive workspace for my personal newspaper "${site.title || "My Newspaper"}" (${site.city || "Local Edition"}).
 
 Target Google Drive folder: ${folderDisplay}
 
+STEP 1 — Create or verify all section files directly inside that folder:
 Check that folder and ensure ALL of the following Google Docs and Google Sheets exist directly inside it with the exact titles below (create any missing files inside that folder and set Row 1 headers for Sheets; do not overwrite existing populated files):
 
-${fileSpecs || "1. (No desks configured yet in config.js.)"}
+${fileSpecs || "1. (No desks configured yet.)"}
 
-Important:
-- Keep every file inside ${folderDisplay} so the folder's "Anyone with the link -> Viewer" permission applies to all of them automatically.
-- Reply with a concise summary listing each file title, whether it already existed or was newly created, and its direct Google Docs/Sheets URL.`;
+STEP 2 — Create (or update) a Google Doc titled "Biscope Config" directly inside the SAME folder:
+Replace its contents with ONLY the JSON below inside a \`\`\`json code block, substituting every \`REPLACE_WITH_DOC_ID_FOR_...\` and \`REPLACE_WITH_SHEET_ID_FOR_...\` placeholder with the actual Google Doc/Sheet ID from Step 1 (the long ID between \`/d/\` and \`/edit\` in each file's URL):
+
+\`\`\`json
+${configJsonBlock}
+\`\`\`
+
+STEP 3 — Reply to me in this chat:
+- Confirm every file sits inside ${folderDisplay} (so the folder's "Anyone with the link → Viewer" sharing applies to all of them automatically).
+- Put the direct URL of the **"Biscope Config"** Google Doc right at the top of your reply so I can paste it into https://biscope.primegraph.in/setup.html to open my personal newspaper.`;
   }
 
   function buildDeskPrompt(desk, config, manifest, options) {

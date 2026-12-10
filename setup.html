@@ -490,22 +490,22 @@
   <main class="np-main" id="wizardMain">
     <section class="desk-header">
       <div class="desk-header-main">
-        <span class="np-kicker">Step-by-Step Setup Guide</span>
-        <h1 class="desk-title">Launch Your Personal Live Newspaper</h1>
-        <p class="desk-subtitle">Follow the 5 guided steps below to connect one shared Google Drive folder, publish <code>config.js</code> on GitHub Pages, create your Drive files automatically, and schedule Gemini to keep every desk updated.</p>
+        <span class="np-kicker">No-GitHub Setup Guide</span>
+        <h1 class="desk-title">Create Your Personal Live Newspaper</h1>
+        <p class="desk-subtitle">Follow 5 quick steps to connect one shared Google Drive folder, let Gemini create your Docs &amp; Sheets, get your permanent personal link on <code>biscope.primegraph.in</code>, and schedule daily/weekly briefings — no GitHub account or coding required.</p>
       </div>
       <div class="desk-actions">
-        <a class="np-btn-subtle" href="index.html">← Back to Front Page</a>
+        <a id="backToFrontPageLink" class="np-btn-subtle" href="index.html">← Back to Front Page</a>
       </div>
     </section>
 
     <div class="setup-source-bar" id="setupSourceBar">
       <div class="setup-source-text" id="setupSourceStatus">
-        Loading configuration…
+        Ready to customize your personal newspaper — no GitHub account required.
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-        <button id="loadActiveConfigBtn" class="np-btn-subtle" type="button">Load Active config.js</button>
-        <button id="resetStarterBtn" class="np-btn-subtle" type="button">Reset to Starter Template</button>
+        <button id="loadActiveConfigBtn" class="np-btn-subtle" type="button">Load Demo Example</button>
+        <button id="resetStarterBtn" class="np-btn-subtle" type="button">Reset Form</button>
       </div>
     </div>
 
@@ -518,7 +518,7 @@
       <div class="wizard-stepper" id="wizardStepper" role="tablist">
         <button type="button" class="wizard-step-btn is-active" data-step="1" role="tab" aria-selected="true">
           <span class="wizard-step-num">Step 1</span>
-          <span class="wizard-step-name">Repo &amp; Drive Folder</span>
+          <span class="wizard-step-name">Drive Folder &amp; Details</span>
         </button>
         <button type="button" class="wizard-step-btn" data-step="2" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 2</span>
@@ -526,11 +526,11 @@
         </button>
         <button type="button" class="wizard-step-btn" data-step="3" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 3</span>
-          <span class="wizard-step-name">Save config.js &amp; Pages</span>
+          <span class="wizard-step-name">Bootstrap Drive Folder</span>
         </button>
         <button type="button" class="wizard-step-btn" data-step="4" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 4</span>
-          <span class="wizard-step-name">Bootstrap Drive Files</span>
+          <span class="wizard-step-name">Get Personal Link</span>
         </button>
         <button type="button" class="wizard-step-btn" data-step="5" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 5</span>
@@ -542,9 +542,9 @@
     <!-- STEP 1 -->
     <section class="wizard-panel is-visible" data-step-panel="1">
       <div class="setup-card">
-        <span class="np-kicker">Step 1 of 5 · Fork &amp; Connect Google Drive</span>
-        <h2>Create Your Copy &amp; Share One Drive Folder</h2>
-        <p class="setup-hint">Everything runs on static files in your GitHub repository and one view-only Google Drive folder—no backend, no OAuth setup, and no API keys.</p>
+        <span class="np-kicker">Step 1 of 5 · Connect Google Drive</span>
+        <h2>Share One Google Drive Folder &amp; Name Your Paper</h2>
+        <p class="setup-hint">Everything lives in one view-only Google Drive folder that you own — no GitHub account, no login, and no backend server. Your newspaper is rendered live in your browser at <code>biscope.primegraph.in</code>.</p>
 
         <div class="guide-split">
           <div>
@@ -595,15 +595,14 @@
           </div>
 
           <aside class="guide-box">
-            <h3>How to prepare your repo &amp; folder</h3>
+            <h3>How to prepare your Google Drive folder</h3>
             <ol class="guide-steps">
-              <li>On GitHub, click <strong>Use this template</strong> (or <strong>Fork</strong>) on <a href="https://github.com/pranavtiwari/biscope-template" target="_blank" rel="noopener noreferrer">pranavtiwari/biscope-template</a>.</li>
-              <li><strong>Custom domain note:</strong> Delete the <code>CNAME</code> file in your copy unless you are pointing your own domain at GitHub Pages.</li>
-              <li>Create <strong>one folder</strong> in <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer">Google Drive</a> (e.g. <code>My Newspaper</code>).</li>
-              <li>Click <strong>Share → General access → Anyone with the link → Viewer</strong>, then copy the folder URL and paste it on the left.</li>
+              <li>Open <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer">Google Drive</a> and create <strong>one new folder</strong> (e.g. <code>My Newspaper</code>).</li>
+              <li>Right-click the folder → <strong>Share</strong> → under General access, choose <strong>Anyone with the link → Viewer</strong>.</li>
+              <li>Click <strong>Copy link</strong> and paste it into the field on the left.</li>
+              <li>Every Google Doc &amp; Sheet created inside this folder automatically inherits read-only sharing — never put private documents in this folder.</li>
             </ol>
             <div class="checklist-box">
-              <label><input type="checkbox" id="chkRepoReady" /> I created my GitHub repo copy (and removed <code>CNAME</code> if unused)</label>
               <label><input type="checkbox" id="chkDriveShared" /> My Google Drive folder is shared as "Anyone with the link → Viewer"</label>
             </div>
           </aside>
@@ -621,7 +620,7 @@
       <div class="setup-card">
         <span class="np-kicker">Step 2 of 5 · Configure Sections</span>
         <h2>Choose &amp; Name Your Newspaper Desks</h2>
-        <p class="setup-hint">Select which desks appear in your newspaper. You do <strong>not</strong> need to paste Doc or Sheet IDs—when you commit <code>config.js</code>, GitHub Actions scans your Drive folder and matches each file by name automatically. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
+        <p class="setup-hint">Select which desks appear in your newspaper. You do <strong>not</strong> need to paste Doc or Sheet IDs manually — in the next step, Gemini creates all of these files inside your Drive folder along with a <code>Biscope Config</code> Doc automatically. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
 
         <div class="desk-toggle-row">
           <div class="desk-toggle-head">
@@ -752,73 +751,29 @@
         </div>
 
         <div id="extraDesksBox" class="extra-desks-box hidden">
-          <span class="np-kicker">Additional Desks in config.js</span>
-          <p class="setup-hint" style="margin:0.25rem 0 0.4rem;">Preserved from your active <code>config.js</code> so they stay in your output and receive generated prompts.</p>
+          <span class="np-kicker">Additional Desks in Loaded Config</span>
+          <p class="setup-hint" style="margin:0.25rem 0 0.4rem;">Preserved from your loaded configuration so they stay in your output and receive generated prompts.</p>
           <div id="extraDesksList" class="extra-desks-list"></div>
         </div>
 
         <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="1">← Back: Repo &amp; Drive</button>
-          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Save config.js &amp; Enable Pages →</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="1">← Back: Drive Folder</button>
+          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Bootstrap Drive Folder →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3 -->
+    <!-- STEP 3: Bootstrap Drive Folder -->
     <section class="wizard-panel" data-step-panel="3">
       <div class="setup-card">
-        <span class="np-kicker">Step 3 of 5 · Commit &amp; Deploy</span>
-        <h2>Save <code>config.js</code> &amp; Enable GitHub Pages</h2>
-        <p class="setup-hint">Copy your generated configuration into <code>config.js</code> in your GitHub repository, then enable GitHub Actions and Pages.</p>
-
-        <div class="guide-split">
-          <div>
-            <textarea id="configOutput" class="code-output" readonly aria-label="Generated config.js"></textarea>
-            <div class="setup-actions">
-              <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy config.js</button>
-              <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download config.js</button>
-              <span id="copyStatus" class="np-dateline-text"></span>
-            </div>
-          </div>
-
-          <aside class="guide-box">
-            <h3>Publish directly from GitHub (no Git needed)</h3>
-            <div class="setup-field" style="margin-bottom:0.85rem;">
-              <label for="cfgGithubRepo">Your GitHub Repo (Optional, for direct links)</label>
-              <input id="cfgGithubRepo" type="text" placeholder="username/my-newspaper" />
-            </div>
-            <ol class="guide-steps">
-              <li>Click <strong>Copy config.js</strong> on the left.</li>
-              <li>Open <code>config.js</code> in your GitHub repo → click the <strong>Edit (pencil) icon</strong> → replace all contents → <strong>Commit changes</strong>.</li>
-              <li>Open the <strong>Actions</strong> tab and enable workflows if prompted. Committing <code>config.js</code> automatically generates <code>drive-manifest.js</code> and <code>prompts/generated/</code>.</li>
-              <li>Go to <strong>Settings → Pages</strong>, set <strong>Deploy from a branch</strong> to <code>main</code> / <code>/ (root)</code>, and click <strong>Save</strong>.</li>
-            </ol>
-            <div id="githubQuickLinks" class="quick-links-row"></div>
-            <div class="checklist-box">
-              <label><input type="checkbox" id="chkCommittedConfig" /> I committed <code>config.js</code> to my repository</label>
-              <label><input type="checkbox" id="chkPagesEnabled" /> I enabled GitHub Actions &amp; GitHub Pages</label>
-            </div>
-          </aside>
-        </div>
-
-        <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="2">← Back: Choose Desks</button>
-          <button type="button" class="btn-primary-np" data-goto-step="4">Next: Bootstrap Drive Files →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 4 -->
-    <section class="wizard-panel" data-step-panel="4">
-      <div class="setup-card">
-        <span class="np-kicker">Step 4 of 5 · One-Time Drive Setup</span>
-        <h2>Create All Google Docs &amp; Sheets Automatically</h2>
-        <p class="setup-hint">Skip creating files one by one! Run this single <strong>Bootstrap Drive Folder</strong> prompt once in Gemini (with the Google Workspace / Drive extension enabled) to create every missing Doc and Sheet inside your folder with the exact titles and column headers.</p>
+        <span class="np-kicker">Step 3 of 5 · One-Time Drive Setup</span>
+        <h2>Create All Docs, Sheets &amp; <code>Biscope Config</code> Automatically</h2>
+        <p class="setup-hint">Run this single <strong>Bootstrap Prompt</strong> once in Gemini (with the Google Workspace / Drive extension enabled). Gemini will create every Google Doc &amp; Sheet in your shared folder <strong>plus</strong> a <code>Biscope Config</code> Doc containing all their IDs.</p>
 
         <div class="guide-split">
           <div>
             <div id="bootstrapMeta" class="prompt-meta-bar"></div>
-            <textarea id="bootstrapOutput" class="code-output" style="min-height:320px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
+            <textarea id="bootstrapOutput" class="code-output" style="min-height:340px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
             <div class="setup-actions">
               <button id="copyBootstrapBtn" class="btn-primary-np" type="button">Copy Bootstrap Prompt</button>
               <a id="openDriveFolderBtn" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Drive Folder ↗</a>
@@ -830,17 +785,83 @@
             <h3>What happens when you run this</h3>
             <ol class="guide-steps">
               <li>Open <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a> and verify the <strong>Google Workspace</strong> extension is enabled in Settings → Extensions.</li>
-              <li>Paste and run the Bootstrap prompt on the left. Gemini creates each missing Google Doc &amp; Sheet inside your shared folder and sets Row 1 headers for your Sheets.</li>
-              <li>Once files appear in the folder, run <strong>Sync Google Drive Folder &amp; Prompts</strong> in GitHub Actions (or wait for its 6-hour schedule) so <code>drive-manifest.js</code> maps every file ID automatically.</li>
+              <li>Paste and run the Bootstrap prompt on the left.</li>
+              <li>Gemini creates each Google Doc &amp; Sheet inside your shared folder, plus a Google Doc titled <strong>Biscope Config</strong>.</li>
+              <li>Copy the direct Google Docs URL for <strong>Biscope Config</strong> from Gemini's reply — you'll paste it in Step 4 to generate your personal link.</li>
             </ol>
             <div class="checklist-box">
-              <label><input type="checkbox" id="chkBootstrapped" /> My Docs &amp; Sheets now exist inside my Drive folder</label>
+              <label><input type="checkbox" id="chkBootstrapped" /> Gemini created my Docs, Sheets &amp; <code>Biscope Config</code> Doc</label>
             </div>
           </aside>
         </div>
 
         <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: Save config.js</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="2">← Back: Choose Desks</button>
+          <button type="button" class="btn-primary-np" data-goto-step="4">Next: Get Your Personal Link →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: Get Your Personal Newspaper Link -->
+    <section class="wizard-panel" data-step-panel="4">
+      <div class="setup-card">
+        <span class="np-kicker">Step 4 of 5 · Connect &amp; Verify</span>
+        <h2>Generate Your Personal Newspaper Link</h2>
+        <p class="setup-hint">Paste the URL (or ID) of your <code>Biscope Config</code> Google Doc from Step 3. We verify it live in your browser and give you your permanent, bookmarkable newspaper link on <code>biscope.primegraph.in</code>.</p>
+
+        <div class="guide-split">
+          <div>
+            <div class="setup-fields">
+              <div class="setup-field full">
+                <label for="cfgConfigDoc">Your <code>Biscope Config</code> Google Doc URL or ID</label>
+                <div class="input-action-row">
+                  <input id="cfgConfigDoc" type="text" placeholder="https://docs.google.com/document/d/.../edit" />
+                  <button id="pasteConfigDocBtn" class="np-btn-subtle" type="button">Paste Link</button>
+                  <button id="verifyConfigDocBtn" class="btn-primary-np" type="button">Verify &amp; Load</button>
+                </div>
+                <span id="configDocStatus" class="field-status">Paste the Biscope Config Doc URL from Gemini's reply.</span>
+              </div>
+
+              <div class="setup-field full">
+                <label for="personalLinkOutput">Your Personal Newspaper Link (Bookmark This!)</label>
+                <div class="input-action-row">
+                  <input id="personalLinkOutput" type="text" readonly placeholder="https://biscope.primegraph.in/?c=..." />
+                  <button id="copyPersonalLinkBtn" class="btn-primary-np" type="button" disabled>Copy Link</button>
+                  <a id="openPersonalPaperBtn" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open My Newspaper ↗</a>
+                </div>
+                <span id="personalLinkCopyStatus" class="field-status"></span>
+              </div>
+            </div>
+
+            <details style="margin-top:1.1rem;">
+              <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.85rem;color:var(--ink-secondary);">
+                Manual option: View / copy raw <code>Biscope Config</code> JSON
+              </summary>
+              <p class="setup-hint" style="margin:0.5rem 0;">If you ever edit your <code>Biscope Config</code> Google Doc by hand, paste this JSON inside a <code>```json</code> block.</p>
+              <textarea id="configOutput" class="code-output" style="min-height:220px;" readonly aria-label="Generated Biscope Config JSON"></textarea>
+              <div class="setup-actions">
+                <button id="copyConfigBtn" class="np-btn-subtle" type="button">Copy JSON</button>
+                <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download JSON</button>
+                <span id="copyStatus" class="np-dateline-text"></span>
+              </div>
+            </details>
+          </div>
+
+          <aside class="guide-box">
+            <h3>How your personal link works</h3>
+            <ol class="guide-steps">
+              <li>Your link encodes only your <code>Biscope Config</code> Doc ID: <code>https://biscope.primegraph.in/?c=…</code>.</li>
+              <li>Whenever you open that bookmark, your browser reads your <code>Biscope Config</code> Doc and every desk's Google Doc/Sheet directly from Google Drive.</li>
+              <li>Bookmark it on your phone or desktop — no login, no GitHub account, and if you add a new desk to <code>Biscope Config</code> later, your URL never changes.</li>
+            </ol>
+            <div class="checklist-box">
+              <label><input type="checkbox" id="chkPersonalLinkReady" /> I verified and bookmarked my personal newspaper link</label>
+            </div>
+          </aside>
+        </div>
+
+        <div class="wizard-footer-nav">
+          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: Bootstrap Drive Folder</button>
           <button type="button" class="btn-primary-np" data-goto-step="5">Next: Schedule Gemini Tasks →</button>
         </div>
       </div>
@@ -851,7 +872,7 @@
       <div class="setup-card">
         <span class="np-kicker">Step 5 of 5 · Recurring Automation</span>
         <h2>Schedule Your Gemini Desk Prompts &amp; Go Live</h2>
-        <p class="setup-hint">Select each desk below to copy its tailored prompt—already pre-filled with your Google Drive folder, exact Doc/Sheet title, and direct file link (when present in <code>config.js</code> or <code>drive-manifest.js</code>).</p>
+        <p class="setup-hint">Select each desk below to copy its tailored prompt — already pre-filled with your Google Drive folder, exact Doc/Sheet title, direct file link (once verified in Step 4), and strict formatting rules.</p>
 
         <div id="promptTabs" class="prompt-tabs" role="tablist"></div>
         <div id="promptMeta" class="prompt-meta-bar"></div>
@@ -864,20 +885,19 @@
         </div>
 
         <div class="guide-box" style="margin-top:1.25rem;">
-          <h3>Finish Line · Schedule &amp; Verify</h3>
+          <h3>Finish Line · Schedule &amp; Read Your Paper</h3>
           <ol class="guide-steps">
-            <li>In Gemini, create a <strong>Scheduled Action</strong> for each desk using its recommended cadence shown above (e.g., <strong>Daily at 7:00 AM</strong> for Morning Briefing, <strong>Weekly on Sunday</strong> for Research &amp; Health).</li>
+            <li>In <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, create a <strong>Scheduled Action</strong> for each desk using its recommended cadence shown above (e.g., <strong>Daily at 7:00 AM</strong> for Morning Briefing, <strong>Weekly on Sunday</strong> for Research &amp; Health).</li>
             <li>Make sure the <strong>Google Workspace</strong> extension is enabled for each scheduled task so Gemini can update your Drive files.</li>
-            <li>Open your newspaper Front Page and click <strong>Refresh All</strong> to confirm live content renders from your Drive folder!</li>
+            <li>Open your personal newspaper link below and click <strong>Refresh All</strong> to read your live edition!</li>
           </ol>
           <div class="setup-actions" style="margin-top:0.85rem;">
-            <a class="btn-primary-np" href="index.html">Open Front Page ↗</a>
-            <a id="liveRepoSiteLink" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Your GitHub Pages Site ↗</a>
+            <a id="livePersonalPaperBtn" class="btn-primary-np" href="index.html">Open Front Page ↗</a>
           </div>
         </div>
 
         <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="4">← Back: Bootstrap Drive Files</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="4">← Back: Get Personal Link</button>
           <button type="button" class="np-btn-subtle" data-goto-step="1">↺ Start Over at Step 1</button>
         </div>
       </div>
@@ -886,6 +906,7 @@
 
   <script src="config.js"></script>
   <script src="drive-manifest.js"></script>
+  <script src="newspaper.js"></script>
   <script src="prompts/prompt-builder.js"></script>
   <script>
     (function () {
@@ -899,6 +920,7 @@
       let loadedDesksBySlot = {};
       let customDesks = [];
       let extraDesks = [];
+      let verifiedConfigDocId = "";
 
       function escapeHtml(str) {
         return String(str || "")
@@ -980,21 +1002,35 @@
         }
       }
 
+      function extractConfigDocId(input) {
+        const raw = String(input || "").trim();
+        if (!raw) return "";
+        const m = raw.match(/\/document\/d\/([a-zA-Z0-9_-]{10,})/);
+        if (m) return m[1];
+        if (/^[a-zA-Z0-9_-]{10,}$/.test(raw)) return raw;
+        return "";
+      }
+
+      function getHostedOrigin() {
+        if (
+          typeof window !== "undefined" &&
+          window.location &&
+          /^https?:$/i.test(window.location.protocol) &&
+          !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+        ) {
+          return window.location.origin;
+        }
+        return "https://biscope.primegraph.in";
+      }
+
       function updateStepCompletionBadges(cfg) {
         const folderId = PB.extractFolderId(cfg.site && cfg.site.driveFolderUrl);
+        const configDocId = extractConfigDocId(val("cfgConfigDoc"));
         const stepDone = {
-          1: Boolean(folderId) || (checked("chkRepoReady") && checked("chkDriveShared")),
+          1: Boolean(folderId) || checked("chkDriveShared"),
           2: Array.isArray(cfg.desks) && cfg.desks.length > 0,
-          3: checked("chkCommittedConfig") && checked("chkPagesEnabled"),
-          4:
-            checked("chkBootstrapped") ||
-            Boolean(
-              window.BISCOPE_DRIVE_MANIFEST &&
-                Array.isArray(window.BISCOPE_DRIVE_MANIFEST.files) &&
-                window.BISCOPE_DRIVE_MANIFEST.files.length > 0 &&
-                folderId &&
-                window.BISCOPE_DRIVE_MANIFEST.folderId === folderId
-            ),
+          3: checked("chkBootstrapped") || Boolean(configDocId),
+          4: Boolean(configDocId) && (checked("chkPersonalLinkReady") || verifiedConfigDocId === configDocId),
           5: false,
         };
 
@@ -1703,33 +1739,79 @@
         return "";
       }
 
-      function renderGithubLinks() {
-        const rawRepo = val("cfgGithubRepo")
-          .replace(/^https?:\/\/github\.com\//i, "")
-          .replace(/\/+$/, "");
-        const linksEl = document.getElementById("githubQuickLinks");
-        const liveBtn = document.getElementById("liveRepoSiteLink");
+      function renderPersonalLink() {
+        const docId = extractConfigDocId(val("cfgConfigDoc"));
+        const outEl = document.getElementById("personalLinkOutput");
+        const copyBtn = document.getElementById("copyPersonalLinkBtn");
+        const openBtn = document.getElementById("openPersonalPaperBtn");
+        const step5Btn = document.getElementById("livePersonalPaperBtn");
+        const backBtn = document.getElementById("backToFrontPageLink");
 
-        if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(rawRepo)) {
-          linksEl.innerHTML = "";
-          liveBtn.classList.add("hidden");
+        if (!docId) {
+          outEl.value = "";
+          copyBtn.disabled = true;
+          openBtn.classList.add("hidden");
+          step5Btn.href = "index.html";
+          step5Btn.textContent = "Open Front Page ↗";
+          if (backBtn) backBtn.href = "index.html";
           return;
         }
 
-        const [owner, repo] = rawRepo.split("/");
-        const base = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-        linksEl.innerHTML = [
-          `<a class="np-btn-subtle" href="${base}/edit/main/config.js" target="_blank" rel="noopener noreferrer">Edit config.js on GitHub ↗</a>`,
-          `<a class="np-btn-subtle" href="${base}/actions" target="_blank" rel="noopener noreferrer">Open Actions ↗</a>`,
-          `<a class="np-btn-subtle" href="${base}/settings/pages" target="_blank" rel="noopener noreferrer">Open Pages Settings ↗</a>`,
-        ].join("");
+        const personalUrl = `${getHostedOrigin()}/?c=${encodeURIComponent(docId)}`;
+        const relativeUrl = `index.html?c=${encodeURIComponent(docId)}`;
+        outEl.value = personalUrl;
+        copyBtn.disabled = false;
+        openBtn.href = relativeUrl;
+        openBtn.classList.remove("hidden");
+        step5Btn.href = relativeUrl;
+        step5Btn.textContent = "Open My Personal Newspaper ↗";
+        if (backBtn) backBtn.href = relativeUrl;
+      }
 
-        const pagesUrl =
-          repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
-            ? `https://${owner}.github.io/`
-            : `https://${owner}.github.io/${repo}/`;
-        liveBtn.href = pagesUrl;
-        liveBtn.classList.remove("hidden");
+      async function verifyAndLoadConfigDoc(rawInput, { silent = false } = {}) {
+        const docId = extractConfigDocId(rawInput !== undefined ? rawInput : val("cfgConfigDoc"));
+        const statusEl = document.getElementById("configDocStatus");
+        const verifyBtn = document.getElementById("verifyConfigDocBtn");
+
+        if (!docId) {
+          if (!silent) {
+            statusEl.className = "field-status is-warn";
+            statusEl.textContent = "Paste a valid Google Docs URL (https://docs.google.com/document/d/.../edit) or Doc ID.";
+          }
+          renderPersonalLink();
+          return;
+        }
+
+        statusEl.className = "field-status";
+        statusEl.textContent = "Verifying Biscope Config Google Doc…";
+        if (verifyBtn) verifyBtn.disabled = true;
+
+        try {
+          if (!window.Newspaper || !window.Newspaper.fetchHostedConfigDoc) {
+            throw new Error("Config loader unavailable.");
+          }
+          const loadedCfg = await window.Newspaper.fetchHostedConfigDoc(docId, { force: true });
+          verifiedConfigDocId = docId;
+          setVal("cfgConfigDoc", `https://docs.google.com/document/d/${docId}/edit`);
+          loadFromConfig(loadedCfg);
+          const deskCount = Array.isArray(loadedCfg.desks) ? loadedCfg.desks.length : 0;
+          const title = (loadedCfg.site && loadedCfg.site.title) || "Your Newspaper";
+          statusEl.className = "field-status is-ok";
+          statusEl.textContent = `✓ Verified "${title}" (${deskCount} ${deskCount === 1 ? "desk" : "desks"} loaded). Bookmark your personal link below!`;
+          document.getElementById("setupSourceStatus").innerHTML =
+            `<strong>Loaded from your Biscope Config Doc:</strong> ${escapeHtml(title)} (${deskCount} desks)`;
+          renderPersonalLink();
+          updateStepCompletionBadges(buildConfigObject());
+        } catch (err) {
+          verifiedConfigDocId = "";
+          statusEl.className = "field-status is-warn";
+          statusEl.textContent =
+            (err && err.message) ||
+            'Could not read that Doc. Make sure it is shared as "Anyone with the link → Viewer" and contains a valid JSON block.';
+          renderPersonalLink();
+        } finally {
+          if (verifyBtn) verifyBtn.disabled = false;
+        }
       }
 
       function renderMetaBar(el, entry) {
@@ -1766,7 +1848,7 @@
         const bootstrapEntry = allEntries.find((e) => e.id === "__bootstrap__");
         const deskEntries = allEntries.filter((e) => e.id !== "__bootstrap__");
 
-        // Step 4: Bootstrap prompt
+        // Step 3: Bootstrap prompt
         renderMetaBar(document.getElementById("bootstrapMeta"), bootstrapEntry);
         document.getElementById("bootstrapOutput").value = bootstrapEntry ? bootstrapEntry.prompt : "";
         const folderBtn = document.getElementById("openDriveFolderBtn");
@@ -1808,14 +1890,13 @@
 
       function refreshOutputs() {
         const cfg = buildConfigObject();
-        document.getElementById("configOutput").value =
-          "window.BISCOPE_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n";
+        document.getElementById("configOutput").value = JSON.stringify(cfg, null, 2) + "\n";
         document.getElementById("deskCountBadge").textContent = `${cfg.desks.length} ${
           cfg.desks.length === 1 ? "desk" : "desks"
         } enabled`;
         renderDriveFolderValidation(cfg);
         syncManifestPickersAndOpenLinks(cfg);
-        renderGithubLinks();
+        renderPersonalLink();
         renderPrompts(cfg);
         updateStepCompletionBadges(cfg);
       }
@@ -1876,6 +1957,28 @@
         }
       });
 
+      document.getElementById("pasteConfigDocBtn").addEventListener("click", async () => {
+        const input = document.getElementById("cfgConfigDoc");
+        const text = await readClipboardText(input);
+        if (text) {
+          input.value = text;
+          renderPersonalLink();
+          verifyAndLoadConfigDoc(text);
+        } else {
+          const statusEl = document.getElementById("configDocStatus");
+          statusEl.className = "field-status is-warn";
+          statusEl.textContent = "Clipboard empty or permission blocked — press Ctrl+V (Cmd+V on Mac) to paste.";
+        }
+      });
+
+      document.getElementById("verifyConfigDocBtn").addEventListener("click", () => {
+        verifyAndLoadConfigDoc();
+      });
+
+      document.getElementById("copyPersonalLinkBtn").addEventListener("click", () => {
+        copyTextFrom("personalLinkOutput", "personalLinkCopyStatus", "Personal newspaper link copied!");
+      });
+
       document.querySelectorAll("[data-paste-target]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const input = document.getElementById(btn.dataset.pasteTarget);
@@ -1915,7 +2018,11 @@
         }
       });
 
-      document.getElementById("resetStarterBtn").addEventListener("click", resetToStarter);
+      document.getElementById("resetStarterBtn").addEventListener("click", () => {
+        verifiedConfigDocId = "";
+        setVal("cfgConfigDoc", "");
+        resetToStarter();
+      });
 
       async function copyTextFrom(textareaId, statusId, msg) {
         const el = document.getElementById(textareaId);
@@ -1930,17 +2037,17 @@
       }
 
       document.getElementById("copyConfigBtn").addEventListener("click", () => {
-        copyTextFrom("configOutput", "copyStatus", "Copied config.js!");
+        copyTextFrom("configOutput", "copyStatus", "Copied JSON!");
       });
 
       document.getElementById("downloadConfigBtn").addEventListener("click", () => {
         const blob = new Blob([document.getElementById("configOutput").value], {
-          type: "application/javascript",
+          type: "application/json",
         });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "config.js";
+        a.download = "biscope-config.json";
         a.click();
         URL.revokeObjectURL(url);
       });
@@ -1977,17 +2084,13 @@
         URL.revokeObjectURL(url);
       });
 
-      // Auto-hydrate from active config.js if configured; otherwise start from starter defaults
-      const activeCfg = window.BISCOPE_CONFIG;
-      const hasActiveConfig =
-        activeCfg &&
-        ((activeCfg.desks && activeCfg.desks.length > 0) ||
-          PB.isValidDriveId(PB.extractFolderId(activeCfg.site && activeCfg.site.driveFolderUrl)));
-
-      if (hasActiveConfig) {
-        loadFromConfig(activeCfg);
-      } else {
-        resetToStarter();
+      // Start from the user's ?c=<configDocId> if present; otherwise start fresh with the starter template
+      const hostedIdFromUrl = window.Newspaper && window.Newspaper.HOSTED_CONFIG_ID;
+      resetToStarter();
+      if (hostedIdFromUrl) {
+        setVal("cfgConfigDoc", `https://docs.google.com/document/d/${hostedIdFromUrl}/edit`);
+        renderPersonalLink();
+        verifyAndLoadConfigDoc(hostedIdFromUrl, { silent: true });
       }
 
       const hashMatch = window.location.hash.match(/^#step-(\d+)$/);

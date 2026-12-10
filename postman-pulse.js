@@ -2,9 +2,10 @@
    Postman Pulse — Live Google Sheet Sync & Broadsheet Intelligence Renderer
    ========================================================================== */
 
-(function () {
+(window.Newspaper && window.Newspaper.ready ? window.Newspaper.ready : Promise.resolve()).then(function () {
   "use strict";
 
+  const IS_HOSTED_MODE = Boolean(window.Newspaper && window.Newspaper.HOSTED_CONFIG_ID);
   const PULSE_CFG =
     (window.Newspaper &&
       Array.isArray(window.Newspaper.DESK_LIST) &&
@@ -17,6 +18,9 @@
         (d) => d.type === "pulse-sheet" || d.id === "postman-pulse" || d.id === "pulse"
       )) ||
     {};
+  if (IS_HOSTED_MODE && window.Newspaper && window.Newspaper.hydrateSiteChrome) {
+    window.Newspaper.hydrateSiteChrome(PULSE_CFG.slug || "postman-pulse");
+  }
   const BRAND_NAME = PULSE_CFG.brandName || "Postman";
   const COMPETITORS =
     Array.isArray(PULSE_CFG.competitors) && PULSE_CFG.competitors.length
@@ -27,10 +31,10 @@
           { key: "hoppscotch_score", label: "Hoppscotch", color: "#166534" },
           { key: "apidog_score", label: "Apidog", color: "#1e40af" },
         ];
-  const SHEET_ID = PULSE_CFG.sheetId || "1UjgqkNUpbaKR4rJoFtGwblOtlH7VqoKVMCM7YE4wnvQ";
+  const SHEET_ID = PULSE_CFG.sheetId || (IS_HOSTED_MODE ? "" : "1UjgqkNUpbaKR4rJoFtGwblOtlH7VqoKVMCM7YE4wnvQ");
   const XLSX_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=xlsx`;
   const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
-  const FALLBACK_URL = PULSE_CFG.fallback || "data/postman-pulse-fallback.json";
+  const FALLBACK_URL = IS_HOSTED_MODE ? "" : PULSE_CFG.fallback || "data/postman-pulse-fallback.json";
 
   let historyData = [];
   let selectedDate = "";
@@ -610,7 +614,7 @@
     if (refreshBtn) refreshBtn.disabled = true;
 
     // Instant first paint from fallback snapshot
-    if (!historyData.length) {
+    if (!historyData.length && FALLBACK_URL) {
       try {
         historyData = await fetchFromFallback();
         renderAll();
@@ -619,7 +623,7 @@
       }
     }
 
-    if (forceLive) {
+    if (forceLive && SHEET_ID) {
       try {
         let liveRecords = null;
         try {
@@ -644,7 +648,10 @@
       }
     }
 
-    setSyncState("fallback", `Snapshot · ${historyData.length} periods`);
+    setSyncState(
+      "fallback",
+      historyData.length ? `Snapshot · ${historyData.length} periods` : "Waiting for Google Sheet data"
+    );
     if (refreshBtn) refreshBtn.disabled = false;
   }
 
@@ -673,4 +680,4 @@
     window.Newspaper.hydrateDateline();
   }
   loadData(true);
-})();
+});
