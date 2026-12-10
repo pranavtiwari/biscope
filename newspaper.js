@@ -1059,25 +1059,49 @@
     const sanitizeInbox = !desk || desk.sanitizeInbox !== false;
     const headingLevel = detectBiscopeHeadingLevel(md);
     const sections = splitMarkdownByHeading(md, headingLevel);
+    const titlePreambleSec = sections.find(
+      (s) =>
+        !s.heading &&
+        s.body &&
+        s.body
+          .split("\n")
+          .filter((l) => l.trim())
+          .every((l) => /^#\s+/.test(l.trim()))
+    );
     const introSec =
-      sections.find((s) => /good morning/i.test(s.heading)) ||
-      sections.find((s) => !s.heading && /local weather|global overview/i.test(s.body));
+      sections.find((s) => /good morning|overview|weather|snapshot/i.test(s.heading)) ||
+      sections.find(
+        (s) =>
+          s !== titlePreambleSec &&
+          !s.heading &&
+          /local weather|global overview|global snapshot/i.test(s.body)
+      );
     const inboxSec = sections.find((s) => /inbox|triage|spam/i.test(s.heading));
     const newsSec = sections.find((s) => /news digest|investigative/i.test(s.heading));
+    const leadStorySec = !newsSec
+      ? sections.find((s) => /^lead\s+(?:story|editorial)\b/i.test(s.heading))
+      : null;
     const healthSec = sections.find((s) => /health|longevity|vitality/i.test(s.heading));
     const topicSections = sections.filter(
       (s) =>
+        s !== titlePreambleSec &&
         s !== introSec &&
         s !== inboxSec &&
         s !== newsSec &&
+        s !== leadStorySec &&
         s !== healthSec &&
         (s.heading || s.body)
     );
 
-    // Extract dateline, weather, global overview from intro
+    // Extract dateline, weather, global overview from intro (or title preamble)
     let datelineHtml = "";
     let weatherHtml = "";
     let globalHtml = "";
+    if (titlePreambleSec) {
+      const titleText = stripMarkdown(titlePreambleSec.body.replace(/^#+\s*/gm, "")).trim();
+      const dashParts = titleText.split(/\s*[—–-]\s*/);
+      datelineHtml = escapeHtml(dashParts.length > 1 ? dashParts.slice(1).join(" — ") : titleText);
+    }
     if (introSec) {
       const introLines = introSec.body.split("\n");
       for (const line of introLines) {
@@ -1085,15 +1109,17 @@
         if (!t) continue;
         if (!datelineHtml && /^\*\*(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/i.test(t)) {
           datelineHtml = renderInline(t);
-        } else if (/^[*+-]\s+\*\*Local Weather\*\*/i.test(t)) {
-          weatherHtml = renderInline(t.replace(/^[*+-]\s+\*\*Local Weather\*\*:?\s*/i, ""));
-        } else if (/^[*+-]\s+\*\*Global Overview\*\*/i.test(t)) {
-          globalHtml = renderInline(t.replace(/^[*+-]\s+\*\*Global Overview\*\*:?\s*/i, ""));
+        } else if (/^[*+-]\s+\*\*[^*]*weather[^*]*\*\*/i.test(t)) {
+          weatherHtml = renderInline(t.replace(/^[*+-]\s+\*\*[^*]*weather[^*]*\*\*:?\s*/i, ""));
+        } else if (/^[*+-]\s+\*\*global\s+(?:overview|snapshot|summary)[^*]*\*\*/i.test(t)) {
+          globalHtml = renderInline(
+            t.replace(/^[*+-]\s+\*\*global\s+(?:overview|snapshot|summary)[^*]*\*\*:?\s*/i, "")
+          );
         }
       }
     }
 
-    // Build Lead Story & remaining desks from either classic News Digest or multi-topic desks
+    // Build Lead Story & remaining desks from News Digest, standalone Lead Story, or first topic desk
     let leadKicker = "Lead Story · Investigative Dispatch";
     let leadTitle = "Daily Investigative Dispatch";
     let leadMetaHtml = datelineHtml;
@@ -1125,6 +1151,9 @@
           return { topic: "Dispatch", bodyHtml: renderInline(raw) };
         });
       }
+    } else if (leadStorySec) {
+      leadTitle = cleanLeadTitle(leadStorySec.heading);
+      leadBodyHtml = addDropCapToFirstParagraph(parseMarkdown(leadStorySec.body));
     } else if (topicSections.length) {
       const leadSec = topicSections[0];
       remainingTopicSections = topicSections.slice(1);
@@ -1172,7 +1201,7 @@
     });
 
     const leadIndexLabel =
-      !newsSec && topicSections.length && topicSections[0].heading
+      !newsSec && !leadStorySec && topicSections.length && topicSections[0].heading
         ? shortenNavLabel(topicSections[0].heading)
         : "Lead Story";
 
@@ -2040,16 +2069,18 @@
     const lines = md.replace(/\r\n/g, "\n").split("\n");
     const dateLine =
       lines.find((l) => /^\*\*(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/i.test(l.trim())) ||
+      lines.find((l) => /^#\s+.*(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/i.test(l.trim())) ||
       "";
-    const weatherLine = lines.find((l) => /Local Weather/i.test(l)) || "";
-    const globalLine = lines.find((l) => /Global Overview/i.test(l)) || "";
-    const leadHeadingLine = lines.find((l) => /^#{3,4}\s+Lead Story/i.test(l.trim())) || "";
+    const weatherLine = lines.find((l) => /^[*+-]\s+\*\*[^*]*weather[^*]*\*\*/i.test(l.trim())) || "";
+    const globalLine =
+      lines.find((l) => /^[*+-]\s+\*\*global\s+(?:overview|snapshot|summary)[^*]*\*\*/i.test(l.trim())) || "";
+    const leadHeadingLine = lines.find((l) => /^#{1,4}\s+Lead\s+(?:Story|Editorial)/i.test(l.trim())) || "";
 
     let headline = leadHeadingLine ? cleanLeadTitle(leadHeadingLine) : "";
 
-    // Find paragraph right after classic Lead Story heading
+    // Find paragraph right after classic or standalone Lead Story heading
     let leadPara = "";
-    const leadIdx = lines.findIndex((l) => /^#{3,4}\s+Lead Story/i.test(l.trim()));
+    const leadIdx = lines.findIndex((l) => /^#{1,4}\s+Lead\s+(?:Story|Editorial)/i.test(l.trim()));
     if (leadIdx !== -1) {
       for (let i = leadIdx + 1; i < lines.length; i++) {
         const t = lines[i].trim();
@@ -2138,9 +2169,11 @@
 
     return {
       date: stripMarkdown(dateLine),
-      weather: stripMarkdown(weatherLine).replace(/^[*+-]\s*Local Weather:\s*/i, ""),
+      weather: stripMarkdown(weatherLine).replace(/^[*+-]\s*[^:]*weather[^:]*:\s*/i, ""),
       headline: headline || "Daily World & Morning Briefing",
-      lead: leadPara || stripMarkdown(globalLine).replace(/^[*+-]\s*Global Overview:\s*/i, ""),
+      lead:
+        leadPara ||
+        stripMarkdown(globalLine).replace(/^[*+-]\s*global\s+(?:overview|snapshot|summary)[^:]*:\s*/i, ""),
       quickHits,
     };
   }
