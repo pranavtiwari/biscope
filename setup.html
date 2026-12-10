@@ -767,38 +767,50 @@
     <section class="wizard-panel" data-step-panel="3">
       <div class="setup-card">
         <span class="np-kicker">Step 3 of 5 · One-Time Drive Setup</span>
-        <h2>Create Your Docs &amp; Sheets, Then Paste Their Links</h2>
-        <p class="setup-hint">Run this short prompt in Gemini (with the Google Workspace extension enabled) — or create blank Google Docs &amp; Sheets directly in your Drive folder. Then paste Gemini's reply (or the file links) below to auto-fill every desk ID.</p>
+        <h2>Create Blank Docs &amp; Sheets in Your Drive Folder (30 Seconds)</h2>
+        <p class="setup-hint">Create one blank Google Doc or Sheet inside your shared Drive folder for each desk below, then paste its URL next to the desk. <em>(Creating files directly in Google Drive is instant and 100% reliable — Gemini only needs to edit existing files later.)</em></p>
 
         <div class="guide-split">
           <div>
-            <div id="bootstrapMeta" class="prompt-meta-bar"></div>
-            <textarea id="bootstrapOutput" class="code-output" style="min-height:175px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
-            <div class="setup-actions">
-              <button id="copyBootstrapBtn" class="btn-primary-np" type="button">Copy Short Prompt</button>
-              <a id="openDriveFolderBtn" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Drive Folder ↗</a>
-              <span id="bootstrapCopyStatus" class="np-dateline-text"></span>
+            <div class="setup-actions" style="margin-bottom:0.9rem;">
+              <a id="openDriveFolderBtn" class="btn-primary-np hidden" href="#" target="_blank" rel="noopener noreferrer">Open My Drive Folder ↗</a>
+              <span id="step3MatchSummary" class="field-status"></span>
             </div>
 
-            <div class="setup-field full" style="margin-top:1.15rem;">
-              <label for="bulkLinksInput">Paste Gemini's Reply or Your Google Doc / Sheet URLs</label>
-              <textarea id="bulkLinksInput" class="code-output" style="min-height:110px;background:#fff;" placeholder="Paste Gemini's reply (e.g. Morning Briefing: https://docs.google.com/document/d/.../edit) or any list of Doc/Sheet links…"></textarea>
+            <div id="step3FilesList" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
+
+            <details style="margin-top:1.15rem;">
+              <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.85rem;color:var(--ink-secondary);">
+                Optional: Try creating files via Gemini (or bulk-paste multiple URLs at once)
+              </summary>
+              <p class="setup-hint" style="margin:0.5rem 0;">Note: Gemini's Google Drive connector can occasionally hang when creating multiple new files. If it stalls, just create blank files directly in your Drive folder above.</p>
+              <div id="bootstrapMeta" class="prompt-meta-bar"></div>
+              <textarea id="bootstrapOutput" class="code-output" style="min-height:140px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
               <div class="setup-actions">
-                <button id="parseBulkLinksBtn" class="btn-primary-np" type="button">Auto-Match Links to Desks</button>
-                <span id="bulkLinksStatus" class="field-status"></span>
+                <button id="copyBootstrapBtn" class="np-btn-subtle" type="button">Copy Short Prompt</button>
+                <span id="bootstrapCopyStatus" class="np-dateline-text"></span>
               </div>
-            </div>
+              <div class="setup-field full" style="margin-top:0.85rem;">
+                <label for="bulkLinksInput">Bulk-Paste Gemini's Reply or Multiple URLs</label>
+                <textarea id="bulkLinksInput" class="code-output" style="min-height:90px;background:#fff;" placeholder="Paste any text containing Google Doc / Sheet URLs…"></textarea>
+                <div class="setup-actions">
+                  <button id="parseBulkLinksBtn" class="np-btn-subtle" type="button">Auto-Match Links to Desks</button>
+                  <span id="bulkLinksStatus" class="field-status"></span>
+                </div>
+              </div>
+            </details>
           </div>
 
           <aside class="guide-box">
-            <h3>Two easy ways to create your files</h3>
+            <h3>Fastest 30-second setup</h3>
             <ol class="guide-steps">
-              <li><strong>Option A (Gemini):</strong> Copy the short prompt on the left and run it in <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>. Paste Gemini's reply into the box below it and click <strong>Auto-Match Links</strong>.</li>
-              <li><strong>Option B (Direct in Drive — 30 sec, always works):</strong> Click <strong>Open Drive Folder ↗</strong>, click <strong>+ New → Google Docs / Google Sheets</strong> for each desk, then paste the links into the box on the left (or in Step 2 under each desk).</li>
-              <li>Once matched, click <strong>Next</strong> to save your <code>Biscope Config</code> Doc and get your personal link.</li>
+              <li>Click <strong>Open My Drive Folder ↗</strong> on the left to open your shared folder in a new tab.</li>
+              <li>For each row on the left, click <strong>+ New → Google Docs</strong> (or <strong>Google Sheets</strong>) inside that folder, name it, and copy its URL from the address bar.</li>
+              <li>Paste each URL into its row on the left — every box turns green (<strong>✓ Linked</strong>) immediately.</li>
+              <li>Click <strong>Next</strong> to save your <code>Biscope Config</code> Doc and get your personal link.</li>
             </ol>
             <div class="checklist-box">
-              <label><input type="checkbox" id="chkBootstrapped" /> My Docs &amp; Sheets exist in my Drive folder and their links are matched</label>
+              <label><input type="checkbox" id="chkBootstrapped" /> I created my Docs &amp; Sheets in my Drive folder and pasted their links</label>
             </div>
           </aside>
         </div>
@@ -1894,6 +1906,142 @@
         document.getElementById("promptOutput").value = current ? current.prompt : "";
       }
 
+      function getStep3Targets() {
+        const list = [];
+        if (checked("enBriefing")) {
+          list.push({
+            key: "briefing",
+            kind: "doc",
+            title: val("briefingName") || "Morning Briefing",
+            getVal: () => val("briefingDoc"),
+            setVal: (v) => setVal("briefingDoc", v),
+          });
+        }
+        if (checked("enResearch")) {
+          list.push({
+            key: "research",
+            kind: "doc",
+            title: val("researchName") || "Weekly Research",
+            getVal: () => val("researchDoc"),
+            setVal: (v) => setVal("researchDoc", v),
+          });
+        }
+        if (checked("enHealth")) {
+          list.push({
+            key: "health",
+            kind: "doc",
+            title: val("healthName") || "Health & Longevity",
+            getVal: () => val("healthDoc"),
+            setVal: (v) => setVal("healthDoc", v),
+          });
+        }
+        if (checked("enEvents")) {
+          list.push({
+            key: "events",
+            kind: "sheet",
+            title: val("eventsName") || "Local Events",
+            getVal: () => val("eventsSheet"),
+            setVal: (v) => setVal("eventsSheet", v),
+          });
+        }
+        if (checked("enPulse")) {
+          list.push({
+            key: "pulse",
+            kind: "sheet",
+            title: val("pulseName") || "Brand Pulse History",
+            getVal: () => val("pulseSheet"),
+            setVal: (v) => setVal("pulseSheet", v),
+          });
+        }
+        customDesks.forEach((cd, idx) => {
+          list.push({
+            key: `custom-${idx}`,
+            kind: "doc",
+            title: cd.name || `Custom Desk ${idx + 1}`,
+            getVal: () => cd.docId || "",
+            setVal: (v) => {
+              cd.docId = v;
+            },
+          });
+        });
+        return list;
+      }
+
+      function renderStep3FilesList() {
+        const container = document.getElementById("step3FilesList");
+        const summaryEl = document.getElementById("step3MatchSummary");
+        if (!container) return;
+
+        const targets = getStep3Targets();
+        const linkedCount = targets.filter((t) => PB.isValidDriveId(extractDriveId(t.getVal()))).length;
+        if (summaryEl) {
+          summaryEl.className = linkedCount === targets.length && targets.length > 0 ? "field-status is-ok" : "field-status";
+          summaryEl.textContent = targets.length
+            ? `${linkedCount} of ${targets.length} ${targets.length === 1 ? "file" : "files"} linked`
+            : "Enable at least one desk in Step 2.";
+        }
+
+        // If the user is currently typing inside a Step 3 input, update badges in-place so focus isn't lost
+        if (document.activeElement && container.contains(document.activeElement)) {
+          targets.forEach((t) => {
+            const badge = container.querySelector(`[data-s3-status="${t.key}"]`);
+            if (badge) {
+              const ok = PB.isValidDriveId(extractDriveId(t.getVal()));
+              badge.className = ok ? "field-status is-ok" : "field-status";
+              badge.textContent = ok ? "✓ Linked" : "Not linked yet";
+            }
+          });
+          return;
+        }
+
+        container.innerHTML = targets
+          .map((t, i) => {
+            const ok = PB.isValidDriveId(extractDriveId(t.getVal()));
+            const typeBadge = t.kind === "sheet" ? "Google Sheet" : "Google Doc";
+            const placeholder =
+              t.kind === "sheet"
+                ? "Paste Google Sheet URL (https://docs.google.com/spreadsheets/d/...)"
+                : "Paste Google Doc URL (https://docs.google.com/document/d/...)";
+            return `
+              <div style="padding:0.65rem 0.8rem;border:1px solid var(--rule-subtle);background:var(--paper-surface);">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem;">
+                  <div style="font-family:var(--font-ui);font-size:0.85rem;">
+                    <strong>${i + 1}. ${escapeHtml(t.title)}</strong>
+                    <span class="desk-badge" style="margin-left:0.35rem;">${typeBadge}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span data-s3-status="${escapeHtml(t.key)}" class="field-status ${ok ? "is-ok" : ""}" style="margin:0;">${ok ? "✓ Linked" : "Not linked yet"}</span>
+                    <button type="button" class="np-btn-subtle" data-copy-title="${escapeHtml(t.title)}" style="padding:0.2rem 0.55rem;font-size:0.75rem;">Copy Title</button>
+                  </div>
+                </div>
+                <input type="text" data-s3-input="${escapeHtml(t.key)}" value="${escapeHtml(t.getVal())}" placeholder="${placeholder}" style="width:100%;" />
+              </div>`;
+          })
+          .join("");
+
+        container.querySelectorAll("[data-copy-title]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(btn.dataset.copyTitle);
+              const prev = btn.textContent;
+              btn.textContent = "Copied!";
+              setTimeout(() => (btn.textContent = prev), 1500);
+            } catch {
+              // ignore clipboard errors
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-s3-input]").forEach((inp) => {
+          const target = targets.find((t) => t.key === inp.dataset.s3Input);
+          if (!target) return;
+          inp.addEventListener("input", () => {
+            target.setVal(inp.value.trim());
+            refreshOutputs();
+          });
+        });
+      }
+
       function refreshOutputs() {
         const cfg = buildConfigObject();
         document.getElementById("configOutput").value = JSON.stringify(cfg, null, 2) + "\n";
@@ -1902,6 +2050,7 @@
         } enabled`;
         renderDriveFolderValidation(cfg);
         syncManifestPickersAndOpenLinks(cfg);
+        renderStep3FilesList();
         renderPersonalLink();
         renderPrompts(cfg);
         updateStepCompletionBadges(cfg);
