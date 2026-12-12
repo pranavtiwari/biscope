@@ -526,7 +526,7 @@
         </button>
         <button type="button" class="wizard-step-btn" data-step="3" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 3</span>
-          <span class="wizard-step-name">Bootstrap Drive Folder</span>
+          <span class="wizard-step-name">Create Drive Files</span>
         </button>
         <button type="button" class="wizard-step-btn" data-step="4" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 4</span>
@@ -620,7 +620,7 @@
       <div class="setup-card">
         <span class="np-kicker">Step 2 of 5 · Configure Sections</span>
         <h2>Choose &amp; Name Your Newspaper Desks</h2>
-        <p class="setup-hint">Select which desks appear in your newspaper. You do <strong>not</strong> need to paste Doc or Sheet IDs manually — in the next step, Gemini creates all of these files inside your Drive folder along with a <code>Biscope Config</code> Doc automatically. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
+        <p class="setup-hint">Select which desks appear in your newspaper. You can leave the optional Doc/Sheet URL fields blank here — in the next step, you'll create blank Docs &amp; Sheets in your Drive folder and paste their links. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
 
         <div class="desk-toggle-row">
           <div class="desk-toggle-head">
@@ -758,7 +758,7 @@
 
         <div class="wizard-footer-nav">
           <button type="button" class="np-btn-subtle" data-goto-step="1">← Back: Drive Folder</button>
-          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Bootstrap Drive Folder →</button>
+          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Create Drive Files →</button>
         </div>
       </div>
     </section>
@@ -774,6 +774,7 @@
           <div>
             <div class="setup-actions" style="margin-bottom:0.9rem;">
               <a id="openDriveFolderBtn" class="btn-primary-np hidden" href="#" target="_blank" rel="noopener noreferrer">Open My Drive Folder ↗</a>
+              <button id="step3NeedFolderBtn" type="button" class="np-btn-subtle" data-goto-step="1">← Add Drive Folder URL in Step 1</button>
               <span id="step3MatchSummary" class="field-status"></span>
             </div>
 
@@ -1870,11 +1871,18 @@
         renderMetaBar(document.getElementById("bootstrapMeta"), bootstrapEntry);
         document.getElementById("bootstrapOutput").value = bootstrapEntry ? bootstrapEntry.prompt : "";
         const folderBtn = document.getElementById("openDriveFolderBtn");
-        if (bootstrapEntry && bootstrapEntry.folderUrl) {
+        const needFolderBtn = document.getElementById("step3NeedFolderBtn");
+        const hasRealFolder =
+          bootstrapEntry &&
+          bootstrapEntry.folderUrl &&
+          PB.isValidDriveId(PB.extractFolderId(bootstrapEntry.folderUrl));
+        if (hasRealFolder) {
           folderBtn.href = bootstrapEntry.folderUrl;
           folderBtn.classList.remove("hidden");
+          if (needFolderBtn) needFolderBtn.classList.add("hidden");
         } else {
           folderBtn.classList.add("hidden");
+          if (needFolderBtn) needFolderBtn.classList.remove("hidden");
         }
 
         // Step 5: Desk prompts
@@ -1948,7 +1956,7 @@
           list.push({
             key: "pulse",
             kind: "sheet",
-            title: val("pulseName") || "Brand Pulse History",
+            title: `${val("pulseBrand") || "Acme"} Pulse History`,
             getVal: () => val("pulseSheet"),
             setVal: (v) => setVal("pulseSheet", v),
           });
@@ -1973,7 +1981,7 @@
         if (!container) return;
 
         const targets = getStep3Targets();
-        const linkedCount = targets.filter((t) => PB.isValidDriveId(extractDriveId(t.getVal()))).length;
+        const linkedCount = targets.filter((t) => PB.isValidDriveId(extractGoogleId(t.getVal(), ""))).length;
         if (summaryEl) {
           summaryEl.className = linkedCount === targets.length && targets.length > 0 ? "field-status is-ok" : "field-status";
           summaryEl.textContent = targets.length
@@ -1984,11 +1992,16 @@
         // If the user is currently typing inside a Step 3 input, update badges in-place so focus isn't lost
         if (document.activeElement && container.contains(document.activeElement)) {
           targets.forEach((t) => {
+            const ok = PB.isValidDriveId(extractGoogleId(t.getVal(), ""));
             const badge = container.querySelector(`[data-s3-status="${t.key}"]`);
             if (badge) {
-              const ok = PB.isValidDriveId(extractDriveId(t.getVal()));
               badge.className = ok ? "field-status is-ok" : "field-status";
               badge.textContent = ok ? "✓ Linked" : "Not linked yet";
+            }
+            const card = container.querySelector(`[data-s3-card="${t.key}"]`);
+            if (card) {
+              card.style.borderColor = ok ? "#2e7d32" : "var(--rule-subtle)";
+              card.style.background = ok ? "#f4fbf5" : "var(--paper-surface)";
             }
           });
           return;
@@ -1996,14 +2009,14 @@
 
         container.innerHTML = targets
           .map((t, i) => {
-            const ok = PB.isValidDriveId(extractDriveId(t.getVal()));
+            const ok = PB.isValidDriveId(extractGoogleId(t.getVal(), ""));
             const typeBadge = t.kind === "sheet" ? "Google Sheet" : "Google Doc";
             const placeholder =
               t.kind === "sheet"
                 ? "Paste Google Sheet URL (https://docs.google.com/spreadsheets/d/...)"
                 : "Paste Google Doc URL (https://docs.google.com/document/d/...)";
             return `
-              <div style="padding:0.65rem 0.8rem;border:1px solid var(--rule-subtle);background:var(--paper-surface);">
+              <div data-s3-card="${escapeHtml(t.key)}" style="padding:0.65rem 0.8rem;border:1px solid ${ok ? "#2e7d32" : "var(--rule-subtle)"};background:${ok ? "#f4fbf5" : "var(--paper-surface)"};">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem;">
                   <div style="font-family:var(--font-ui);font-size:0.85rem;">
                     <strong>${i + 1}. ${escapeHtml(t.title)}</strong>
@@ -2168,7 +2181,7 @@
         if (checked("enResearch")) targets.push({ kind: "doc", name: val("researchName"), set: (id) => setVal("researchDoc", id) });
         if (checked("enHealth")) targets.push({ kind: "doc", name: val("healthName"), set: (id) => setVal("healthDoc", id) });
         if (checked("enEvents")) targets.push({ kind: "sheet", name: val("eventsName"), set: (id) => setVal("eventsSheet", id) });
-        if (checked("enPulse")) targets.push({ kind: "sheet", name: val("pulseName"), set: (id) => setVal("pulseSheet", id) });
+        if (checked("enPulse")) targets.push({ kind: "sheet", name: `${val("pulseBrand") || "Acme"} Pulse History`, set: (id) => setVal("pulseSheet", id) });
         customDesks.forEach((cd) => {
           targets.push({ kind: "doc", name: cd.name, set: (id) => { cd.docId = id; } });
         });
