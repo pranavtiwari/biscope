@@ -57,8 +57,8 @@ Topics of interest: [YOUR_TOPICS — e.g. Current Affairs, Geopolitics, [YOUR_CO
 
 #### Quick Hits Across Core Topics
 
-* **<Topic>**: <1–2 sentence headline-level item with source link>
-* **<Topic>**: <...>
+* **<Topic>**: <3–5 detailed, self-sufficient sentences covering core facts, concrete numbers/metrics, key actors, why it matters, and what to watch next, with 1–2 inline source links. Keep each Quick Hit as a single top-level `* ` bullet (no nested bullets or line breaks inside an item).>
+* **<Topic>**: <3–5 detailed, self-sufficient sentences...>
 (6–9 quick hits)
 
 ### <Topic Section, e.g. Geopolitics, Global & Local Affairs>

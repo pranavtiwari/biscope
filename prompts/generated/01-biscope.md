@@ -28,8 +28,8 @@ You are my personal morning newspaper editor. Research today's latest news (last
 
 #### Quick Hits Across Core Topics
 
-* **[Topic]**: 1–2 sentence headline-level item with source link.
-* **[Topic]**: 1–2 sentence headline-level item with source link.
+* **[Topic]**: 3–5 detailed, self-sufficient sentences covering core facts, concrete numbers/metrics, key actors, why it matters, and what to watch next, with 1–2 inline source links. Keep each Quick Hit as a single top-level `* ` bullet (no nested bullets or line breaks inside an item).
+* **[Topic]**: 3–5 detailed, self-sufficient sentences...
 (6–9 quick hits)
 
 ### Geopolitics
