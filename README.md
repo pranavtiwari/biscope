@@ -20,23 +20,24 @@ Populate your Google Docs and Sheets automatically using **Gemini Scheduled Task
 
 ---
 
-## Create Your Personal Newspaper in 5 Minutes (No GitHub Needed)
+## Create Your Personal Newspaper in 2 Minutes (No GitHub Needed)
 
-### 1. Share ONE Google Drive Folder
-1. Create a folder in Google Drive (e.g., `My Newspaper`).
-2. Click **Share → General access → Anyone with the link → Viewer** (all Docs & Sheets placed inside inherit read-only access automatically; never put private files in this folder).
-3. Copy the folder link.
+Open **[biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html)** and choose your setup path:
 
-### 2. Customize Your Paper in `setup.html`
-Open **[biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.html)**:
-- Paste your shared Google Drive folder link.
-- Enter your newspaper title, first name, city, accent color, and choose which desks (plus any custom topics) you want.
+### Option A: Free Gmail / Workspace + Free Gemini API Key (Recommended · \$0, No Credit Card)
+1. Enter your newspaper title, city, and choose your desks (plus any custom topic sections) in `setup.html`.
+2. Copy the generated **`Biscope.gs`** script in Step 4 into [script.new](https://script.new).
+3. Grab a free Gemini API key (no credit card) at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and add it under **Project Settings → Script Properties** as `GEMINI_API_KEY`.
+4. Run **`setupBiscope()`** once — it automatically creates & shares your Drive folder, writes `Biscope Config`, creates all native Docs/Sheets **inside that folder**, installs daily/weekly triggers (fetching free Open-Meteo weather, Google News RSS, Hacker News, arXiv, and ScienceDaily, synthesized with Free-Tier `gemini-3.8-flash`), and prints your permanent personal link!
+5. **Adding new sections later (zero script edits):** Re-open `setup.html?c=<your-config-doc-id>`, add new desks, and paste the updated JSON into your existing `Biscope Config` Doc — `Biscope.gs` reads `Biscope Config` dynamically on every run and auto-creates any new Docs inside your shared folder.
 
-### 3. Review Your Auto-Generated Drive File Names
-In Step 3 of `setup.html`, review the auto-generated Google Doc & Sheet names for each desk (override any name if you prefer a different title). You do **not** need to create blank files manually or paste individual file URLs — Biscope resolves every file **by name** inside your shared Google Drive folder automatically (via the lightweight Cloudflare Worker in [`workers/drive-folder-proxy/`](workers/drive-folder-proxy/)).
+### Option B: Gemini Pro / Ultra (No Code, No API Key)
+1. Create one Google Drive folder and share it as **Anyone with the link → Viewer**.
+2. Paste the folder URL in `setup.html`, choose your desks, review auto-generated file names, and save the `Biscope Config` JSON into a Google Doc named `Biscope Config` inside that folder.
+3. Schedule the generated desk prompts in Gemini Scheduled Actions.
 
-### 4. Get Your Permanent Personal Newspaper Link
-Paste the **`Biscope Config`** Google Doc link into Step 4 of `setup.html` and click **Verify & Load**. You'll get your permanent personal link:
+### Personal Newspaper Links
+Once verified, bookmark your permanent link:
 
 ```text
 https://biscope.primegraph.in/?c=<your-config-doc-id>
@@ -44,7 +45,7 @@ https://biscope.primegraph.in/?c=<your-config-doc-id>
 
 *(You can also open `https://biscope.primegraph.in/?f=<your-drive-folder-id>` to auto-discover `Biscope Config` and all desk files directly from your shared folder.)*
 
-Bookmark it on your phone or desktop. Whenever you want to edit desks or grab updated prompts later, open `https://biscope.primegraph.in/setup.html?c=<your-config-doc-id>`.
+Whenever you want to edit desks or add new sections later, open `https://biscope.primegraph.in/setup.html?c=<your-config-doc-id>`.
 
 ### 5. Schedule Your Gemini Desk Prompts
 In Step 5 of `setup.html`, copy each desk's pre-filled prompt and schedule it as a **Gemini Scheduled Action** (with the Google Workspace / Drive extension enabled):

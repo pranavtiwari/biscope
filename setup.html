@@ -458,10 +458,51 @@
       text-decoration: underline;
     }
 
+    .flow-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0 0 1.25rem;
+    }
+    .flow-card {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--rule-subtle);
+      background: var(--paper-surface);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .flow-card:hover {
+      border-color: var(--ink-secondary);
+    }
+    .flow-card.is-selected {
+      border: 2px solid var(--accent-color, #b5381b);
+      background: #fff9f6;
+    }
+    .flow-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .flow-card-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
     @media (max-width: 980px) {
       .wizard-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .guide-split { grid-template-columns: 1fr; }
       .setup-fields { grid-template-columns: 1fr; }
+      .flow-cards { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
       .wizard-stepper { grid-template-columns: 1fr; }
@@ -542,21 +583,38 @@
     <!-- STEP 1 -->
     <section class="wizard-panel is-visible" data-step-panel="1">
       <div class="setup-card">
-        <span class="np-kicker">Step 1 of 5 · Connect Google Drive</span>
-        <h2>Share One Google Drive Folder &amp; Name Your Paper</h2>
-        <p class="setup-hint">Everything lives in one view-only Google Drive folder that you own — no GitHub account, no login, and no backend server. Your newspaper is rendered live in your browser at <code>biscope.primegraph.in</code>.</p>
+        <span class="np-kicker">Step 1 of 5 · Choose Setup Flow &amp; Details</span>
+        <h2>Choose Your Setup Method &amp; Name Your Paper</h2>
+        <p class="setup-hint">Everything lives in one view-only Google Drive folder that you own — no GitHub account, no login, and no backend server. Pick the automation path that matches your Google account:</p>
+
+        <div class="flow-cards" role="radiogroup" aria-label="Setup flow">
+          <button type="button" class="flow-card is-selected" data-setup-flow="apps-script" role="radio" aria-checked="true">
+            <div class="flow-card-head">
+              <span>1. Free Gmail / Workspace + Free Gemini API Key</span>
+              <span class="desk-badge">Recommended · $0</span>
+            </div>
+            <p class="flow-card-desc">No credit card or paid plan needed. Generates a 1-click Google Apps Script (<code>Biscope.gs</code>) that auto-creates your shared Drive folder, <code>Biscope Config</code>, Docs/Sheets, and daily/weekly schedules using free RSS/Open-Meteo/arXiv + Free-Tier Gemini 3.8 Flash.</p>
+          </button>
+          <button type="button" class="flow-card" data-setup-flow="gemini-pro" role="radio" aria-checked="false">
+            <div class="flow-card-head">
+              <span>2. Gemini Pro / Ultra (No Code)</span>
+              <span class="desk-badge">No API Key</span>
+            </div>
+            <p class="flow-card-desc">For Google AI Pro / Ultra accounts whose Gemini can search the web and edit Drive Docs in place. Share one Drive folder manually and copy ready-to-schedule Gemini prompts.</p>
+          </button>
+        </div>
 
         <div class="guide-split">
           <div>
             <div class="setup-fields">
               <div class="setup-field full">
-                <label for="cfgDrive">Google Drive Folder URL (Required)</label>
+                <label for="cfgDrive" id="cfgDriveLabel">Google Drive Folder URL (Optional — auto-created by Biscope.gs)</label>
                 <div class="input-action-row">
                   <input id="cfgDrive" type="url" placeholder="https://drive.google.com/drive/folders/..." />
                   <button id="pasteDriveBtn" class="np-btn-subtle" type="button">Paste Link</button>
                   <a id="openStep1DriveLink" class="np-btn-subtle" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Open Google Drive ↗</a>
                 </div>
-                <span id="driveFolderStatus" class="field-status">Paste the folder link after sharing it as Anyone with the link → Viewer.</span>
+                <span id="driveFolderStatus" class="field-status">Leave blank to let Biscope.gs create and share your folder automatically (or paste an existing folder link to reuse it).</span>
                 <details id="driveFolderPreviewBox" class="hidden" style="margin-top:0.45rem;">
                   <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.8rem;color:var(--ink-secondary);">Preview folder contents in Google Drive</summary>
                   <iframe id="driveFolderPreviewFrame" title="Google Drive folder preview" style="width:100%;height:190px;margin-top:0.4rem;border:1px solid var(--rule-subtle);background:#fff;" loading="lazy"></iframe>
@@ -598,7 +656,16 @@
             </div>
           </div>
 
-          <aside class="guide-box">
+          <aside class="guide-box" id="step1GuideAppsScript">
+            <h3>Zero-manual-folder setup ($0)</h3>
+            <ol class="guide-steps">
+              <li>Fill in your <strong>Newspaper Title</strong>, <strong>First Name</strong>, <strong>City</strong>, and <strong>Daily Beats</strong> on the left.</li>
+              <li>You can <strong>leave the Drive Folder URL blank</strong> — your generated <code>Biscope.gs</code> script in Step 4 will create the folder, share it as Viewer, and create every Doc &amp; Sheet inside it automatically.</li>
+              <li><em>Updating an existing newspaper?</em> Paste your existing folder URL (or open <code>setup.html?c=…</code>) to keep using your current folder.</li>
+            </ol>
+          </aside>
+
+          <aside class="guide-box hidden" id="step1GuideGeminiPro">
             <h3>How to prepare your Google Drive folder</h3>
             <ol class="guide-steps">
               <li>Open <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer">Google Drive</a> and create <strong>one new folder</strong> (e.g. <code>My Newspaper</code>).</li>
@@ -802,23 +869,51 @@
 
         <div class="wizard-footer-nav">
           <button type="button" class="np-btn-subtle" data-goto-step="2">← Back: Choose Desks</button>
-          <button type="button" class="btn-primary-np" data-goto-step="4">Next: Save Config &amp; Get Link →</button>
+          <button type="button" class="btn-primary-np" data-goto-step="4" id="step3NextBtn">Next: Deploy &amp; Get Link →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 4: Save Biscope Config & Get Personal Link -->
+    <!-- STEP 4: Deploy Apps Script OR Save Biscope Config -->
     <section class="wizard-panel" data-step-panel="4">
       <div class="setup-card">
-        <span class="np-kicker">Step 4 of 5 · Save &amp; Verify</span>
-        <h2>Save <code>Biscope Config</code> Doc &amp; Get Your Personal Link</h2>
-        <p class="setup-hint">Copy the ready-made JSON below into a new Google Doc titled <code>Biscope Config</code> inside your shared Drive folder, then paste that Doc's URL below to verify and generate your permanent link on <code>biscope.primegraph.in</code>.</p>
+        <span class="np-kicker" id="step4Kicker">Step 4 of 5 · 1-Click Free Setup ($0)</span>
+        <h2 id="step4Heading">Run Your Generated <code>Biscope.gs</code> Script &amp; Get Your Link</h2>
+        <p class="setup-hint" id="step4Hint">Paste this script into Google Apps Script once. It creates &amp; shares your Drive folder, creates <code>Biscope Config</code> and all Docs/Sheets inside it, schedules daily/weekly briefings using Free-Tier Gemini 3.8 Flash (no credit card), and prints your personal link.</p>
+
+        <!-- Apps Script block (shown for Flow 1: apps-script) -->
+        <div id="step4AppsScriptBlock" class="guide-split" style="margin-bottom:1.25rem;">
+          <div>
+            <div class="setup-field full">
+              <label for="appsScriptOutput">1. Copy Your Tailored <code>Biscope.gs</code> Script (100% Free Tier)</label>
+              <textarea id="appsScriptOutput" class="code-output" style="min-height:220px;" readonly aria-label="Generated Biscope.gs Google Apps Script"></textarea>
+              <div class="setup-actions">
+                <button id="copyAppsScriptBtn" class="btn-primary-np" type="button">Copy Biscope.gs</button>
+                <button id="downloadAppsScriptBtn" class="np-btn-subtle" type="button">Download Biscope.gs</button>
+                <a class="np-btn-subtle" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">1. Get Free API Key ↗</a>
+                <a class="np-btn-subtle" href="https://script.new" target="_blank" rel="noopener noreferrer">2. Open script.new ↗</a>
+                <span id="appsScriptCopyStatus" class="np-dateline-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="guide-box">
+            <h3>60-second setup ($0, no credit card)</h3>
+            <ol class="guide-steps">
+              <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a> → click <strong>Create API key</strong> (free, no billing needed) and copy it.</li>
+              <li>Open <a href="https://script.new" target="_blank" rel="noopener noreferrer">script.new ↗</a>, delete the starter code, paste <code>Biscope.gs</code>, and press <strong>Ctrl+S / Cmd+S</strong>.</li>
+              <li>Click <strong>⚙ Project Settings</strong> (left sidebar) → <strong>Script Properties → Add</strong>: Property <code>GEMINI_API_KEY</code>, Value = your key → <strong>Save</strong>.</li>
+              <li>Return to <strong>Editor (&lt; &gt;)</strong>, select <code>setupBiscope</code> in the top dropdown, and click <strong>Run</strong>. Copy the personal link printed in the Execution Log!</li>
+            </ol>
+          </aside>
+        </div>
 
         <div class="guide-split">
           <div>
-            <div class="setup-field full">
-              <label for="configOutput">1. Copy Your Ready-Made <code>Biscope Config</code> JSON</label>
-              <textarea id="configOutput" class="code-output" style="min-height:190px;" readonly aria-label="Generated Biscope Config JSON"></textarea>
+            <div id="step4ConfigJsonWrap" class="setup-field full">
+              <label for="configOutput" id="configOutputLabel">Updating an existing newspaper? Copy Updated <code>Biscope Config</code> JSON</label>
+              <p class="setup-hint" id="configOutputSubhint" style="margin:0.15rem 0 0.45rem;">You <strong>never</strong> need to edit <code>Biscope.gs</code> to add new sections later — just paste this updated JSON into your existing <code>Biscope Config</code> Google Doc, and <code>Biscope.gs</code> picks up your new desks automatically.</p>
+              <textarea id="configOutput" class="code-output" style="min-height:170px;" readonly aria-label="Generated Biscope Config JSON"></textarea>
               <div class="setup-actions">
                 <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy Config JSON</button>
                 <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download JSON</button>
@@ -828,17 +923,17 @@
 
             <div class="setup-fields" style="margin-top:1.15rem;">
               <div class="setup-field full">
-                <label for="cfgConfigDoc">2. Paste Your <code>Biscope Config</code> Google Doc URL or ID</label>
+                <label for="cfgConfigDoc">Paste Your <code>Biscope Config</code> Google Doc URL or Personal Link to Verify</label>
                 <div class="input-action-row">
-                  <input id="cfgConfigDoc" type="text" placeholder="https://docs.google.com/document/d/.../edit" />
+                  <input id="cfgConfigDoc" type="text" placeholder="https://docs.google.com/document/d/.../edit or https://biscope.primegraph.in/?c=..." />
                   <button id="pasteConfigDocBtn" class="np-btn-subtle" type="button">Paste Link</button>
                   <button id="verifyConfigDocBtn" class="btn-primary-np" type="button">Verify &amp; Load</button>
                 </div>
-                <span id="configDocStatus" class="field-status">Create a Google Doc named Biscope Config in your Drive folder, paste the JSON above, then paste its URL here.</span>
+                <span id="configDocStatus" class="field-status">Paste the link printed by setupBiscope() (or your Biscope Config Doc URL) to verify it live.</span>
               </div>
 
               <div class="setup-field full">
-                <label for="personalLinkOutput">3. Your Personal Newspaper Link (Bookmark This!)</label>
+                <label for="personalLinkOutput">Your Personal Newspaper Link (Bookmark This!)</label>
                 <div class="input-action-row">
                   <input id="personalLinkOutput" type="text" readonly placeholder="https://biscope.primegraph.in/?c=..." />
                   <button id="copyPersonalLinkBtn" class="btn-primary-np" type="button" disabled>Copy Link</button>
@@ -849,7 +944,20 @@
             </div>
           </div>
 
-          <aside class="guide-box">
+          <aside class="guide-box" id="step4GuideAppsScript">
+            <h3>Adding new sections later (zero code!)</h3>
+            <ol class="guide-steps">
+              <li>Open <code>setup.html?c=…</code> anytime (or paste your <code>Biscope Config</code> Doc URL on the left and click <strong>Verify &amp; Load</strong>).</li>
+              <li>Add a custom section in Step 2 or edit beats/names.</li>
+              <li>Copy the updated JSON on the left and paste it into your existing <code>Biscope Config</code> Google Doc.</li>
+              <li><code>Biscope.gs</code> reads <code>Biscope Config</code> live on every run — it will automatically create the new Doc inside your shared folder and populate it!</li>
+            </ol>
+            <div class="checklist-box">
+              <label><input type="checkbox" id="chkPersonalLinkReady" /> I ran <code>setupBiscope</code> (or updated <code>Biscope Config</code>) and bookmarked my link</label>
+            </div>
+          </aside>
+
+          <aside class="guide-box hidden" id="step4GuideGeminiPro">
             <h3>How to save &amp; verify (15 seconds)</h3>
             <ol class="guide-steps">
               <li>Click <strong>Copy Config JSON</strong> on the left.</li>
@@ -857,15 +965,12 @@
               <li>Copy that Doc's URL from the address bar, paste it in box #2 on the left, and click <strong>Verify &amp; Load</strong>.</li>
               <li>Bookmark your permanent link (<code>https://biscope.primegraph.in/?c=…</code>) on your phone or desktop.</li>
             </ol>
-            <div class="checklist-box">
-              <label><input type="checkbox" id="chkPersonalLinkReady" /> I saved <code>Biscope Config</code> and bookmarked my personal link</label>
-            </div>
           </aside>
         </div>
 
         <div class="wizard-footer-nav">
           <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: File Names</button>
-          <button type="button" class="btn-primary-np" data-goto-step="5">Next: Schedule Gemini Tasks →</button>
+          <button type="button" class="btn-primary-np" data-goto-step="5" id="step4NextBtn">Next: Finish &amp; Manage →</button>
         </div>
       </div>
     </section>
@@ -873,34 +978,46 @@
     <!-- STEP 5 -->
     <section class="wizard-panel" data-step-panel="5">
       <div class="setup-card">
-        <span class="np-kicker">Step 5 of 5 · Recurring Automation</span>
-        <h2>Schedule Your Gemini Desk Prompts &amp; Go Live</h2>
-        <p class="setup-hint">Select each desk below to copy its tailored prompt — already pre-filled with your Google Drive folder, exact Doc/Sheet title, direct file link (once verified in Step 4), and strict formatting rules.</p>
+        <span class="np-kicker" id="step5Kicker">Step 5 of 5 · Go Live &amp; Extend</span>
+        <h2 id="step5Heading">Your Newspaper Is Automated!</h2>
+        <p class="setup-hint" id="step5Hint">Your <code>Biscope.gs</code> triggers now update daily desks at 7:00 AM and weekly desks on Sunday automatically — using free public RSS/Open-Meteo/arXiv feeds and Free-Tier Gemini 3.8 Flash.</p>
 
-        <div id="promptTabs" class="prompt-tabs" role="tablist"></div>
-        <div id="promptMeta" class="prompt-meta-bar"></div>
-        <textarea id="promptOutput" class="code-output" style="min-height:280px;" readonly aria-label="Generated Gemini prompt"></textarea>
-        <div class="setup-actions">
-          <button id="copyPromptBtn" class="btn-primary-np" type="button">Copy Prompt</button>
-          <button id="copyAllPromptsBtn" class="np-btn-subtle" type="button">Copy All (.md)</button>
-          <button id="downloadPromptsBtn" class="np-btn-subtle" type="button">Download All (.md)</button>
-          <span id="promptCopyStatus" class="np-dateline-text"></span>
-        </div>
-
-        <div class="guide-box" style="margin-top:1.25rem;">
-          <h3>Finish Line · Schedule &amp; Read Your Paper</h3>
+        <div id="step5AppsScriptSummary" class="guide-box" style="margin-bottom:1.25rem;">
+          <h3>What's running automatically &amp; how to extend later</h3>
           <ol class="guide-steps">
-            <li>In <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, create a <strong>Scheduled Action</strong> for each desk using its recommended cadence shown above (e.g., <strong>Daily at 7:00 AM</strong> for Morning Briefing, <strong>Weekly on Sunday</strong> for Research &amp; Health).</li>
-            <li>Make sure the <strong>Google Workspace</strong> extension is enabled for each scheduled task so Gemini can update your Drive files.</li>
-            <li>Open your personal newspaper link below and click <strong>Refresh All</strong> to read your live edition!</li>
+            <li><strong>Daily (7:00 AM):</strong> <code>runDailyDesks()</code> fetches live weather &amp; news, formats your Morning Briefing (and Brand Pulse if enabled), and overwrites your Docs/Sheets inside your shared folder.</li>
+            <li><strong>Weekly (Sunday 7:30 AM):</strong> <code>runWeeklyDesks()</code> updates Research, Health, Local Events, and any custom topic sections.</li>
+            <li><strong>Want to add a new section next month?</strong> Re-open <code>setup.html?c=…</code>, add the section in Step 2, paste the updated JSON into your <code>Biscope Config</code> Doc, and you're done — <code>Biscope.gs</code> automatically creates &amp; fills the new Doc without editing any code!</li>
           </ol>
           <div class="setup-actions" style="margin-top:0.85rem;">
             <a id="livePersonalPaperBtn" class="btn-primary-np" href="index.html">Open Front Page ↗</a>
           </div>
         </div>
 
+        <div id="step5GeminiProBlock" class="hidden">
+          <div id="promptTabs" class="prompt-tabs" role="tablist"></div>
+          <div id="promptMeta" class="prompt-meta-bar"></div>
+          <textarea id="promptOutput" class="code-output" style="min-height:280px;" readonly aria-label="Generated Gemini prompt"></textarea>
+          <div class="setup-actions">
+            <button id="copyPromptBtn" class="btn-primary-np" type="button">Copy Prompt</button>
+            <button id="copyAllPromptsBtn" class="np-btn-subtle" type="button">Copy All (.md)</button>
+            <button id="downloadPromptsBtn" class="np-btn-subtle" type="button">Download All (.md)</button>
+            <button id="switchToAppsScriptBtn" class="np-btn-subtle" type="button">Gemini couldn't edit Drive? Switch to Free Apps Script →</button>
+            <span id="promptCopyStatus" class="np-dateline-text"></span>
+          </div>
+
+          <div class="guide-box" style="margin-top:1.25rem;">
+            <h3>Finish Line · Schedule &amp; Read Your Paper</h3>
+            <ol class="guide-steps">
+              <li>In <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, create a <strong>Scheduled Action</strong> for each desk using its recommended cadence shown above (e.g., <strong>Daily at 7:00 AM</strong> for Morning Briefing, <strong>Weekly on Sunday</strong> for Research &amp; Health).</li>
+              <li>Make sure the <strong>Google Workspace</strong> extension is enabled for each scheduled task so Gemini can update your Drive files.</li>
+              <li>If Gemini says it cannot search the web or overwrite Docs in your folder, click <strong>Switch to Free Apps Script →</strong> above (all your desks &amp; settings stay preserved).</li>
+            </ol>
+          </div>
+        </div>
+
         <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="4">← Back: Get Personal Link</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="4">← Back: Deploy &amp; Link</button>
           <button type="button" class="np-btn-subtle" data-goto-step="1">↺ Start Over at Step 1</button>
         </div>
       </div>
@@ -911,11 +1028,13 @@
   <script src="drive-manifest.js"></script>
   <script src="newspaper.js"></script>
   <script src="prompts/prompt-builder.js"></script>
+  <script src="prompts/apps-script-builder.js"></script>
   <script>
     (function () {
       "use strict";
 
       const PB = window.BiscopePromptBuilder;
+      const ASB = window.BiscopeAppsScriptBuilder;
       const TOTAL_STEPS = 5;
       let currentStep = 1;
       let viewAllSteps = false;
@@ -925,6 +1044,114 @@
       let extraDesks = [];
       let step3FileNameOverrides = {};
       let verifiedConfigDocId = "";
+      let setupFlow = "apps-script";
+
+      function setSetupFlow(flow) {
+        setupFlow = flow === "gemini-pro" ? "gemini-pro" : "apps-script";
+        const isAppsScript = setupFlow === "apps-script";
+
+        document.querySelectorAll("[data-setup-flow]").forEach((btn) => {
+          const selected = btn.dataset.setupFlow === setupFlow;
+          btn.classList.toggle("is-selected", selected);
+          btn.setAttribute("aria-checked", String(selected));
+        });
+
+        // Step 1
+        const driveLabel = document.getElementById("cfgDriveLabel");
+        if (driveLabel) {
+          driveLabel.textContent = isAppsScript
+            ? "Google Drive Folder URL (Optional — auto-created by Biscope.gs)"
+            : "Google Drive Folder URL (Required)";
+        }
+        const s1Apps = document.getElementById("step1GuideAppsScript");
+        const s1Gem = document.getElementById("step1GuideGeminiPro");
+        if (s1Apps) s1Apps.classList.toggle("hidden", !isAppsScript);
+        if (s1Gem) s1Gem.classList.toggle("hidden", isAppsScript);
+
+        // Step 3 -> Step 4 button
+        const s3Next = document.getElementById("step3NextBtn");
+        if (s3Next) {
+          s3Next.textContent = isAppsScript
+            ? "Next: Deploy & Get Link →"
+            : "Next: Save Config & Get Link →";
+        }
+
+        // Step 4
+        const s4Block = document.getElementById("step4AppsScriptBlock");
+        const s4GuideApps = document.getElementById("step4GuideAppsScript");
+        const s4GuideGem = document.getElementById("step4GuideGeminiPro");
+        if (s4Block) s4Block.classList.toggle("hidden", !isAppsScript);
+        if (s4GuideApps) s4GuideApps.classList.toggle("hidden", !isAppsScript);
+        if (s4GuideGem) s4GuideGem.classList.toggle("hidden", isAppsScript);
+
+        const s4Kicker = document.getElementById("step4Kicker");
+        const s4Heading = document.getElementById("step4Heading");
+        const s4Hint = document.getElementById("step4Hint");
+        const cfgLabel = document.getElementById("configOutputLabel");
+        const cfgSubhint = document.getElementById("configOutputSubhint");
+        const s4Next = document.getElementById("step4NextBtn");
+        if (s4Kicker) {
+          s4Kicker.textContent = isAppsScript
+            ? "Step 4 of 5 · 1-Click Free Setup ($0)"
+            : "Step 4 of 5 · Save & Verify";
+        }
+        if (s4Heading) {
+          s4Heading.innerHTML = isAppsScript
+            ? "Run Your Generated <code>Biscope.gs</code> Script &amp; Get Your Link"
+            : "Save <code>Biscope Config</code> Doc &amp; Get Your Personal Link";
+        }
+        if (s4Hint) {
+          s4Hint.innerHTML = isAppsScript
+            ? "Paste this script into Google Apps Script once. It creates &amp; shares your Drive folder, creates <code>Biscope Config</code> and all Docs/Sheets inside it, schedules daily/weekly briefings using Free-Tier Gemini 3.8 Flash (no credit card), and prints your personal link."
+            : "Copy the ready-made JSON below into a new Google Doc titled <code>Biscope Config</code> inside your shared Drive folder, then paste that Doc's URL below to verify and generate your permanent link on <code>biscope.primegraph.in</code>.";
+        }
+        if (cfgLabel) {
+          cfgLabel.innerHTML = isAppsScript
+            ? "Updating an existing newspaper? Copy Updated <code>Biscope Config</code> JSON"
+            : "1. Copy Your Ready-Made <code>Biscope Config</code> JSON";
+        }
+        if (cfgSubhint) cfgSubhint.classList.toggle("hidden", !isAppsScript);
+        if (s4Next) {
+          s4Next.textContent = isAppsScript
+            ? "Next: Finish & Manage →"
+            : "Next: Schedule Gemini Tasks →";
+        }
+
+        // Step 5
+        const s5Apps = document.getElementById("step5AppsScriptSummary");
+        const s5Gem = document.getElementById("step5GeminiProBlock");
+        const s5Kicker = document.getElementById("step5Kicker");
+        const s5Heading = document.getElementById("step5Heading");
+        const s5Hint = document.getElementById("step5Hint");
+        if (s5Apps) s5Apps.classList.toggle("hidden", !isAppsScript);
+        if (s5Gem) s5Gem.classList.toggle("hidden", isAppsScript);
+        if (s5Kicker) {
+          s5Kicker.textContent = isAppsScript
+            ? "Step 5 of 5 · Go Live & Extend"
+            : "Step 5 of 5 · Recurring Automation";
+        }
+        if (s5Heading) {
+          s5Heading.textContent = isAppsScript
+            ? "Your Newspaper Is Automated!"
+            : "Schedule Your Gemini Desk Prompts & Go Live";
+        }
+        if (s5Hint) {
+          s5Hint.innerHTML = isAppsScript
+            ? "Your <code>Biscope.gs</code> triggers now update daily desks at 7:00 AM and weekly desks on Sunday automatically — using free public RSS/Open-Meteo/arXiv feeds and Free-Tier Gemini 3.8 Flash."
+            : "Select each desk below to copy its tailored prompt — already pre-filled with your Google Drive folder, exact Doc/Sheet title, direct file link (once verified in Step 4), and strict formatting rules.";
+        }
+
+        // Refresh empty-folder hint copy
+        if (!val("cfgDrive")) {
+          const statusEl = document.getElementById("driveFolderStatus");
+          if (statusEl) {
+            statusEl.className = "field-status";
+            statusEl.textContent = isAppsScript
+              ? "Leave blank to let Biscope.gs create and share your folder automatically (or paste an existing folder link to reuse it)."
+              : "Paste the folder link after sharing it as Anyone with the link → Viewer.";
+          }
+        }
+      }
 
       function escapeHtml(str) {
         return String(str || "")
@@ -1267,6 +1494,7 @@
         const accent = site.accentColor || "#b5381b";
         setVal("cfgAccent", accent);
         syncAccentPicker(accent);
+        if (site.beats) setVal("cfgBeats", site.beats);
 
         const desks = Array.isArray(cfg.desks) ? cfg.desks : [];
         loadedDesksBySlot = {};
@@ -1626,6 +1854,8 @@
             city,
             locale,
             accentColor,
+            readerName: val("cfgReader") || "Alex",
+            beats: val("cfgBeats") || "Geopolitics, Markets & AI, Hacker News, Sports",
             driveFolderUrl,
             autoDiscoverDesks: true,
           },
@@ -2303,6 +2533,10 @@
       function refreshOutputs() {
         const cfg = buildConfigObject();
         document.getElementById("configOutput").value = JSON.stringify(cfg, null, 2) + "\n";
+        const gsEl = document.getElementById("appsScriptOutput");
+        if (gsEl && ASB && typeof ASB.buildAppsScript === "function") {
+          gsEl.value = ASB.buildAppsScript(cfg, getPromptOptions());
+        }
         document.getElementById("deskCountBadge").textContent = `${cfg.desks.length} ${
           cfg.desks.length === 1 ? "desk" : "desks"
         } enabled`;
@@ -2468,6 +2702,34 @@
         }
       }
 
+      document.querySelectorAll("[data-setup-flow]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setSetupFlow(btn.dataset.setupFlow);
+        });
+      });
+
+      document.getElementById("copyAppsScriptBtn").addEventListener("click", () => {
+        copyTextFrom("appsScriptOutput", "appsScriptCopyStatus", "Copied Biscope.gs!");
+      });
+
+      document.getElementById("downloadAppsScriptBtn").addEventListener("click", () => {
+        const blob = new Blob([document.getElementById("appsScriptOutput").value], {
+          type: "text/javascript",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Biscope.gs";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("switchToAppsScriptBtn").addEventListener("click", () => {
+        setSetupFlow("apps-script");
+        setStep(4);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
       document.getElementById("copyConfigBtn").addEventListener("click", () => {
         copyTextFrom("configOutput", "copyStatus", "Copied JSON!");
       });
@@ -2514,6 +2776,7 @@
 
       // Start from the user's ?c=<configDocId> if present; otherwise start fresh with the starter template
       const hostedIdFromUrl = window.Newspaper && window.Newspaper.HOSTED_CONFIG_ID;
+      setSetupFlow(setupFlow);
       resetToStarter();
       if (hostedIdFromUrl) {
         setVal("cfgConfigDoc", `https://docs.google.com/document/d/${hostedIdFromUrl}/edit`);
