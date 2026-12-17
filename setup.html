@@ -526,7 +526,7 @@
         </button>
         <button type="button" class="wizard-step-btn" data-step="3" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 3</span>
-          <span class="wizard-step-name">Create Drive Files</span>
+          <span class="wizard-step-name">File Names</span>
         </button>
         <button type="button" class="wizard-step-btn" data-step="4" role="tab" aria-selected="false">
           <span class="wizard-step-num">Step 4</span>
@@ -643,7 +643,7 @@
       <div class="setup-card">
         <span class="np-kicker">Step 2 of 5 · Configure Sections</span>
         <h2>Choose &amp; Name Your Newspaper Desks</h2>
-        <p class="setup-hint">Select which desks appear in your newspaper. You can leave the optional Doc/Sheet URL fields blank here — in the next step, you'll create blank Docs &amp; Sheets in your Drive folder and paste their links. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
+        <p class="setup-hint">Select which desks appear in your newspaper. You do <strong>not</strong> need to create files manually or paste Doc/Sheet URLs — in the next step, you'll review the auto-generated file names that Biscope resolves automatically inside your Drive folder. <span id="deskCountBadge" class="desk-badge">0 desks enabled</span></p>
 
         <div class="desk-toggle-row">
           <div class="desk-toggle-head">
@@ -781,60 +781,40 @@
 
         <div class="wizard-footer-nav">
           <button type="button" class="np-btn-subtle" data-goto-step="1">← Back: Drive Folder</button>
-          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Create Drive Files →</button>
+          <button type="button" class="btn-primary-np" data-goto-step="3">Next: Review File Names →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: Create Drive Files -->
+    <!-- STEP 3: Auto-Generated Drive File Names -->
     <section class="wizard-panel" data-step-panel="3">
       <div class="setup-card">
-        <span class="np-kicker">Step 3 of 5 · One-Time Drive Setup</span>
-        <h2>Create Blank Docs &amp; Sheets in Your Drive Folder (30 Seconds)</h2>
-        <p class="setup-hint">Create one blank Google Doc or Sheet inside your shared Drive folder for each desk below, then paste its URL next to the desk. <em>(Creating files directly in Google Drive is instant and 100% reliable — Gemini only needs to edit existing files later.)</em></p>
+        <span class="np-kicker">Step 3 of 5 · Drive File Names</span>
+        <h2>Review Auto-Generated Drive File Names</h2>
+        <p class="setup-hint">Biscope automatically matches your Google Docs &amp; Sheets <strong>by file name</strong> inside your shared Drive folder — no manual file creation or individual URL pasting needed. Override any auto-generated name below if you prefer a different title.</p>
 
         <div class="guide-split">
           <div>
             <div class="setup-actions" style="margin-bottom:0.9rem;">
               <a id="openDriveFolderBtn" class="btn-primary-np hidden" href="#" target="_blank" rel="noopener noreferrer">Open My Drive Folder ↗</a>
               <button id="step3NeedFolderBtn" type="button" class="np-btn-subtle" data-goto-step="1">← Add Drive Folder URL in Step 1</button>
+              <button id="rescanStep3FolderBtn" type="button" class="np-btn-subtle hidden">↻ Rescan Folder</button>
               <span id="step3MatchSummary" class="field-status"></span>
             </div>
 
             <div id="step3FilesList" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
-
-            <details style="margin-top:1.15rem;">
-              <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.85rem;color:var(--ink-secondary);">
-                Optional: Try creating files via Gemini (or bulk-paste multiple URLs at once)
-              </summary>
-              <p class="setup-hint" style="margin:0.5rem 0;"><strong>Heads up — check "My Drive" if you use Gemini:</strong> Gemini's Google Drive connector frequently creates new Docs &amp; Sheets in your <strong>My Drive</strong> root instead of inside your shared folder (and can occasionally hang). If Gemini puts them in <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">My Drive ↗</a>, drag/move them into your shared Biscope folder so they inherit <em>"Anyone with the link → Viewer"</em> sharing — or just create blank files directly inside your shared folder using the checklist above.</p>
-              <div id="bootstrapMeta" class="prompt-meta-bar"></div>
-              <textarea id="bootstrapOutput" class="code-output" style="min-height:140px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
-              <div class="setup-actions">
-                <button id="copyBootstrapBtn" class="np-btn-subtle" type="button">Copy Short Prompt</button>
-                <span id="bootstrapCopyStatus" class="np-dateline-text"></span>
-              </div>
-              <div class="setup-field full" style="margin-top:0.85rem;">
-                <label for="bulkLinksInput">Bulk-Paste Gemini's Reply or Multiple URLs</label>
-                <textarea id="bulkLinksInput" class="code-output" style="min-height:90px;background:#fff;" placeholder="Paste any text containing Google Doc / Sheet URLs…"></textarea>
-                <div class="setup-actions">
-                  <button id="parseBulkLinksBtn" class="np-btn-subtle" type="button">Auto-Match Links to Desks</button>
-                  <span id="bulkLinksStatus" class="field-status"></span>
-                </div>
-              </div>
-            </details>
           </div>
 
           <aside class="guide-box">
-            <h3>Fastest 30-second setup</h3>
+            <h3>How name-based matching works</h3>
             <ol class="guide-steps">
-              <li>Click <strong>Open My Drive Folder ↗</strong> on the left to open your shared folder in a new tab.</li>
-              <li>For each row on the left, click <strong>+ New → Google Docs</strong> (or <strong>Google Sheets</strong>) inside that folder, name it, and copy its URL from the address bar.</li>
-              <li>Paste each URL into its row on the left — every box turns green (<strong>✓ Linked</strong>) immediately.</li>
+              <li>Every enabled desk on the left gets an <strong>auto-generated Google Doc or Sheet name</strong> — edit any name to override it, or click <strong>Reset</strong> to restore the default.</li>
+              <li>You do <strong>not</strong> need to create blank files manually or paste individual Doc/Sheet URLs.</li>
+              <li>Biscope resolves each desk by filename inside your shared Drive folder automatically whenever your newspaper loads (any matching files already in your folder show <strong>✓ Found in folder</strong>).</li>
               <li>Click <strong>Next</strong> to save your <code>Biscope Config</code> Doc and get your personal link.</li>
             </ol>
             <div class="checklist-box">
-              <label><input type="checkbox" id="chkBootstrapped" /> I created my Docs &amp; Sheets in my Drive folder and pasted their links</label>
+              <label><input type="checkbox" id="chkBootstrapped" /> I reviewed my Drive file names</label>
             </div>
           </aside>
         </div>
@@ -903,7 +883,7 @@
         </div>
 
         <div class="wizard-footer-nav">
-          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: Create Drive Files</button>
+          <button type="button" class="np-btn-subtle" data-goto-step="3">← Back: File Names</button>
           <button type="button" class="btn-primary-np" data-goto-step="5">Next: Schedule Gemini Tasks →</button>
         </div>
       </div>
@@ -962,6 +942,7 @@
       let loadedDesksBySlot = {};
       let customDesks = [];
       let extraDesks = [];
+      let step3FileNameOverrides = {};
       let verifiedConfigDocId = "";
 
       function escapeHtml(str) {
@@ -1333,6 +1314,7 @@
             customDesks.push({
               enabled: true,
               name: d.name || d.shortName || d.id || "Custom Topic",
+              driveTitle: d.driveTitle || "",
               template: d.template || "editorial",
               subtitle: d.subtitle || "",
               docId: PB.isValidDriveId(d.docId) ? d.docId : "",
@@ -1348,6 +1330,14 @@
             extraDesks.push({ enabled: true, desk: d });
           }
         });
+
+        step3FileNameOverrides = {
+          briefing: (dBriefing && dBriefing.driveTitle) || "",
+          research: (dResearch && dResearch.driveTitle) || "",
+          health: (dHealth && dHealth.driveTitle) || "",
+          events: (dEvents && dEvents.driveTitle) || "",
+          pulse: (dPulse && dPulse.driveTitle) || "",
+        };
 
         setChecked("enBriefing", Boolean(dBriefing));
         setVal("briefingName", dBriefing ? dBriefing.name : "Morning Briefing");
@@ -1396,6 +1386,7 @@
         loadedDesksBySlot = {};
         customDesks = [];
         extraDesks = [];
+        step3FileNameOverrides = {};
         setVal("cfgTitle", "The Morning Chronicle");
         setVal("cfgReader", "Alex");
         setVal("cfgCity", "San Francisco");
@@ -1446,9 +1437,15 @@
         const desks = [];
         const optId = (raw) => extractGoogleId(raw, "");
 
+        const optDriveTitle = (key, defaultTitle) => {
+          const custom = String(step3FileNameOverrides[key] || "").trim();
+          return custom || defaultTitle;
+        };
+
         if (checked("enBriefing")) {
           const base = loadedDesksBySlot.briefing || {};
           const name = val("briefingName") || "Morning Briefing";
+          const driveTitle = optDriveTitle("briefing", name);
           const docId = optId(val("briefingDoc"));
           const id = base.id || "briefing";
           desks.push({
@@ -1456,6 +1453,7 @@
             type: "doc",
             template: "briefing",
             name,
+            driveTitle,
             shortName: base.shortName && base.name === name ? base.shortName : name,
             kicker: base.kicker || "World & Morning Dispatch",
             subtitle:
@@ -1474,6 +1472,7 @@
         if (checked("enResearch")) {
           const base = loadedDesksBySlot.research || {};
           const name = val("researchName") || "Weekly Research";
+          const driveTitle = optDriveTitle("research", name);
           const docId = optId(val("researchDoc"));
           const id = base.id || "research";
           desks.push({
@@ -1481,6 +1480,7 @@
             type: "doc",
             template: "research",
             name,
+            driveTitle,
             shortName: base.shortName && base.name === name ? base.shortName : name,
             kicker: base.kicker || "Science & Technology Desk",
             subtitle:
@@ -1497,6 +1497,7 @@
         if (checked("enHealth")) {
           const base = loadedDesksBySlot.health || {};
           const name = val("healthName") || "Health & Longevity";
+          const driveTitle = optDriveTitle("health", name);
           const docId = optId(val("healthDoc"));
           const id = base.id || "health";
           desks.push({
@@ -1504,6 +1505,7 @@
             type: "doc",
             template: "health",
             name,
+            driveTitle,
             shortName: base.shortName && base.name === name ? base.shortName : name,
             kicker: base.kicker || "Vitality & Science Desk",
             subtitle:
@@ -1520,11 +1522,13 @@
         if (checked("enEvents")) {
           const base = loadedDesksBySlot.events || {};
           const name = val("eventsName") || `${city} Events`;
+          const driveTitle = optDriveTitle("events", name);
           const sheetId = optId(val("eventsSheet"));
           desks.push({
             id: base.id || "events",
             type: "events-sheet",
             name,
+            driveTitle,
             shortName: base.shortName && base.name === name ? base.shortName : name,
             kicker: base.kicker || "City Culture & Listings",
             subtitle:
@@ -1548,6 +1552,7 @@
         if (checked("enPulse")) {
           const base = loadedDesksBySlot.pulse || {};
           const brand = val("pulseBrand") || "Acme";
+          const driveTitle = optDriveTitle("pulse", `${brand} Pulse History`);
           const sheetId = optId(val("pulseSheet"));
           const colors = ["#6d28d9", "#9a5204", "#166534", "#1e40af"];
           const comps = val("pulseCompetitors")
@@ -1564,6 +1569,7 @@
             id: base.id || "pulse",
             type: "pulse-sheet",
             name: `${brand} Pulse`,
+            driveTitle,
             shortName: `${brand} Pulse`,
             kicker: base.kicker || "Market & Sentiment Intelligence",
             subtitle:
@@ -1594,6 +1600,7 @@
         for (const item of customDesks) {
           if (!item.enabled) continue;
           const name = String(item.name || "").trim() || "Custom Topic";
+          const driveTitle = String(item.driveTitle || "").trim() || name;
           const sameAsLoaded = item.baseName && item.baseName === name;
           const id =
             sameAsLoaded && item.baseId && !usedIds.has(item.baseId)
@@ -1612,6 +1619,7 @@
             type: "doc",
             template: item.template || "editorial",
             name,
+            driveTitle,
             shortName: sameAsLoaded && item.baseShortName ? item.baseShortName : name,
             kicker: (sameAsLoaded && item.baseKicker) || "Special Desk",
             subtitle,
@@ -1650,9 +1658,19 @@
       }
 
       function getEffectiveManifest(cfg) {
+        const formFolderId = PB.extractFolderId(cfg && cfg.site && cfg.site.driveFolderUrl);
+        if (formFolderId) {
+          const cached = driveFolderMetaCache.get(formFolderId);
+          if (cached && cached.status === "ok" && Array.isArray(cached.files)) {
+            return {
+              folderId: formFolderId,
+              folderName: cached.name || "",
+              files: cached.files,
+            };
+          }
+        }
         const rawManifest = window.BISCOPE_DRIVE_MANIFEST;
         if (!rawManifest) return null;
-        const formFolderId = PB.extractFolderId(cfg && cfg.site && cfg.site.driveFolderUrl);
         if (formFolderId && rawManifest.folderId && formFolderId !== rawManifest.folderId) {
           return null;
         }
@@ -1700,44 +1718,67 @@
         }
       }
 
-      async function lookupDriveFolderName(folderId) {
-        if (!folderId || driveFolderMetaCache.has(folderId) || driveFolderPending.has(folderId)) {
-          return;
-        }
+      async function lookupDriveFolderName(folderId, { force = false } = {}) {
+        if (!folderId || driveFolderPending.has(folderId)) return;
+        if (!force && driveFolderMetaCache.has(folderId)) return;
+        if (force) driveFolderMetaCache.delete(folderId);
         driveFolderPending.add(folderId);
-        const targetUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}`;
-        const encoded = encodeURIComponent(targetUrl);
-        const candidates = [
-          () =>
-            fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, 4500).then((txt) => {
-              const parsed = JSON.parse(txt);
-              if (!parsed || typeof parsed.contents !== "string") throw new Error("Empty response");
-              return parsed.contents;
-            }),
-          () => fetchWithTimeout(`https://corsproxy.io/?url=${encoded}`, 4500),
-          () => fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, 4500),
-        ];
 
         let meta = { status: "unknown" };
-        try {
-          const html = await Promise.any(
-            candidates.map((fn) =>
-              fn().then((body) => {
-                const parsed = parseDriveFolderTitleFromHtml(body);
-                if (!parsed) throw new Error("No folder title");
-                return body;
-              })
-            )
-          );
-          meta = parseDriveFolderTitleFromHtml(html) || { status: "unknown" };
-        } catch {
-          meta = { status: "unknown" };
-        } finally {
-          driveFolderPending.delete(folderId);
-          driveFolderMetaCache.set(folderId, meta);
-          if (PB.extractFolderId(val("cfgDrive")) === folderId) {
-            renderDriveFolderValidation(buildConfigObject());
+
+        // 1. Primary: Biscope Cloudflare Worker proxy (returns folderName + live file list)
+        if (window.Newspaper && typeof window.Newspaper.fetchDriveFolderManifest === "function") {
+          try {
+            const data = await window.Newspaper.fetchDriveFolderManifest(folderId, { force });
+            if (data && data.shared && data.folderName) {
+              meta = {
+                status: "ok",
+                name: data.folderName,
+                files: Array.isArray(data.files) ? data.files : [],
+              };
+            } else if (data && data.shared === false) {
+              meta = { status: data.reason === "not_found" ? "error" : "private", files: [] };
+            }
+          } catch {
+            // Fall through to secondary CORS title lookup if Worker isn't deployed yet
           }
+        }
+
+        // 2. Fallback: public CORS proxy title lookup
+        if (meta.status === "unknown") {
+          const targetUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}`;
+          const encoded = encodeURIComponent(targetUrl);
+          const candidates = [
+            () =>
+              fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, 4500).then((txt) => {
+                const parsed = JSON.parse(txt);
+                if (!parsed || typeof parsed.contents !== "string") throw new Error("Empty response");
+                return parsed.contents;
+              }),
+            () => fetchWithTimeout(`https://corsproxy.io/?url=${encoded}`, 4500),
+            () => fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, 4500),
+          ];
+
+          try {
+            const html = await Promise.any(
+              candidates.map((fn) =>
+                fn().then((body) => {
+                  const parsed = parseDriveFolderTitleFromHtml(body);
+                  if (!parsed) throw new Error("No folder title");
+                  return body;
+                })
+              )
+            );
+            meta = parseDriveFolderTitleFromHtml(html) || { status: "unknown" };
+          } catch {
+            meta = { status: "unknown" };
+          }
+        }
+
+        driveFolderPending.delete(folderId);
+        driveFolderMetaCache.set(folderId, meta);
+        if (PB.extractFolderId(val("cfgDrive")) === folderId) {
+          refreshOutputs();
         }
       }
 
@@ -1782,16 +1823,24 @@
           return;
         }
 
-        // 1. Check drive-manifest.js first for instant folder name match
+        // Seed cache from drive-manifest.js when it matches this folder and no live scan exists yet
         const manifest = window.BISCOPE_DRIVE_MANIFEST;
-        if (manifest && manifest.folderId === folderId && manifest.folderName) {
-          driveFolderMetaCache.set(folderId, { status: "ok", name: manifest.folderName });
+        if (!driveFolderMetaCache.has(folderId) && manifest && manifest.folderId === folderId && manifest.folderName) {
+          driveFolderMetaCache.set(folderId, {
+            status: "ok",
+            name: manifest.folderName,
+            files: Array.isArray(manifest.files) ? manifest.files : [],
+          });
         }
 
         const cached = driveFolderMetaCache.get(folderId);
         if (cached && cached.status === "ok" && cached.name) {
+          const countText =
+            Array.isArray(cached.files) && cached.files.length
+              ? ` · ${cached.files.length} ${cached.files.length === 1 ? "file" : "files"} found`
+              : "";
           el.className = "field-status is-ok";
-          el.textContent = `✓ Folder detected: "${cached.name}" (ID: ${folderId})`;
+          el.textContent = `✓ Folder detected: "${cached.name}" (ID: ${folderId}${countText})`;
         } else if (cached && cached.status === "private") {
           el.className = "field-status is-warn";
           el.textContent = `Folder ID detected (${folderId}), but it doesn't look publicly shared yet — set Share → Anyone with the link → Viewer.`;
@@ -2006,11 +2055,10 @@
         const bootstrapEntry = allEntries.find((e) => e.id === "__bootstrap__");
         const deskEntries = allEntries.filter((e) => e.id !== "__bootstrap__");
 
-        // Step 3: Bootstrap prompt
-        renderMetaBar(document.getElementById("bootstrapMeta"), bootstrapEntry);
-        document.getElementById("bootstrapOutput").value = bootstrapEntry ? bootstrapEntry.prompt : "";
+        // Step 3: Folder quick-open & rescan buttons
         const folderBtn = document.getElementById("openDriveFolderBtn");
         const needFolderBtn = document.getElementById("step3NeedFolderBtn");
+        const rescanBtn = document.getElementById("rescanStep3FolderBtn");
         const hasRealFolder =
           bootstrapEntry &&
           bootstrapEntry.folderUrl &&
@@ -2019,9 +2067,11 @@
           folderBtn.href = bootstrapEntry.folderUrl;
           folderBtn.classList.remove("hidden");
           if (needFolderBtn) needFolderBtn.classList.add("hidden");
+          if (rescanBtn) rescanBtn.classList.remove("hidden");
         } else {
           folderBtn.classList.add("hidden");
           if (needFolderBtn) needFolderBtn.classList.remove("hidden");
+          if (rescanBtn) rescanBtn.classList.add("hidden");
         }
 
         // Step 5: Desk prompts
@@ -2053,94 +2103,175 @@
         document.getElementById("promptOutput").value = current ? current.prompt : "";
       }
 
+      function normalizeFileTitleKey(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/&/g, " and ")
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+      }
+
+      function findFileInManifest(files, kind, title) {
+        if (!Array.isArray(files) || !files.length) return null;
+        const target = normalizeFileTitleKey(title);
+        if (!target) return null;
+        const candidates = files.filter((f) => f && f.kind === kind);
+        return (
+          candidates.find((f) => normalizeFileTitleKey(f.title) === target) ||
+          candidates.find((f) => {
+            const ft = normalizeFileTitleKey(f.title);
+            return ft.includes(target) || target.includes(ft);
+          }) ||
+          null
+        );
+      }
+
       function getStep3Targets() {
         const list = [];
         if (checked("enBriefing")) {
+          const def = val("briefingName") || "Morning Briefing";
           list.push({
             key: "briefing",
             kind: "doc",
-            title: val("briefingName") || "Morning Briefing",
-            getVal: () => val("briefingDoc"),
-            setVal: (v) => setVal("briefingDoc", v),
+            deskLabel: def,
+            defaultTitle: def,
+            getTitle: () => String(step3FileNameOverrides.briefing || "").trim() || def,
+            setTitle: (v) => {
+              const trimmed = String(v || "").trim();
+              step3FileNameOverrides.briefing = trimmed && trimmed !== def ? trimmed : "";
+            },
+            isOverridden: () =>
+              Boolean(step3FileNameOverrides.briefing && step3FileNameOverrides.briefing !== def),
           });
         }
         if (checked("enResearch")) {
+          const def = val("researchName") || "Weekly Research";
           list.push({
             key: "research",
             kind: "doc",
-            title: val("researchName") || "Weekly Research",
-            getVal: () => val("researchDoc"),
-            setVal: (v) => setVal("researchDoc", v),
+            deskLabel: def,
+            defaultTitle: def,
+            getTitle: () => String(step3FileNameOverrides.research || "").trim() || def,
+            setTitle: (v) => {
+              const trimmed = String(v || "").trim();
+              step3FileNameOverrides.research = trimmed && trimmed !== def ? trimmed : "";
+            },
+            isOverridden: () =>
+              Boolean(step3FileNameOverrides.research && step3FileNameOverrides.research !== def),
           });
         }
         if (checked("enHealth")) {
+          const def = val("healthName") || "Health & Longevity";
           list.push({
             key: "health",
             kind: "doc",
-            title: val("healthName") || "Health & Longevity",
-            getVal: () => val("healthDoc"),
-            setVal: (v) => setVal("healthDoc", v),
+            deskLabel: def,
+            defaultTitle: def,
+            getTitle: () => String(step3FileNameOverrides.health || "").trim() || def,
+            setTitle: (v) => {
+              const trimmed = String(v || "").trim();
+              step3FileNameOverrides.health = trimmed && trimmed !== def ? trimmed : "";
+            },
+            isOverridden: () =>
+              Boolean(step3FileNameOverrides.health && step3FileNameOverrides.health !== def),
           });
         }
         if (checked("enEvents")) {
+          const def = val("eventsName") || `${val("cfgCity") || "Local"} Events`;
           list.push({
             key: "events",
             kind: "sheet",
-            title: val("eventsName") || "Local Events",
-            getVal: () => val("eventsSheet"),
-            setVal: (v) => setVal("eventsSheet", v),
+            deskLabel: def,
+            defaultTitle: def,
+            getTitle: () => String(step3FileNameOverrides.events || "").trim() || def,
+            setTitle: (v) => {
+              const trimmed = String(v || "").trim();
+              step3FileNameOverrides.events = trimmed && trimmed !== def ? trimmed : "";
+            },
+            isOverridden: () =>
+              Boolean(step3FileNameOverrides.events && step3FileNameOverrides.events !== def),
           });
         }
         if (checked("enPulse")) {
+          const brand = val("pulseBrand") || "Acme";
+          const def = `${brand} Pulse History`;
           list.push({
             key: "pulse",
             kind: "sheet",
-            title: `${val("pulseBrand") || "Acme"} Pulse History`,
-            getVal: () => val("pulseSheet"),
-            setVal: (v) => setVal("pulseSheet", v),
+            deskLabel: `${brand} Pulse`,
+            defaultTitle: def,
+            getTitle: () => String(step3FileNameOverrides.pulse || "").trim() || def,
+            setTitle: (v) => {
+              const trimmed = String(v || "").trim();
+              step3FileNameOverrides.pulse = trimmed && trimmed !== def ? trimmed : "";
+            },
+            isOverridden: () =>
+              Boolean(step3FileNameOverrides.pulse && step3FileNameOverrides.pulse !== def),
           });
         }
         customDesks.forEach((cd, idx) => {
+          if (!cd.enabled) return;
+          const def = String(cd.name || "").trim() || `Custom Desk ${idx + 1}`;
           list.push({
             key: `custom-${idx}`,
             kind: "doc",
-            title: cd.name || `Custom Desk ${idx + 1}`,
-            getVal: () => cd.docId || "",
-            setVal: (v) => {
-              cd.docId = v;
+            deskLabel: def,
+            defaultTitle: def,
+            getTitle: () => String(cd.driveTitle || "").trim() || def,
+            setTitle: (v) => {
+              const trimmed = String(v || "").trim();
+              cd.driveTitle = trimmed && trimmed !== def ? trimmed : "";
             },
+            isOverridden: () => Boolean(cd.driveTitle && cd.driveTitle !== def),
           });
         });
         return list;
       }
 
-      function renderStep3FilesList() {
+      function renderStep3FilesList(cfg) {
         const container = document.getElementById("step3FilesList");
         const summaryEl = document.getElementById("step3MatchSummary");
         if (!container) return;
 
         const targets = getStep3Targets();
-        const linkedCount = targets.filter((t) => PB.isValidDriveId(extractGoogleId(t.getVal(), ""))).length;
+        const manifest = getEffectiveManifest(cfg || buildConfigObject());
+        const manifestFiles = manifest && Array.isArray(manifest.files) ? manifest.files : [];
+        const matchedCount = targets.filter((t) =>
+          Boolean(findFileInManifest(manifestFiles, t.kind, t.getTitle()))
+        ).length;
+
         if (summaryEl) {
-          summaryEl.className = linkedCount === targets.length && targets.length > 0 ? "field-status is-ok" : "field-status";
-          summaryEl.textContent = targets.length
-            ? `${linkedCount} of ${targets.length} ${targets.length === 1 ? "file" : "files"} linked`
-            : "Enable at least one desk in Step 2.";
+          summaryEl.className = matchedCount > 0 ? "field-status is-ok" : "field-status";
+          if (!targets.length) {
+            summaryEl.textContent = "Enable at least one desk in Step 2.";
+          } else if (manifestFiles.length) {
+            summaryEl.textContent = `${targets.length} file ${targets.length === 1 ? "name" : "names"} · ${matchedCount} already found in folder`;
+          } else {
+            summaryEl.textContent = `${targets.length} auto-generated file ${targets.length === 1 ? "name" : "names"} ready`;
+          }
         }
 
         // If the user is currently typing inside a Step 3 input, update badges in-place so focus isn't lost
-        if (document.activeElement && container.contains(document.activeElement)) {
+        if (
+          document.activeElement &&
+          document.activeElement.tagName === "INPUT" &&
+          container.contains(document.activeElement)
+        ) {
           targets.forEach((t) => {
-            const ok = PB.isValidDriveId(extractGoogleId(t.getVal(), ""));
+            const matched = findFileInManifest(manifestFiles, t.kind, t.getTitle());
             const badge = container.querySelector(`[data-s3-status="${t.key}"]`);
             if (badge) {
-              badge.className = ok ? "field-status is-ok" : "field-status";
-              badge.textContent = ok ? "✓ Linked" : "Not linked yet";
+              badge.className = matched ? "field-status is-ok" : "field-status";
+              badge.textContent = matched ? "✓ Found in folder" : "Auto-matches by name";
             }
             const card = container.querySelector(`[data-s3-card="${t.key}"]`);
             if (card) {
-              card.style.borderColor = ok ? "#2e7d32" : "var(--rule-subtle)";
-              card.style.background = ok ? "#f4fbf5" : "var(--paper-surface)";
+              card.style.borderColor = matched ? "#2e7d32" : "var(--rule-subtle)";
+              card.style.background = matched ? "#f4fbf5" : "var(--paper-surface)";
+            }
+            const resetBtn = container.querySelector(`[data-s3-reset="${t.key}"]`);
+            if (resetBtn) {
+              resetBtn.classList.toggle("hidden", !t.isOverridden());
             }
           });
           return;
@@ -2148,47 +2279,41 @@
 
         container.innerHTML = targets
           .map((t, i) => {
-            const ok = PB.isValidDriveId(extractGoogleId(t.getVal(), ""));
+            const currentTitle = t.getTitle();
+            const matched = findFileInManifest(manifestFiles, t.kind, currentTitle);
             const typeBadge = t.kind === "sheet" ? "Google Sheet" : "Google Doc";
-            const placeholder =
-              t.kind === "sheet"
-                ? "Paste Google Sheet URL (https://docs.google.com/spreadsheets/d/...)"
-                : "Paste Google Doc URL (https://docs.google.com/document/d/...)";
+            const overridden = t.isOverridden();
             return `
-              <div data-s3-card="${escapeHtml(t.key)}" style="padding:0.65rem 0.8rem;border:1px solid ${ok ? "#2e7d32" : "var(--rule-subtle)"};background:${ok ? "#f4fbf5" : "var(--paper-surface)"};">
+              <div data-s3-card="${escapeHtml(t.key)}" style="padding:0.65rem 0.8rem;border:1px solid ${matched ? "#2e7d32" : "var(--rule-subtle)"};background:${matched ? "#f4fbf5" : "var(--paper-surface)"};">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem;">
                   <div style="font-family:var(--font-ui);font-size:0.85rem;">
-                    <strong>${i + 1}. ${escapeHtml(t.title)}</strong>
+                    <strong>${i + 1}. ${escapeHtml(t.deskLabel)}</strong>
                     <span class="desk-badge" style="margin-left:0.35rem;">${typeBadge}</span>
                   </div>
                   <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span data-s3-status="${escapeHtml(t.key)}" class="field-status ${ok ? "is-ok" : ""}" style="margin:0;">${ok ? "✓ Linked" : "Not linked yet"}</span>
-                    <button type="button" class="np-btn-subtle" data-copy-title="${escapeHtml(t.title)}" style="padding:0.2rem 0.55rem;font-size:0.75rem;">Copy Title</button>
+                    <span data-s3-status="${escapeHtml(t.key)}" class="field-status ${matched ? "is-ok" : ""}" style="margin:0;">${matched ? "✓ Found in folder" : "Auto-matches by name"}</span>
+                    <button type="button" class="np-btn-subtle${overridden ? "" : " hidden"}" data-s3-reset="${escapeHtml(t.key)}" style="padding:0.2rem 0.55rem;font-size:0.75rem;">Reset</button>
                   </div>
                 </div>
-                <input type="text" data-s3-input="${escapeHtml(t.key)}" value="${escapeHtml(t.getVal())}" placeholder="${placeholder}" style="width:100%;" />
+                <input type="text" data-s3-filename="${escapeHtml(t.key)}" value="${escapeHtml(currentTitle)}" placeholder="${escapeHtml(t.defaultTitle)}" aria-label="Drive file name for ${escapeHtml(t.deskLabel)}" style="width:100%;" />
               </div>`;
           })
           .join("");
 
-        container.querySelectorAll("[data-copy-title]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(btn.dataset.copyTitle);
-              const prev = btn.textContent;
-              btn.textContent = "Copied!";
-              setTimeout(() => (btn.textContent = prev), 1500);
-            } catch {
-              // ignore clipboard errors
-            }
+        container.querySelectorAll("[data-s3-filename]").forEach((inp) => {
+          const target = targets.find((t) => t.key === inp.dataset.s3Filename);
+          if (!target) return;
+          inp.addEventListener("input", () => {
+            target.setTitle(inp.value);
+            refreshOutputs();
           });
         });
 
-        container.querySelectorAll("[data-s3-input]").forEach((inp) => {
-          const target = targets.find((t) => t.key === inp.dataset.s3Input);
+        container.querySelectorAll("[data-s3-reset]").forEach((btn) => {
+          const target = targets.find((t) => t.key === btn.dataset.s3Reset);
           if (!target) return;
-          inp.addEventListener("input", () => {
-            target.setVal(inp.value.trim());
+          btn.addEventListener("click", () => {
+            target.setTitle("");
             refreshOutputs();
           });
         });
@@ -2202,7 +2327,7 @@
         } enabled`;
         renderDriveFolderValidation(cfg);
         syncManifestPickersAndOpenLinks(cfg);
-        renderStep3FilesList();
+        renderStep3FilesList(cfg);
         renderPersonalLink();
         renderPrompts(cfg);
         updateStepCompletionBadges(cfg);
@@ -2290,85 +2415,15 @@
         verifyAndLoadConfigDoc();
       });
 
-      document.getElementById("parseBulkLinksBtn").addEventListener("click", () => {
-        const raw = document.getElementById("bulkLinksInput").value || "";
-        const statusEl = document.getElementById("bulkLinksStatus");
-        const lines = raw.split(/\r?\n/);
-        const extracted = [];
-        const seen = new Set();
-        const urlRe = /https?:\/\/docs\.google\.com\/(document|spreadsheets)\/d\/([a-zA-Z0-9_-]{10,})/g;
-
-        for (const line of lines) {
-          let m;
-          while ((m = urlRe.exec(line)) !== null) {
-            const kind = m[1] === "spreadsheets" ? "sheet" : "doc";
-            const id = m[2];
-            if (seen.has(id)) continue;
-            seen.add(id);
-            const label = line
-              .replace(urlRe, "")
-              .replace(/[*`[\]()]/g, " ")
-              .replace(/^\s*\d+\.\s*/, "")
-              .replace(/:\s*$/, "")
-              .trim()
-              .toLowerCase();
-            extracted.push({ kind, id, label });
-          }
+      document.getElementById("rescanStep3FolderBtn").addEventListener("click", () => {
+        const folderId = PB.extractFolderId(val("cfgDrive"));
+        if (!folderId) return;
+        const summaryEl = document.getElementById("step3MatchSummary");
+        if (summaryEl) {
+          summaryEl.className = "field-status";
+          summaryEl.textContent = "Rescanning Drive folder…";
         }
-
-        if (!extracted.length) {
-          statusEl.className = "field-status is-warn";
-          statusEl.textContent = "No Google Docs or Sheets URLs found in the pasted text.";
-          return;
-        }
-
-        // Build list of enabled desk targets (standard + custom)
-        const targets = [];
-        if (checked("enBriefing")) targets.push({ kind: "doc", name: val("briefingName"), set: (id) => setVal("briefingDoc", id) });
-        if (checked("enResearch")) targets.push({ kind: "doc", name: val("researchName"), set: (id) => setVal("researchDoc", id) });
-        if (checked("enHealth")) targets.push({ kind: "doc", name: val("healthName"), set: (id) => setVal("healthDoc", id) });
-        if (checked("enEvents")) targets.push({ kind: "sheet", name: val("eventsName"), set: (id) => setVal("eventsSheet", id) });
-        if (checked("enPulse")) targets.push({ kind: "sheet", name: `${val("pulseBrand") || "Acme"} Pulse History`, set: (id) => setVal("pulseSheet", id) });
-        customDesks.forEach((cd) => {
-          targets.push({ kind: "doc", name: cd.name, set: (id) => { cd.docId = id; } });
-        });
-
-        const usedFiles = new Set();
-        const matchedTargets = new Set();
-
-        // Pass 1: Match by title overlap on the same line
-        targets.forEach((t, ti) => {
-          const tKey = (t.name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-          const tWords = tKey.split(" ").filter((w) => w.length > 2);
-          const idx = extracted.findIndex(
-            (f, fi) =>
-              !usedFiles.has(fi) &&
-              f.kind === t.kind &&
-              f.label &&
-              (f.label.includes(tKey) || (tWords.length && tWords.some((w) => f.label.includes(w))))
-          );
-          if (idx !== -1) {
-            t.set(extracted[idx].id);
-            usedFiles.add(idx);
-            matchedTargets.add(ti);
-          }
-        });
-
-        // Pass 2: Fill any remaining targets in order by kind
-        targets.forEach((t, ti) => {
-          if (matchedTargets.has(ti)) return;
-          const idx = extracted.findIndex((f, fi) => !usedFiles.has(fi) && f.kind === t.kind);
-          if (idx !== -1) {
-            t.set(extracted[idx].id);
-            usedFiles.add(idx);
-            matchedTargets.add(ti);
-          }
-        });
-
-        renderCustomDesks();
-        refreshOutputs();
-        statusEl.className = matchedTargets.size ? "field-status is-ok" : "field-status is-warn";
-        statusEl.textContent = `✓ Matched ${matchedTargets.size} of ${targets.length} desks. (If Gemini created these in "My Drive" root, move them into your shared folder so Biscope can read them.)`;
+        lookupDriveFolderName(folderId, { force: true });
       });
 
       document.getElementById("copyPersonalLinkBtn").addEventListener("click", () => {
@@ -2450,10 +2505,6 @@
 
       document.getElementById("copyGeminiTestBtn").addEventListener("click", () => {
         copyTextFrom("geminiDriveTestPrompt", "geminiTestCopyStatus", "Test prompt copied!");
-      });
-
-      document.getElementById("copyBootstrapBtn").addEventListener("click", () => {
-        copyTextFrom("bootstrapOutput", "bootstrapCopyStatus", "Bootstrap prompt copied!");
       });
 
       document.getElementById("copyPromptBtn").addEventListener("click", () => {

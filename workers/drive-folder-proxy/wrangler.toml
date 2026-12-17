@@ -1,0 +1,8 @@
+name = "biscope-drive-folder-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Uncomment after adding your Cloudflare zone for primegraph.in:
+# routes = [
+#   { pattern = "drive-api.primegraph.in", custom_domain = true }
+# ]

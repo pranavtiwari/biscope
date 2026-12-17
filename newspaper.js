@@ -119,6 +119,31 @@
       .trim();
   }
 
+  const DEFAULT_DRIVE_PROXY_URL = "https://drive-api.primegraph.in";
+
+  function getDriveProxyUrl(overrideUrl) {
+    const raw =
+      overrideUrl ||
+      (typeof window !== "undefined" && window.BISCOPE_DRIVE_PROXY_URL) ||
+      (typeof window !== "undefined" &&
+        window.BISCOPE_CONFIG &&
+        window.BISCOPE_CONFIG.site &&
+        window.BISCOPE_CONFIG.site.driveProxyUrl) ||
+      DEFAULT_DRIVE_PROXY_URL;
+    return String(raw || "").trim().replace(/\/+$/, "");
+  }
+
+  function extractDriveFolderId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    const m = s.match(/\/folders\/([a-zA-Z0-9_-]{10,120})/);
+    if (m) return m[1];
+    const q = s.match(/[?&]id=([a-zA-Z0-9_-]{10,120})/);
+    if (q) return q[1];
+    if (/^[a-zA-Z0-9_-]{10,120}$/.test(s) && isValidDriveId(s)) return s;
+    return "";
+  }
+
   function extractHostedConfigId() {
     if (typeof window === "undefined" || !window.location) return "";
     try {
@@ -134,16 +159,31 @@
     return "";
   }
 
+  function extractHostedFolderId() {
+    if (typeof window === "undefined" || !window.location) return "";
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get("f") || params.get("folder") || "").trim();
+      if (!raw) return "";
+      return extractDriveFolderId(raw);
+    } catch {
+      // ignore URL parsing errors
+    }
+    return "";
+  }
+
   const HOSTED_CONFIG_ID = extractHostedConfigId();
+  const HOSTED_FOLDER_ID = extractHostedFolderId();
   let HOSTED_CONFIG_ERROR = "";
 
   function withConfigParam(url) {
-    if (!HOSTED_CONFIG_ID || !url) return url;
+    if ((!HOSTED_CONFIG_ID && !HOSTED_FOLDER_ID) || !url) return url;
     if (/^(https?:|mailto:|#)/i.test(url)) return url;
     const [base, hash] = String(url).split("#");
     const [pathPart, queryPart] = base.split("?");
     const params = new URLSearchParams(queryPart || "");
-    params.set("c", HOSTED_CONFIG_ID);
+    if (HOSTED_CONFIG_ID) params.set("c", HOSTED_CONFIG_ID);
+    else if (HOSTED_FOLDER_ID) params.set("f", HOSTED_FOLDER_ID);
     return `${pathPart}?${params.toString()}${hash ? `#${hash}` : ""}`;
   }
 
@@ -421,8 +461,66 @@
     return parsed;
   }
 
+  async function fetchDriveFolderManifest(folderIdOrUrl, { force = false, proxyUrl = "" } = {}) {
+    const folderId = extractDriveFolderId(folderIdOrUrl);
+    if (!folderId) {
+      throw new Error("Invalid Google Drive folder ID.");
+    }
+
+    const base = getDriveProxyUrl(proxyUrl);
+    if (!base) {
+      throw new Error("Drive folder proxy URL is not configured.");
+    }
+
+    const cacheKey = `biscope_drive_folder_v1_${folderId}`;
+    const TTL_MS = 60 * 1000;
+
+    if (!force && typeof window !== "undefined" && window.sessionStorage) {
+      try {
+        const cached = JSON.parse(window.sessionStorage.getItem(cacheKey) || "null");
+        if (cached && cached.ts && Date.now() - cached.ts < TTL_MS && cached.data) {
+          return cached.data;
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+
+    const reqUrl = `${base}/?id=${encodeURIComponent(folderId)}${force ? "&nocache=1" : ""}`;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+    try {
+      const res = await fetch(reqUrl, {
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!res.ok) {
+        throw new Error(`Drive folder proxy returned HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (data && data.shared && typeof window !== "undefined" && window.sessionStorage) {
+        try {
+          window.sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
+        } catch {
+          // Ignore quota errors
+        }
+      }
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function needsManifestResolution(cfg) {
+    const desks = cfg && Array.isArray(cfg.desks) ? cfg.desks : [];
+    return desks.some((d) => {
+      const isSheet = (d.type || (d.sheetId ? "events-sheet" : "doc")) !== "doc";
+      return isSheet ? !isValidDriveId(d.sheetId) : !isValidDriveId(d.docId);
+    });
+  }
+
   async function loadHostedConfig({ force = false } = {}) {
-    if (!HOSTED_CONFIG_ID) return null;
+    if (!HOSTED_CONFIG_ID && !HOSTED_FOLDER_ID) return null;
     try {
       let forceRefresh = force;
       if (!forceRefresh && typeof window !== "undefined" && window.location) {
@@ -432,9 +530,50 @@
           // ignore
         }
       }
-      const cfg = await fetchHostedConfigDoc(HOSTED_CONFIG_ID, { force: forceRefresh });
+
+      let cfg = null;
+      let manifestFiles = [];
+
+      if (HOSTED_CONFIG_ID) {
+        cfg = await fetchHostedConfigDoc(HOSTED_CONFIG_ID, { force: forceRefresh });
+        manifestFiles = Array.isArray(cfg.files) ? cfg.files.slice() : [];
+        const folderId = extractDriveFolderId(cfg.site && cfg.site.driveFolderUrl);
+        if (folderId && needsManifestResolution(cfg)) {
+          try {
+            const folderData = await fetchDriveFolderManifest(folderId, {
+              force: forceRefresh,
+              proxyUrl: cfg.site && cfg.site.driveProxyUrl,
+            });
+            if (folderData && folderData.shared && Array.isArray(folderData.files)) {
+              manifestFiles = folderData.files;
+            }
+          } catch {
+            // Fall back to any explicit IDs or cfg.files if proxy is temporarily unreachable
+          }
+        }
+      } else if (HOSTED_FOLDER_ID) {
+        const folderData = await fetchDriveFolderManifest(HOSTED_FOLDER_ID, {
+          force: forceRefresh,
+        });
+        if (!folderData || !folderData.shared) {
+          throw new Error(
+            'Could not read the shared Drive folder. Make sure it is shared as "Anyone with the link → Viewer".'
+          );
+        }
+        manifestFiles = Array.isArray(folderData.files) ? folderData.files : [];
+        const cfgDoc = manifestFiles.find(
+          (f) => f && f.kind === "doc" && normalizeTitleKey(f.title) === "biscope config"
+        );
+        if (!cfgDoc) {
+          throw new Error(
+            'No Google Doc titled "Biscope Config" was found inside your shared Google Drive folder.'
+          );
+        }
+        cfg = await fetchHostedConfigDoc(cfgDoc.id, { force: forceRefresh });
+      }
+
       HOSTED_CONFIG_ERROR = "";
-      applyConfig(cfg, Array.isArray(cfg.files) ? cfg.files : [], { hostedMode: true });
+      applyConfig(cfg, manifestFiles, { hostedMode: true });
       return cfg;
     } catch (err) {
       HOSTED_CONFIG_ERROR = (err && err.message) || "Failed to load hosted Biscope Config Doc.";
@@ -445,7 +584,7 @@
     }
   }
 
-  const ready = HOSTED_CONFIG_ID ? loadHostedConfig() : Promise.resolve(null);
+  const ready = HOSTED_CONFIG_ID || HOSTED_FOLDER_ID ? loadHostedConfig() : Promise.resolve(null);
 
   /* ------------------------------------------------------------------------
      Utilities
@@ -2632,7 +2771,7 @@
 
     if (refreshBtn) {
       refreshBtn.addEventListener("click", async () => {
-        if (HOSTED_CONFIG_ID) {
+        if (HOSTED_CONFIG_ID || HOSTED_FOLDER_ID) {
           await loadHostedConfig({ force: true });
           hydrateSiteChrome("front-page");
         }
@@ -2654,11 +2793,14 @@
     DESK_LIST,
     FRONT_PAGE_CONFIG,
     DRIVE_FOLDER_URL,
+    DEFAULT_DRIVE_PROXY_URL,
     HOSTED_CONFIG_ID,
+    HOSTED_FOLDER_ID,
     HOSTED_CONFIG_ERROR,
     ready,
     withConfigParam,
     parseConfigFromMarkdown,
+    fetchDriveFolderManifest,
     fetchHostedConfigDoc,
     loadHostedConfig,
     initFrontPage,

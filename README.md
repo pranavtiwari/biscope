@@ -38,9 +38,8 @@ Open **[biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.ht
 - Paste your shared Google Drive folder link.
 - Enter your newspaper title, first name, city, accent color, and choose which desks (plus any custom topics) you want.
 
-### 3. Create Blank Docs & Sheets Inside Your Shared Folder
-In Step 3 of `setup.html`, open your shared Drive folder and create one blank Google Doc or Sheet per desk, then paste each URL next to its row.
-- *(Optional)* You can also use the **Gemini Bootstrap Prompt** under Step 3's optional toggle, **but note:** Gemini's Google Drive connector often creates new files in your **`My Drive` root** instead of inside your shared folder. If that happens, drag/move the newly created files from `My Drive` into your shared folder so they inherit `"Anyone with the link → Viewer"` sharing.
+### 3. Review Your Auto-Generated Drive File Names
+In Step 3 of `setup.html`, review the auto-generated Google Doc & Sheet names for each desk (override any name if you prefer a different title). You do **not** need to create blank files manually or paste individual file URLs — Biscope resolves every file **by name** inside your shared Google Drive folder automatically (via the lightweight Cloudflare Worker in [`workers/drive-folder-proxy/`](workers/drive-folder-proxy/)).
 
 ### 4. Get Your Permanent Personal Newspaper Link
 Paste the **`Biscope Config`** Google Doc link into Step 4 of `setup.html` and click **Verify & Load**. You'll get your permanent personal link:
@@ -48,6 +47,8 @@ Paste the **`Biscope Config`** Google Doc link into Step 4 of `setup.html` and c
 ```text
 https://biscope.primegraph.in/?c=<your-config-doc-id>
 ```
+
+*(You can also open `https://biscope.primegraph.in/?f=<your-drive-folder-id>` to auto-discover `Biscope Config` and all desk files directly from your shared folder.)*
 
 Bookmark it on your phone or desktop. Whenever you want to edit desks or grab updated prompts later, open `https://biscope.primegraph.in/setup.html?c=<your-config-doc-id>`.
 
@@ -68,11 +69,12 @@ In Step 5 of `setup.html`, copy each desk's pre-filled prompt and schedule it as
 
 | File | Purpose |
 | :--- | :--- |
-| [`setup.html`](setup.html) | Interactive 5-step wizard to configure a Drive folder, verify `Biscope Config`, get a `?c=...` link, and copy Gemini prompts |
+| [`setup.html`](setup.html) | Interactive 5-step wizard to check Gemini Drive editing, connect a Drive folder, review file names, get a `?c=...` link, and copy Gemini prompts |
 | [`index.html`](index.html) | Front Page broadsheet aggregating live desks |
 | [`desk.html`](desk.html) | Universal Google Doc desk page (`desk.html?slug=<id>`) |
 | [`events.html`](events.html) / [`app.js`](app.js) | Interactive Local Events Tracker (Google Sheet) |
 | [`postman-pulse.html`](postman-pulse.html) / [`postman-pulse.js`](postman-pulse.js) | Brand & Competitor Sentiment Pulse (Google Sheet) |
-| [`newspaper.js`](newspaper.js) / [`newspaper.css`](newspaper.css) | Shared live-sync engine, `?c=<configDocId>` hosted loader, Markdown parser, and broadsheet design system |
-| [`config.js`](config.js) / [`drive-manifest.js`](drive-manifest.js) | Default site configuration when visited without `?c=` |
+| [`newspaper.js`](newspaper.js) / [`newspaper.css`](newspaper.css) | Shared live-sync engine, `?c=` / `?f=` hosted loader, Markdown parser, and broadsheet design system |
+| [`workers/drive-folder-proxy/`](workers/drive-folder-proxy/) | Zero-secret Cloudflare Worker returning CORS-enabled folder name & file listing for public Google Drive folders |
+| [`config.js`](config.js) / [`drive-manifest.js`](drive-manifest.js) | Default site configuration when visited without `?c=` / `?f=` |
 | [`prompts/`](prompts/) | Prompt builder ([`prompt-builder.js`](prompts/prompt-builder.js)) and static reference templates |
