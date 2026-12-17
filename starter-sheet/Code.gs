@@ -309,28 +309,73 @@ function buildConfigFromSheet_(setup, folderUrl) {
 
 function extractFolderId_(raw) {
   const s = String(raw || "").trim();
-  if (!s) return "";
+  if (!s || /^\(auto/i.test(s)) return "";
   const m = s.match(/\/folders\/([a-zA-Z0-9_-]{10,120})/);
   if (m) return m[1];
-  if (/^[a-zA-Z0-9_-]{10,120}$/.test(s)) return s;
+  if (/^[a-zA-Z0-9_-]{20,120}$/.test(s)) return s;
   return "";
 }
 
-function getOrCreateSharedFolder_(props, setup) {
-  const existingId =
-    extractFolderId_(setup && setup.folderUrl) ||
-    (props.getProperty("BISCOPE_FOLDER_ID") || "").trim();
+function getStarterSheetParentFolder_() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) return null;
+    const rootId = DriveApp.getRootFolder().getId();
+    const parents = DriveApp.getFileById(ss.getId()).getParents();
+    while (parents.hasNext()) {
+      const parent = parents.next();
+      if (parent.getId() !== rootId) {
+        return parent;
+      }
+    }
+  } catch (e) {
+    Logger.log("Could not inspect Starter Sheet parent folder: " + e.message);
+  }
+  return null;
+}
 
-  if (existingId) {
+function getOrCreateSharedFolder_(props, setup) {
+  const rawFolder = String((setup && setup.folderUrl) || "").trim();
+  const explicitId = extractFolderId_(rawFolder);
+
+  // 1. User pasted a Drive folder URL or folder ID in cell B10
+  if (explicitId) {
     try {
-      const f = DriveApp.getFolderById(existingId);
+      const f = DriveApp.getFolderById(explicitId);
       props.setProperty("BISCOPE_FOLDER_ID", f.getId());
       return f;
     } catch (e) {
-      Logger.log("Stored folder not accessible; creating a new shared folder.");
+      Logger.log("Specified folder ID not accessible: " + e.message);
     }
   }
 
+  // 2. User typed a folder name (e.g. "MyPaper") in cell B10
+  if (rawFolder && !/^\(auto/i.test(rawFolder) && !/^https?:\/\//i.test(rawFolder)) {
+    const it = DriveApp.getFoldersByName(rawFolder);
+    const namedFolder = it.hasNext() ? it.next() : DriveApp.createFolder(rawFolder);
+    props.setProperty("BISCOPE_FOLDER_ID", namedFolder.getId());
+    return namedFolder;
+  }
+
+  // 3. Previously stored folder ID
+  const storedId = (props.getProperty("BISCOPE_FOLDER_ID") || "").trim();
+  if (storedId) {
+    try {
+      const f = DriveApp.getFolderById(storedId);
+      if (!f.isTrashed()) return f;
+    } catch (e) {
+      // Fall through
+    }
+  }
+
+  // 4. Same folder where this Starter Sheet is kept (if not My Drive root)
+  const sheetFolder = getStarterSheetParentFolder_();
+  if (sheetFolder) {
+    props.setProperty("BISCOPE_FOLDER_ID", sheetFolder.getId());
+    return sheetFolder;
+  }
+
+  // 5. Fallback: create a dedicated subfolder (never leave dispatch files in My Drive root)
   const folderName = ((setup && setup.title) || "Biscope") + " — Biscope";
   const folder = DriveApp.createFolder(folderName);
   try {
@@ -340,6 +385,14 @@ function getOrCreateSharedFolder_(props, setup) {
   }
   props.setProperty("BISCOPE_FOLDER_ID", folder.getId());
   return folder;
+}
+
+function ensureFileViewable_(file) {
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    Logger.log("Could not set Viewer sharing on " + file.getName() + ": " + e.message);
+  }
 }
 
 function normalizeTitle_(s) {
@@ -365,7 +418,10 @@ function findFileInFolder_(folder, title, kind) {
 
 function getOrCreateDeskFile_(folder, title, kind) {
   const existing = findFileInFolder_(folder, title, kind);
-  if (existing) return existing;
+  if (existing) {
+    ensureFileViewable_(existing);
+    return existing;
+  }
 
   let fileId = "";
   if (kind === "sheet") {
@@ -377,6 +433,7 @@ function getOrCreateDeskFile_(folder, title, kind) {
   }
   const file = DriveApp.getFileById(fileId);
   file.moveTo(folder);
+  ensureFileViewable_(file);
   return file;
 }
 
@@ -395,7 +452,10 @@ function syncConfigAndDeskFiles_(folder, props, cfg) {
     if (existingId) {
       try {
         const f = DriveApp.getFileById(existingId);
-        if (!f.isTrashed()) configFile = f;
+        if (!f.isTrashed()) {
+          f.moveTo(folder);
+          configFile = f;
+        }
       } catch (e) {
         // create fresh
       }
@@ -408,6 +468,7 @@ function syncConfigAndDeskFiles_(folder, props, cfg) {
     configFile.moveTo(folder);
   }
 
+  ensureFileViewable_(configFile);
   const doc = DocumentApp.openById(configFile.getId());
   doc.getBody().setText(JSON.stringify(cfg, null, 2));
   doc.saveAndClose();
