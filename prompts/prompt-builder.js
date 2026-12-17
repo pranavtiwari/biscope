@@ -145,7 +145,7 @@
       return `${typeLabel} titled "${target.title}" (${target.url}) inside the Google Drive folder ${folderUrl}`;
     }
     if (folderUrl) {
-      return `${typeLabel} titled "${target.title}" inside the Google Drive folder ${folderUrl} (if it does not exist yet, create a new ${typeLabel} with this exact title inside that folder)`;
+      return `${typeLabel} titled "${target.title}" inside the Google Drive folder ${folderUrl} (if it does not exist yet, create a new ${typeLabel} with this exact title and move it into that folder — not My Drive root)`;
     }
     if (target.url) {
       return `${typeLabel} titled "${target.title}" (${target.url})`;
@@ -216,7 +216,11 @@
     const site = (config && config.site) || {};
     const desks = Array.isArray(config && config.desks) ? config.desks : [];
     const folderUrl = normalizeFolderUrl(site.driveFolderUrl, manifest);
+    const folderId = extractFolderId(folderUrl);
     const folderDisplay = folderUrl || "[YOUR_SHARED_GOOGLE_DRIVE_FOLDER_URL]";
+    const folderRef = isValidDriveId(folderId)
+      ? `${folderDisplay} (Folder ID: ${folderId})`
+      : folderDisplay;
 
     const fileLines = desks
       .map((desk, idx) => {
@@ -229,11 +233,15 @@
       })
       .join("\n");
 
-    return `Inside my Google Drive folder ${folderDisplay}, create any missing files from this list with the exact titles below (do not overwrite existing files):
+    return `Create any missing files from this list with the exact titles below (do not overwrite existing files), and place or move EVERY newly created file inside my shared Google Drive folder ${folderRef} — do NOT leave them in "My Drive" root:
 
 ${fileLines || '1. Google Doc: "Morning Briefing"'}
 
-Reply with ONLY a simple list of each file's title and its direct Google Docs or Google Sheets URL (one per line, like \`Title: https://docs.google.com/...\`).`;
+Important folder check:
+- After creating each file, move it into folder ${folderRef} and confirm its parent folder is that folder (not "My Drive" root), because files must be inside this shared folder to inherit Viewer permissions.
+- If your Google Drive tool creates files in "My Drive" root and cannot move them into a folder automatically, explicitly warn me at the end of your reply which files are still in "My Drive" root so I can drag them into the shared folder myself.
+
+Reply with a simple list of each file's title and its direct Google Docs or Google Sheets URL (one per line, like \`Title: https://docs.google.com/...\`).`;
   }
 
   function buildDeskPrompt(desk, config, manifest, options) {

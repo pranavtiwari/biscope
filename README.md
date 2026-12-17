@@ -22,6 +22,12 @@ Populate your Google Docs and Sheets automatically using **Gemini Scheduled Task
 
 ## Create Your Personal Newspaper in 5 Minutes (No GitHub Needed)
 
+### 0. First, Check If Your Gemini Can Edit Google Drive (10 Seconds)
+1. Enable **Google Workspace** in [Gemini Apps](https://gemini.google.com/apps).
+2. Run a quick test in [Gemini](https://gemini.google.com):
+   > `Create a new Google Doc titled "Biscope Drive Test" and write "Hello from Gemini" inside it, then reply with its Google Docs link.`
+3. Confirm Gemini returns a working `docs.google.com/document/d/...` link (you can delete the test doc afterward). If Gemini can only read Drive or drafts text in chat without editing Docs, switch to an account/plan with Google Workspace editing enabled before continuing.
+
 ### 1. Share ONE Google Drive Folder
 1. Create a folder in Google Drive (e.g., `My Newspaper`).
 2. Click **Share → General access → Anyone with the link → Viewer** (all Docs & Sheets placed inside inherit read-only access automatically; never put private files in this folder).
@@ -32,11 +38,9 @@ Open **[biscope.primegraph.in/setup.html](https://biscope.primegraph.in/setup.ht
 - Paste your shared Google Drive folder link.
 - Enter your newspaper title, first name, city, accent color, and choose which desks (plus any custom topics) you want.
 
-### 3. Run the One-Time Gemini Bootstrap Prompt
-In Step 3 of `setup.html`, copy the generated **Bootstrap Prompt** and run it once in Gemini (with the **Google Workspace** extension enabled). Gemini will:
-- Create every Google Doc & Sheet inside your shared folder (with Row 1 headers for Sheets).
-- Create a **`Biscope Config`** Google Doc in the same folder containing your settings and all the new Doc/Sheet IDs.
-- Reply with the direct link to **`Biscope Config`**.
+### 3. Create Blank Docs & Sheets Inside Your Shared Folder
+In Step 3 of `setup.html`, open your shared Drive folder and create one blank Google Doc or Sheet per desk, then paste each URL next to its row.
+- *(Optional)* You can also use the **Gemini Bootstrap Prompt** under Step 3's optional toggle, **but note:** Gemini's Google Drive connector often creates new files in your **`My Drive` root** instead of inside your shared folder. If that happens, drag/move the newly created files from `My Drive` into your shared folder so they inherit `"Anyone with the link → Viewer"` sharing.
 
 ### 4. Get Your Permanent Personal Newspaper Link
 Paste the **`Biscope Config`** Google Doc link into Step 4 of `setup.html` and click **Verify & Load**. You'll get your permanent personal link:

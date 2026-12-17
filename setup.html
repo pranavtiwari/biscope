@@ -542,9 +542,28 @@
     <!-- STEP 1 -->
     <section class="wizard-panel is-visible" data-step-panel="1">
       <div class="setup-card">
-        <span class="np-kicker">Step 1 of 5 · Connect Google Drive</span>
-        <h2>Share One Google Drive Folder &amp; Name Your Paper</h2>
+        <span class="np-kicker">Step 1 of 5 · Prerequisites &amp; Google Drive</span>
+        <h2>Verify Gemini Drive Editing &amp; Share One Drive Folder</h2>
         <p class="setup-hint">Everything lives in one view-only Google Drive folder that you own — no GitHub account, no login, and no backend server. Your newspaper is rendered live in your browser at <code>biscope.primegraph.in</code>.</p>
+
+        <div style="margin:0 0 1.25rem;padding:0.9rem 1rem;border:1px solid var(--accent-color, #b5381b);background:var(--paper-surface);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem;">
+            <strong style="font-family:var(--font-ui);font-size:0.92rem;">First: Check if Your Gemini Can Edit Google Drive (10 Seconds)</strong>
+            <span class="desk-badge">Prerequisite</span>
+          </div>
+          <p class="setup-hint" style="margin:0 0 0.55rem;">Biscope relies on Gemini (with the <strong>Google Workspace</strong> app enabled) being able to <strong>edit Google Docs &amp; Sheets</strong>. Some accounts only have read-only Drive access or have Google Workspace turned off. Run this quick test before setting up your folder:</p>
+          <textarea id="geminiDriveTestPrompt" class="code-output" style="min-height:60px;" readonly aria-label="Gemini Drive edit test prompt">Create a new Google Doc titled "Biscope Drive Test" and write "Hello from Gemini" inside it, then reply with its Google Docs link.</textarea>
+          <div class="setup-actions" style="margin-top:0.5rem;">
+            <button id="copyGeminiTestBtn" class="btn-primary-np" type="button">Copy Test Prompt</button>
+            <a class="np-btn-subtle" href="https://gemini.google.com/apps" target="_blank" rel="noopener noreferrer">1. Enable Google Workspace in Gemini ↗</a>
+            <a class="np-btn-subtle" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">2. Test in Gemini ↗</a>
+            <span id="geminiTestCopyStatus" class="np-dateline-text"></span>
+          </div>
+          <p class="setup-hint" style="margin:0.55rem 0 0.45rem;"><strong>Pass:</strong> Gemini creates the doc and returns a <code>docs.google.com/document/d/...</code> link (you can delete the test doc afterward). <strong>Fail:</strong> If Gemini says it cannot create/edit Drive files or only outputs text in chat, enable <strong>Google Workspace</strong> in Gemini Apps or switch to an account/plan that supports Google Docs editing before continuing.</p>
+          <div class="checklist-box" style="margin-top:0.5rem;padding-top:0.5rem;">
+            <label><input type="checkbox" id="chkGeminiCanEdit" /> I verified my Gemini can create &amp; edit Google Docs in Google Drive</label>
+          </div>
+        </div>
 
         <div class="guide-split">
           <div>
@@ -784,7 +803,7 @@
               <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.85rem;color:var(--ink-secondary);">
                 Optional: Try creating files via Gemini (or bulk-paste multiple URLs at once)
               </summary>
-              <p class="setup-hint" style="margin:0.5rem 0;">Note: Gemini's Google Drive connector can occasionally hang when creating multiple new files. If it stalls, just create blank files directly in your Drive folder above.</p>
+              <p class="setup-hint" style="margin:0.5rem 0;"><strong>Heads up — check "My Drive" if you use Gemini:</strong> Gemini's Google Drive connector frequently creates new Docs &amp; Sheets in your <strong>My Drive</strong> root instead of inside your shared folder (and can occasionally hang). If Gemini puts them in <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">My Drive ↗</a>, drag/move them into your shared Biscope folder so they inherit <em>"Anyone with the link → Viewer"</em> sharing — or just create blank files directly inside your shared folder using the checklist above.</p>
               <div id="bootstrapMeta" class="prompt-meta-bar"></div>
               <textarea id="bootstrapOutput" class="code-output" style="min-height:140px;" readonly aria-label="Bootstrap Drive Folder prompt"></textarea>
               <div class="setup-actions">
@@ -2221,7 +2240,7 @@
         renderCustomDesks();
         refreshOutputs();
         statusEl.className = matchedTargets.size ? "field-status is-ok" : "field-status is-warn";
-        statusEl.textContent = `✓ Matched ${matchedTargets.size} of ${targets.length} desks. Your Step 4 Config JSON is ready!`;
+        statusEl.textContent = `✓ Matched ${matchedTargets.size} of ${targets.length} desks. (If Gemini created these in "My Drive" root, move them into your shared folder so Biscope can read them.)`;
       });
 
       document.getElementById("copyPersonalLinkBtn").addEventListener("click", () => {
@@ -2299,6 +2318,10 @@
         a.download = "biscope-config.json";
         a.click();
         URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("copyGeminiTestBtn").addEventListener("click", () => {
+        copyTextFrom("geminiDriveTestPrompt", "geminiTestCopyStatus", "Test prompt copied!");
       });
 
       document.getElementById("copyBootstrapBtn").addEventListener("click", () => {
