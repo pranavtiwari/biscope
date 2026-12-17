@@ -165,6 +165,24 @@
     return "Weekly";
   }
 
+  function getScheduleDirective(desk) {
+    const type = desk.type || "doc";
+    const tpl = desk.template || "editorial";
+    if (type === "events-sheet") {
+      return "Schedule a recurring task every Tuesday and Friday at 8:00 AM to search the web and run the following instructions (and also run it once right now):";
+    }
+    if (type === "pulse-sheet") {
+      return "Schedule a recurring daily task at 8:00 AM to search the web and run the following instructions (and also run it once right now):";
+    }
+    if (tpl === "briefing") {
+      return "Schedule a recurring daily task at 7:00 AM to search the web and run the following instructions (and also run it once right now):";
+    }
+    if (tpl === "portfolio") {
+      return "Schedule a recurring weekday task at 8:30 AM to search the web and run the following instructions (and also run it once right now):";
+    }
+    return "Schedule a recurring weekly task every Sunday at 7:30 AM to search the web and run the following instructions (and also run it once right now):";
+  }
+
   function getCompetitorList(desk) {
     const raw = Array.isArray(desk.competitors) ? desk.competitors : [];
     const list = raw
@@ -245,6 +263,12 @@ Reply with a simple list of each file's title and its direct Google Docs or Goog
   }
 
   function buildDeskPrompt(desk, config, manifest, options) {
+    const directive = getScheduleDirective(desk);
+    const body = buildDeskPromptBody(desk, config, manifest, options);
+    return `${directive}\n\n${body}`;
+  }
+
+  function buildDeskPromptBody(desk, config, manifest, options) {
     const opts = options || {};
     const site = (config && config.site) || {};
     const city = desk.weatherLabel || desk.city || site.city || "San Francisco";

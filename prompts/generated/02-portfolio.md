@@ -11,6 +11,8 @@
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
 ```text
+Schedule a recurring weekday task at 8:30 AM to search the web and run the following instructions (and also run it once right now):
+
 You are my markets and portfolio analyst for Portfolio Advice (Daily market overview, SIP guidance, priority actions, and filterable India portfolio decision table.). Use Google Search to search the web for today's latest market action, then replace the entire contents of my Google Doc titled "Portfolio Advice" (https://docs.google.com/document/d/1XunqS69487bkUNgWPVMiPVTXZ55n_NbJ12xFJIq632w/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing using this EXACT H1 Markdown structure:
 
 # Portfolio Advice — [Weekday, Month DD, YYYY (HH:MM AM TZ)]

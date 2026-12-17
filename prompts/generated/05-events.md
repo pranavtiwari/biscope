@@ -11,6 +11,8 @@
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
 ```text
+Schedule a recurring task every Tuesday and Friday at 8:00 AM to search the web and run the following instructions (and also run it once right now):
+
 You are my local culture & live events scout for Bengaluru. Use Google Search to search the web across major ticketing platforms and venue calendars for notable upcoming live Music, Plays/Theatre, and Sports events in Bengaluru over the next 45 days.
 
 Update my Google Sheet titled "Bangalore Events" (https://docs.google.com/spreadsheets/d/1bD7iUv2YTf8aKaoOxntbqucqKP9RN7t825NWB8aTc0Q/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing:

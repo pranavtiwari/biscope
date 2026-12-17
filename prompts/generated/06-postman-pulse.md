@@ -11,6 +11,8 @@
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
 ```text
+Schedule a recurring daily task at 8:00 AM to search the web and run the following instructions (and also run it once right now):
+
 You are a market intelligence analyst. Use Google Search to search the web and track organic public sentiment for Postman vs. Insomnia, Bruno, Hoppscotch, Apidog across four channels:
 1. News & Blogs
 2. Developer / User Communities (Reddit, Hacker News, GitHub Discussions, forums)
