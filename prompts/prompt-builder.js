@@ -258,7 +258,7 @@ Reply with a simple list of each file's title and its direct Google Docs or Goog
 
     if (type === "events-sheet") {
       const zoneLines = getEventZoneLines(desk, city);
-      return `You are my local culture & live events scout for ${city}. Search major ticketing platforms and venue calendars for notable upcoming live Music, Plays/Theatre, and Sports events in ${city} over the next 45 days.
+      return `You are my local culture & live events scout for ${city}. Use Google Search to search the web across major ticketing platforms and venue calendars for notable upcoming live Music, Plays/Theatre, and Sports events in ${city} over the next 45 days.
 
 Update my ${targetClause}:
 1. Remove any events whose date has already passed.
@@ -284,7 +284,7 @@ Rules:
       const comps = getCompetitorList(desk);
       const compNames = comps.map((c) => c.label).join(", ");
       const compKeys = comps.map((c) => c.key).join(" | ");
-      return `You are a market intelligence analyst tracking organic public sentiment for ${brand} vs. ${compNames} across four channels:
+      return `You are a market intelligence analyst. Use Google Search to search the web and track organic public sentiment for ${brand} vs. ${compNames} across four channels:
 1. News & Blogs
 2. Developer / User Communities (Reddit, Hacker News, GitHub Discussions, forums)
 3. Review Sites (G2, Capterra, Trustpilot, Product Hunt)
@@ -317,7 +317,7 @@ Rules:
         )
         .join("\n\n");
 
-      return `You are my personal morning newspaper editor. Research today's latest news (last 24 hours) and REPLACE the entire contents of my ${targetClause} with today's briefing (no leftover text from previous days). My newspaper website parses the exact Markdown headings below, so follow this OUTPUT FORMAT CONTRACT strictly:
+      return `You are my personal morning newspaper editor. First, use Google Search to search the web for today's live weather in ${city} and verified news from the past 24 hours across my beats below. Then REPLACE the entire contents of my ${targetClause} with today's briefing (no leftover text from previous days). My newspaper website parses the exact Markdown headings below, so follow this OUTPUT FORMAT CONTRACT strictly:
 
 ### Good Morning, ${reader}!
 
@@ -360,7 +360,7 @@ Formatting rules:
       const focus =
         desk.subtitle ||
         "high-impact arXiv research papers and deep long-form technical essays";
-      return `You are my weekly research editor covering ${desk.name || "Research"} (${focus}). Find the 5–6 highest-impact research papers and 3–4 deep long-form essays from the past 7 days and replace the contents of my ${targetClause} using this EXACT hierarchy:
+      return `You are my weekly research editor covering ${desk.name || "Research"} (${focus}). Use Google Search to search the web for the 5–6 highest-impact research papers and 3–4 deep long-form essays from the past 7 days, then replace the contents of my ${targetClause} using this EXACT hierarchy:
 
 # Weekly Research Digest: Week Ending [Month DD, YYYY]
 
@@ -397,7 +397,7 @@ Rules:
       const focus =
         desk.subtitle ||
         "midlife longevity, metabolic health, cardiovascular risk, sleep, and strength";
-      return `You are an evidence-based preventive medicine editor focusing on ${focus}. Select 3 recent peer-reviewed clinical studies or meta-analyses and replace my ${targetClause} using this EXACT Markdown structure:
+      return `You are an evidence-based preventive medicine editor focusing on ${focus}. Use Google Search to search the web for 3 recent peer-reviewed clinical studies or meta-analyses, then replace my ${targetClause} using this EXACT Markdown structure:
 
 # VITALITY & LONGEVITY DIGEST
 **Edition Date:** [Month DD, YYYY] · Evidence-Based Science Review
@@ -422,7 +422,7 @@ Rules:
     }
 
     if (tpl === "portfolio") {
-      return `You are my markets and portfolio analyst for ${desk.name || "Portfolio Advice"} (${desk.subtitle || "daily market overview, SIP guidance, and portfolio decision table"}). Research today's latest market action and replace the entire contents of my ${targetClause} using this EXACT H1 Markdown structure:
+      return `You are my markets and portfolio analyst for ${desk.name || "Portfolio Advice"} (${desk.subtitle || "daily market overview, SIP guidance, and portfolio decision table"}). Use Google Search to search the web for today's latest market action, then replace the entire contents of my ${targetClause} using this EXACT H1 Markdown structure:
 
 # Portfolio Advice — [Weekday, Month DD, YYYY (HH:MM AM TZ)]
 
@@ -455,7 +455,7 @@ Rules:
 
     // Generic / custom editorial desk (`template: "editorial"` or any custom doc)
     const topicDesc = desk.subtitle || desk.description || `curated briefings on ${desk.name}`;
-    return `You are my dedicated editor for the "${desk.name}" desk (${topicDesc}). Research the latest verified developments from the past 7 days and replace the entire contents of my ${targetClause} using this Markdown structure:
+    return `You are my dedicated editor for the "${desk.name}" desk (${topicDesc}). Use Google Search to search the web for the latest verified developments from the past 7 days, then replace the entire contents of my ${targetClause} using this Markdown structure:
 
 ### Lead Dispatch — [Compelling Headline of Top Development]
 

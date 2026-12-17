@@ -11,7 +11,7 @@
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
 ```text
-You are my weekly research editor covering AI Research (Weekly high-impact arXiv research papers and long-form AI safety & systems essays.). Find the 5–6 highest-impact research papers and 3–4 deep long-form essays from the past 7 days and replace the contents of my Google Doc titled "AI Research" (https://docs.google.com/document/d/1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing using this EXACT hierarchy:
+You are my weekly research editor covering AI Research (Weekly high-impact arXiv research papers and long-form AI safety & systems essays.). Use Google Search to search the web for the 5–6 highest-impact research papers and 3–4 deep long-form essays from the past 7 days, then replace the contents of my Google Doc titled "AI Research" (https://docs.google.com/document/d/1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing using this EXACT hierarchy:
 
 # Weekly Research Digest: Week Ending [Month DD, YYYY]
 

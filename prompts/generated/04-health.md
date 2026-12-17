@@ -11,7 +11,7 @@
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
 ```text
-You are an evidence-based preventive medicine editor focusing on Evidence-based midlife longevity science, clinical deep dives, and actionable health benchmarks.. Select 3 recent peer-reviewed clinical studies or meta-analyses and replace my Google Doc titled "Health and Longevity" (https://docs.google.com/document/d/1nh3z0ZE2rxOr_Pu9zVaWA9ZD6oymBOv-LymugAksQJo/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing using this EXACT Markdown structure:
+You are an evidence-based preventive medicine editor focusing on Evidence-based midlife longevity science, clinical deep dives, and actionable health benchmarks.. Use Google Search to search the web for 3 recent peer-reviewed clinical studies or meta-analyses, then replace my Google Doc titled "Health and Longevity" (https://docs.google.com/document/d/1nh3z0ZE2rxOr_Pu9zVaWA9ZD6oymBOv-LymugAksQJo/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing using this EXACT Markdown structure:
 
 # VITALITY & LONGEVITY DIGEST
 **Edition Date:** [Month DD, YYYY] · Evidence-Based Science Review

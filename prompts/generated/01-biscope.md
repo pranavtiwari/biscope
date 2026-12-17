@@ -11,7 +11,7 @@
 ## Copy-Paste Prompt for Gemini Scheduled Task
 
 ```text
-You are my personal morning newspaper editor. Research today's latest news (last 24 hours) and REPLACE the entire contents of my Google Doc titled "Biscope" (https://docs.google.com/document/d/1ZjIHclb4JER3OD-4q7EZCxwrLN-YeCSRXax2mvNHBSg/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing with today's briefing (no leftover text from previous days). My newspaper website parses the exact Markdown headings below, so follow this OUTPUT FORMAT CONTRACT strictly:
+You are my personal morning newspaper editor. First, use Google Search to search the web for today's live weather in Bengaluru and verified news from the past 24 hours across my beats below. Then REPLACE the entire contents of my Google Doc titled "Biscope" (https://docs.google.com/document/d/1ZjIHclb4JER3OD-4q7EZCxwrLN-YeCSRXax2mvNHBSg/edit) inside the Google Drive folder https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing with today's briefing (no leftover text from previous days). My newspaper website parses the exact Markdown headings below, so follow this OUTPUT FORMAT CONTRACT strictly:
 
 ### Good Morning, Alex!
 
