@@ -320,7 +320,14 @@
       const usedIds = new Set(DESK_LIST.map((d) => d.docId || d.sheetId).filter(Boolean));
       const usedSlugs = new Set(DESK_LIST.map((d) => d.slug));
       for (const file of MANIFEST_FILES) {
-        if (file.kind !== "doc" || usedIds.has(file.id)) continue;
+        if (
+          file.kind !== "doc" ||
+          usedIds.has(file.id) ||
+          (HOSTED_CONFIG_ID && file.id === HOSTED_CONFIG_ID) ||
+          normalizeTitleKey(file.title) === "biscope config"
+        ) {
+          continue;
+        }
         let slug =
           file.title
             .toLowerCase()
