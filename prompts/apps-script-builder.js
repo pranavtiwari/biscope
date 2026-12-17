@@ -483,52 +483,96 @@ function formatSourceItems_(items) {
 }
 
 /* --------------------------------------------------------------------------
-   5. FREE-TIER GEMINI API CALLER (No Search Grounding -> $0 Free Tier)
+   5. FREE-TIER GEMINI API CALLER (Retry + Model Fallback on 503/429 spikes)
    -------------------------------------------------------------------------- */
+
+const FREE_TIER_FALLBACK_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash",
+];
 
 function callGeminiFree_(prompt) {
   const props = PropertiesService.getScriptProperties();
   const apiKey = (props.getProperty("GEMINI_API_KEY") || "").trim();
-  const model = (props.getProperty("GEMINI_MODEL") || DEFAULT_MODEL).trim();
+  const preferred = (props.getProperty("GEMINI_MODEL") || DEFAULT_MODEL).trim();
   if (!apiKey) throw new Error("Missing GEMINI_API_KEY in Script Properties.");
 
-  const url =
-    "https://generativelanguage.googleapis.com/v1beta/models/" +
-    encodeURIComponent(model) +
-    ":generateContent?key=" +
-    encodeURIComponent(apiKey);
-
-  const res = UrlFetchApp.fetch(url, {
-    method: "post",
-    contentType: "application/json",
-    muteHttpExceptions: true,
-    payload: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.4 },
-    }),
-  });
-
-  const code = res.getResponseCode();
-  const body = res.getContentText();
-  if (code !== 200) {
-    throw new Error("Gemini API HTTP " + code + ": " + body.slice(0, 300));
-  }
-
-  const json = JSON.parse(body);
-  const parts =
-    json.candidates &&
-    json.candidates[0] &&
-    json.candidates[0].content &&
-    json.candidates[0].content.parts;
-  if (!parts || !parts.length) {
-    throw new Error("Gemini API returned an empty response.");
-  }
-  return parts
-    .map(function (p) {
-      return p.text || "";
+  const models = [preferred].concat(
+    FREE_TIER_FALLBACK_MODELS.filter(function (m) {
+      return m !== preferred;
     })
-    .join("\\n")
-    .trim();
+  );
+
+  let lastErr = "Gemini API request failed.";
+
+  for (let mi = 0; mi < models.length; mi++) {
+    const model = models[mi];
+    const url =
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(model) +
+      ":generateContent?key=" +
+      encodeURIComponent(apiKey);
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const res = UrlFetchApp.fetch(url, {
+        method: "post",
+        contentType: "application/json",
+        muteHttpExceptions: true,
+        payload: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.4 },
+        }),
+      });
+
+      const code = res.getResponseCode();
+      const body = res.getContentText();
+
+      if (code === 200) {
+        const json = JSON.parse(body);
+        const parts =
+          json.candidates &&
+          json.candidates[0] &&
+          json.candidates[0].content &&
+          json.candidates[0].content.parts;
+        if (parts && parts.length) {
+          Logger.log("Generated with model: " + model);
+          return parts
+            .map(function (p) {
+              return p.text || "";
+            })
+            .join("\\n")
+            .trim();
+        }
+        lastErr = "Gemini API (" + model + ") returned an empty response.";
+        break;
+      }
+
+      lastErr = "Gemini API (" + model + ") HTTP " + code + ": " + body.slice(0, 300);
+
+      // Fail fast on auth/invalid-request errors (don't retry bad keys)
+      if (code === 400 || code === 401 || code === 403) {
+        throw new Error(lastErr);
+      }
+
+      // Model not found -> move immediately to next fallback model
+      if (code === 404) {
+        Logger.log("Model " + model + " unavailable (404); trying next fallback model...");
+        break;
+      }
+
+      // Transient overload / rate limit (503, 429, 500) -> retry once, then try next model
+      if (attempt < 2) {
+        Logger.log("Model " + model + " returned HTTP " + code + "; retrying in 3s...");
+        Utilities.sleep(3000);
+      } else {
+        Logger.log("Model " + model + " busy (HTTP " + code + "); switching to next fallback model...");
+      }
+    }
+  }
+
+  throw new Error(lastErr);
 }
 
 /* --------------------------------------------------------------------------
