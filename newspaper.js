@@ -380,9 +380,12 @@
   );
 
   function parseConfigFromMarkdown(md) {
-    const text = String(md || "").replace(/\r\n/g, "\n");
+    const text = String(md || "")
+      .replace(/^\uFEFF/, "")
+      .replace(/\r\n/g, "\n");
     const normalizeQuotes = (s) =>
       s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+    const stripInvalidJsonEscapes = (s) => s.replace(/\\([^"\\/bfnrtu])/g, "$1");
 
     const candidates = [];
     const fenceRe = /```(?:json|js|javascript)?\s*\n([\s\S]*?)```/gi;
@@ -402,6 +405,7 @@
         trimmed,
         normalizeQuotes(trimmed),
         normalizeQuotes(unescapeGdocMarkdown(trimmed)),
+        normalizeQuotes(stripInvalidJsonEscapes(unescapeGdocMarkdown(trimmed))),
       ];
       for (const attempt of attempts) {
         try {
@@ -438,15 +442,15 @@
       }
     }
 
-    const url = `https://docs.google.com/document/d/${encodeURIComponent(docId)}/export?format=md`;
+    const url = `https://docs.google.com/document/d/${encodeURIComponent(docId)}/export?format=txt`;
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) {
       throw new Error(
         `Could not read Biscope Config Doc (HTTP ${res.status}). Make sure the Doc or its Drive folder is shared as "Anyone with the link → Viewer".`
       );
     }
-    const md = await res.text();
-    const parsed = parseConfigFromMarkdown(md);
+    const txt = await res.text();
+    const parsed = parseConfigFromMarkdown(txt);
 
     if (typeof window !== "undefined" && window.sessionStorage) {
       try {
@@ -599,8 +603,8 @@
   }
 
   function unescapeGdocMarkdown(str) {
-    // Google Docs Markdown export escapes punctuation like \. \- \+ \$ \& \| \( \) \[ \] \~ \= \! \< \>
-    return String(str).replace(/\\([\\`*_{}[\]()#+\-.!|$&~=<>])/g, "$1");
+    // Google Docs Markdown export escapes punctuation like \. \- \+ \$ \& \| \( \) \[ \] \~ \= \! \< \> \:
+    return String(str).replace(/\\([\\`*_{}[\]()#+\-.!|$&~=<>:])/g, "$1");
   }
 
   function stripMarkdown(str) {
