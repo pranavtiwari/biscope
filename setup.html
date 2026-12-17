@@ -1096,7 +1096,7 @@
               <label for="appsScriptOutput">1. Copy Your Tailored <code>Biscope.gs</code> Script (100% Free Tier)</label>
               <textarea id="appsScriptOutput" class="code-output" style="min-height:220px;" readonly aria-label="Generated Biscope.gs Google Apps Script"></textarea>
               <div class="setup-actions">
-                <button id="copyAppsScriptBtn" class="btn-primary-np" type="button">Copy Biscope.gs</button>
+                <button id="copyAppsScriptBtn" class="btn-primary-np" type="button">Copy Biscope.gs (For script.new)</button>
                 <button id="downloadAppsScriptBtn" class="np-btn-subtle" type="button">Download Biscope.gs</button>
                 <a class="np-btn-subtle" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">1. Get Free API Key ↗</a>
                 <a class="np-btn-subtle" href="https://script.new" target="_blank" rel="noopener noreferrer">2. Open script.new ↗</a>
@@ -1120,11 +1120,12 @@
           <div>
             <div id="step4ConfigJsonWrap" class="setup-field full">
               <label for="configOutput" id="configOutputLabel">Updating an existing newspaper? Copy Updated <code>Biscope Config</code> JSON</label>
-              <p class="setup-hint" id="configOutputSubhint" style="margin:0.15rem 0 0.45rem;">You <strong>never</strong> need to edit <code>Biscope.gs</code> to add new sections later — just paste this updated JSON into your existing <code>Biscope Config</code> Google Doc, and <code>Biscope.gs</code> picks up your new desks automatically.</p>
+              <p class="setup-hint" id="configOutputSubhint" style="margin:0.15rem 0 0.45rem;">You <strong>never</strong> need to edit <code>Biscope.gs</code> to add new sections later — just paste this <strong>JSON only</strong> (not <code>Biscope.gs</code>) into your existing <code>Biscope Config</code> Google Doc, and <code>Biscope.gs</code> picks up your new desks automatically.</p>
               <textarea id="configOutput" class="code-output" style="min-height:170px;" readonly aria-label="Generated Biscope Config JSON"></textarea>
               <div class="setup-actions">
-                <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy Config JSON</button>
+                <button id="copyConfigBtn" class="btn-primary-np" type="button">Copy Config JSON (For Biscope Config Doc)</button>
                 <button id="downloadConfigBtn" class="np-btn-subtle" type="button">Download JSON</button>
+                <a id="openConfigDocBtn" class="np-btn-subtle hidden" href="#" target="_blank" rel="noopener noreferrer">Open Biscope Config Doc ↗</a>
                 <span id="copyStatus" class="np-dateline-text"></span>
               </div>
             </div>
@@ -2373,11 +2374,13 @@
         const openBtn = document.getElementById("openPersonalPaperBtn");
         const step5Btn = document.getElementById("livePersonalPaperBtn");
         const backBtn = document.getElementById("backToFrontPageLink");
+        const openConfigDocBtn = document.getElementById("openConfigDocBtn");
 
         if (!docId) {
           outEl.value = "";
           copyBtn.disabled = true;
           openBtn.classList.add("hidden");
+          if (openConfigDocBtn) openConfigDocBtn.classList.add("hidden");
           step5Btn.href = "index.html";
           step5Btn.textContent = "Open Front Page ↗";
           if (backBtn) backBtn.href = "index.html";
@@ -2390,6 +2393,10 @@
         copyBtn.disabled = false;
         openBtn.href = relativeUrl;
         openBtn.classList.remove("hidden");
+        if (openConfigDocBtn) {
+          openConfigDocBtn.href = `https://docs.google.com/document/d/${encodeURIComponent(docId)}/edit`;
+          openConfigDocBtn.classList.remove("hidden");
+        }
         step5Btn.href = relativeUrl;
         step5Btn.textContent = "Open My Personal Newspaper ↗";
         if (backBtn) backBtn.href = relativeUrl;
