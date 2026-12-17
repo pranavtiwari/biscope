@@ -119,7 +119,7 @@
       .trim();
   }
 
-  const DEFAULT_DRIVE_PROXY_URL = "https://drive-api.primegraph.in";
+  const DEFAULT_DRIVE_PROXY_URL = "https://biscope-drive-folder-proxy.pranavtiwari.workers.dev";
 
   function getDriveProxyUrl(overrideUrl) {
     const raw =
