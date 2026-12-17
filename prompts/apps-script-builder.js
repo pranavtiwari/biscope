@@ -77,14 +77,10 @@ function setupBiscope() {
   const configDocFile = getOrCreateConfigDoc_(folder, props, folderUrl);
   const configDocId = configDocFile.getId();
 
-  // Read live config and ensure every desk has a native Doc or Sheet inside the folder
+  // Read live config, ensure every desk has a native Doc/Sheet inside the folder,
+  // and write each desk's docId/sheetId back into Biscope Config so ?c= works immediately
   const cfg = loadLiveConfig_(folder, props);
-  const desks = Array.isArray(cfg.desks) ? cfg.desks : [];
-  desks.forEach(function (desk) {
-    const isSheet = (desk.type || "doc") !== "doc";
-    const title = getDeskDriveTitle_(desk);
-    getOrCreateDeskFile_(folder, title, isSheet ? "sheet" : "doc");
-  });
+  syncDeskFilesAndConfig_(folder, props, cfg, configDocFile);
 
   // Install daily (7:00 AM) and weekly (Sunday 7:30 AM) triggers
   installTriggers_();
@@ -96,8 +92,6 @@ function setupBiscope() {
   Logger.log("================================================================");
   Logger.log("Biscope setup complete! Bookmark your personal newspaper link:");
   Logger.log(BISCOPE_HOST + "/?c=" + configDocId);
-  Logger.log("Folder-based link (auto-discovers by name):");
-  Logger.log(BISCOPE_HOST + "/?f=" + folderId);
   Logger.log("Edit desks later at:");
   Logger.log(BISCOPE_HOST + "/setup.html?c=" + configDocId);
   Logger.log("Shared Google Drive Folder:");
@@ -125,6 +119,7 @@ function runDesksByCadence_(mode) {
   const props = PropertiesService.getScriptProperties();
   const folder = getOrCreateSharedFolder_(props);
   const cfg = loadLiveConfig_(folder, props);
+  syncDeskFilesAndConfig_(folder, props, cfg);
   const desks = Array.isArray(cfg.desks) ? cfg.desks : [];
 
   desks.forEach(function (desk) {
@@ -139,6 +134,44 @@ function runDesksByCadence_(mode) {
       Logger.log("Error updating desk " + (desk.name || desk.id) + ": " + err.message);
     }
   });
+}
+
+function syncDeskFilesAndConfig_(folder, props, cfg, existingConfigFile) {
+  const desks = Array.isArray(cfg.desks) ? cfg.desks : [];
+  let changed = false;
+
+  desks.forEach(function (desk) {
+    const isSheet = (desk.type || "doc") !== "doc";
+    const title = getDeskDriveTitle_(desk);
+    const file = getOrCreateDeskFile_(folder, title, isSheet ? "sheet" : "doc");
+    const fileId = file.getId();
+    if (isSheet) {
+      if (desk.sheetId !== fileId) {
+        desk.sheetId = fileId;
+        changed = true;
+      }
+    } else {
+      if (desk.docId !== fileId) {
+        desk.docId = fileId;
+        changed = true;
+      }
+    }
+  });
+
+  if (changed) {
+    const configFile =
+      existingConfigFile ||
+      findFileInFolder_(folder, "Biscope Config", "doc") ||
+      (props.getProperty("BISCOPE_CONFIG_DOC_ID")
+        ? DriveApp.getFileById(props.getProperty("BISCOPE_CONFIG_DOC_ID"))
+        : null);
+    if (configFile) {
+      const doc = DocumentApp.openById(configFile.getId());
+      doc.getBody().setText(JSON.stringify(cfg, null, 2));
+      doc.saveAndClose();
+      Logger.log("Synced desk file IDs into Biscope Config Doc.");
+    }
+  }
 }
 
 function getDeskCadence_(desk) {
