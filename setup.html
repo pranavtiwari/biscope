@@ -576,6 +576,10 @@
                   <a id="openStep1DriveLink" class="np-btn-subtle" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Open Google Drive ↗</a>
                 </div>
                 <span id="driveFolderStatus" class="field-status">Paste the folder link after sharing it as Anyone with the link → Viewer.</span>
+                <details id="driveFolderPreviewBox" class="hidden" style="margin-top:0.45rem;">
+                  <summary style="cursor:pointer;font-family:var(--font-ui);font-size:0.8rem;color:var(--ink-secondary);">Preview folder contents in Google Drive</summary>
+                  <iframe id="driveFolderPreviewFrame" title="Google Drive folder preview" style="width:100%;height:190px;margin-top:0.4rem;border:1px solid var(--rule-subtle);background:#fff;" loading="lazy"></iframe>
+                </details>
               </div>
               <div class="setup-field">
                 <label for="cfgTitle">Newspaper Title</label>
@@ -1662,29 +1666,145 @@
         };
       }
 
+      const driveFolderMetaCache = new Map();
+      const driveFolderPending = new Set();
+
+      function decodeBasicHtmlEntities(str) {
+        const doc = new DOMParser().parseFromString(String(str || ""), "text/html");
+        return (doc.documentElement.textContent || "").trim();
+      }
+
+      function parseDriveFolderTitleFromHtml(html) {
+        const m = String(html || "").match(/<title>([^<]+)<\/title>/i);
+        if (!m) return null;
+        const title = decodeBasicHtmlEntities(m[1]).replace(/\s*-\s*Google Drive\s*$/i, "").trim();
+        if (!title) return null;
+        if (/sign[- ]?in|google accounts|meet google drive|one place for all your files/i.test(title)) {
+          return { status: "private" };
+        }
+        if (/^error\b|not found|404|403/i.test(title)) {
+          return { status: "error" };
+        }
+        return { status: "ok", name: title };
+      }
+
+      async function fetchWithTimeout(url, timeoutMs) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.text();
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      async function lookupDriveFolderName(folderId) {
+        if (!folderId || driveFolderMetaCache.has(folderId) || driveFolderPending.has(folderId)) {
+          return;
+        }
+        driveFolderPending.add(folderId);
+        const targetUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}`;
+        const encoded = encodeURIComponent(targetUrl);
+        const candidates = [
+          () =>
+            fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, 4500).then((txt) => {
+              const parsed = JSON.parse(txt);
+              if (!parsed || typeof parsed.contents !== "string") throw new Error("Empty response");
+              return parsed.contents;
+            }),
+          () => fetchWithTimeout(`https://corsproxy.io/?url=${encoded}`, 4500),
+          () => fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, 4500),
+        ];
+
+        let meta = { status: "unknown" };
+        try {
+          const html = await Promise.any(
+            candidates.map((fn) =>
+              fn().then((body) => {
+                const parsed = parseDriveFolderTitleFromHtml(body);
+                if (!parsed) throw new Error("No folder title");
+                return body;
+              })
+            )
+          );
+          meta = parseDriveFolderTitleFromHtml(html) || { status: "unknown" };
+        } catch {
+          meta = { status: "unknown" };
+        } finally {
+          driveFolderPending.delete(folderId);
+          driveFolderMetaCache.set(folderId, meta);
+          if (PB.extractFolderId(val("cfgDrive")) === folderId) {
+            renderDriveFolderValidation(buildConfigObject());
+          }
+        }
+      }
+
       function renderDriveFolderValidation(cfg) {
         const raw = val("cfgDrive");
         const folderId = PB.extractFolderId(raw);
         const el = document.getElementById("driveFolderStatus");
         const openBtn = document.getElementById("openStep1DriveLink");
+        const previewBox = document.getElementById("driveFolderPreviewBox");
+        const previewFrame = document.getElementById("driveFolderPreviewFrame");
+
         if (folderId) {
           openBtn.href = PB.normalizeFolderUrl(raw, null);
           openBtn.textContent = "Open Folder ↗";
+          if (previewBox) {
+            previewBox.classList.remove("hidden");
+            const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}#list`;
+            previewBox.dataset.embedUrl = embedUrl;
+            if (previewBox.open && previewFrame && previewFrame.src !== embedUrl) {
+              previewFrame.src = embedUrl;
+            }
+          }
         } else {
           openBtn.href = "https://drive.google.com/drive/my-drive";
           openBtn.textContent = "Open Google Drive ↗";
+          if (previewBox) {
+            previewBox.classList.add("hidden");
+            previewBox.open = false;
+            delete previewBox.dataset.embedUrl;
+          }
+          if (previewFrame) previewFrame.removeAttribute("src");
         }
+
         if (!raw) {
           el.className = "field-status";
           el.textContent = "Paste the folder link after sharing it as Anyone with the link → Viewer.";
           return;
         }
-        if (folderId) {
-          el.className = "field-status is-ok";
-          el.textContent = `Folder ID detected: ${folderId}`;
-        } else {
+        if (!folderId) {
           el.className = "field-status is-warn";
           el.textContent = "Could not detect a Google Drive folder ID (expected .../folders/<id>).";
+          return;
+        }
+
+        // 1. Check drive-manifest.js first for instant folder name match
+        const manifest = window.BISCOPE_DRIVE_MANIFEST;
+        if (manifest && manifest.folderId === folderId && manifest.folderName) {
+          driveFolderMetaCache.set(folderId, { status: "ok", name: manifest.folderName });
+        }
+
+        const cached = driveFolderMetaCache.get(folderId);
+        if (cached && cached.status === "ok" && cached.name) {
+          el.className = "field-status is-ok";
+          el.textContent = `✓ Folder detected: "${cached.name}" (ID: ${folderId})`;
+        } else if (cached && cached.status === "private") {
+          el.className = "field-status is-warn";
+          el.textContent = `Folder ID detected (${folderId}), but it doesn't look publicly shared yet — set Share → Anyone with the link → Viewer.`;
+        } else if (cached && cached.status === "error") {
+          el.className = "field-status is-warn";
+          el.textContent = `Folder ID detected (${folderId}), but Google Drive returned an error — double-check the link and sharing settings.`;
+        } else if (cached && cached.status === "unknown") {
+          el.className = "field-status is-ok";
+          el.textContent = `Folder ID detected: ${folderId} (click Open Folder ↗ or Preview below to verify the folder name)`;
+        } else {
+          el.className = "field-status is-ok";
+          el.textContent = `Folder ID detected: ${folderId} — checking folder name…`;
+          lookupDriveFolderName(folderId);
         }
       }
 
@@ -2141,6 +2261,14 @@
           const statusEl = document.getElementById("driveFolderStatus");
           statusEl.className = "field-status is-warn";
           statusEl.textContent = "Clipboard empty or permission blocked — press Ctrl+V (Cmd+V on Mac) to paste.";
+        }
+      });
+
+      document.getElementById("driveFolderPreviewBox").addEventListener("toggle", (e) => {
+        const box = e.currentTarget;
+        const frame = document.getElementById("driveFolderPreviewFrame");
+        if (box.open && frame && box.dataset.embedUrl && frame.src !== box.dataset.embedUrl) {
+          frame.src = box.dataset.embedUrl;
         }
       });
 

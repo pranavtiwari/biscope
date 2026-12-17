@@ -108,6 +108,9 @@ async function main() {
   }
 
   const html = await res.text();
+  const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+  const rawTitle = titleMatch ? decodeHtmlEntities(titleMatch[1]).trim() : "";
+  const folderName = rawTitle && !/sign[- ]?in|google accounts|error/i.test(rawTitle) ? rawTitle : "";
   const files = parseEmbeddedFolderHtml(html);
 
   if (!files.length) {
@@ -119,6 +122,7 @@ async function main() {
   const unchanged =
     existing &&
     existing.folderId === folderId &&
+    (existing.folderName || "") === folderName &&
     JSON.stringify(existing.files) === JSON.stringify(files);
 
   if (unchanged) {
@@ -128,6 +132,7 @@ async function main() {
 
   const manifest = {
     folderId,
+    ...(folderName ? { folderName } : {}),
     syncedAt: new Date().toISOString(),
     files,
   };
