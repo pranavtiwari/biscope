@@ -915,7 +915,7 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (parsed && parsed.day === getTodayCacheKey() && typeof parsed.markdown === "string" && parsed.markdown.trim().length > 40) {
-        return parsed.markdown;
+        return normalizeEscapedRawMarkdown(parsed.markdown);
       }
     } catch {
       // Ignore storage access or JSON errors
@@ -934,9 +934,20 @@
     }
   }
 
+  function normalizeEscapedRawMarkdown(text) {
+    const raw = String(text || "");
+    const hasRealHeadings = /^#{1,6}\s+\S/m.test(raw);
+    const hasEscapedHeadings = /^(?:\\#){1,6}\s+\S/m.test(raw);
+    const hasEscapedBullets = /^\\[*+-]\s+\\\*\\\*/m.test(raw);
+    if (!hasRealHeadings && (hasEscapedHeadings || hasEscapedBullets)) {
+      return unescapeGdocMarkdown(raw);
+    }
+    return raw;
+  }
+
   async function fetchDocMarkdown(desk, { forceLive = true } = {}) {
     if (!isValidDriveId(desk.docId)) {
-      if (HOSTED_CONFIG_ID || !desk.fallback) {
+      if (HOSTED_CONFIG_ID || HOSTED_FOLDER_ID || !desk.fallback) {
         throw new Error(`No Google Doc ID configured for ${desk.name}`);
       }
     } else if (forceLive) {
@@ -944,7 +955,7 @@
       try {
         const res = await fetch(liveUrl, { cache: "no-store" });
         if (res.ok) {
-          const text = await res.text();
+          const text = normalizeEscapedRawMarkdown(await res.text());
           if (text && text.trim().length > 40) {
             setCachedLiveDoc(desk.slug, text);
             return { markdown: text, source: "live" };
@@ -955,7 +966,7 @@
       }
     }
 
-    if (HOSTED_CONFIG_ID || !desk.fallback) {
+    if (HOSTED_CONFIG_ID || HOSTED_FOLDER_ID || !desk.fallback) {
       throw new Error(`Waiting for content in ${desk.name}`);
     }
 
@@ -963,7 +974,7 @@
     if (!fallbackRes.ok) {
       throw new Error(`Unable to load ${desk.name}`);
     }
-    return { markdown: await fallbackRes.text(), source: "fallback" };
+    return { markdown: normalizeEscapedRawMarkdown(await fallbackRes.text()), source: "fallback" };
   }
 
   /* ------------------------------------------------------------------------

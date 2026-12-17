@@ -765,8 +765,93 @@ function updateDesk_(folder, cfg, desk) {
   }
 
   const output = callGeminiFree_(prompt);
-  const doc = DocumentApp.openById(file.getId());
-  doc.getBody().setText(output);
+  writeMarkdownToDoc_(file.getId(), output);
+}
+
+function writeMarkdownToDoc_(docId, markdown) {
+  const doc = DocumentApp.openById(docId);
+  const body = doc.getBody();
+  body.clear();
+
+  const headingMap = {
+    1: DocumentApp.ParagraphHeading.HEADING1,
+    2: DocumentApp.ParagraphHeading.HEADING2,
+    3: DocumentApp.ParagraphHeading.HEADING3,
+    4: DocumentApp.ParagraphHeading.HEADING4,
+  };
+
+  const lines = String(markdown || "")
+    .replace(/\\r\\n/g, "\\n")
+    .split("\\n");
+  let firstParagraphUsed = false;
+
+  function appendRichElement_(text, headingLevel, isBullet) {
+    let el;
+    if (isBullet) {
+      el = body.appendListItem("");
+      el.setGlyphType(DocumentApp.GlyphType.BULLET);
+    } else if (!firstParagraphUsed && body.getNumChildren() === 1) {
+      el = body.getChild(0).asParagraph();
+      firstParagraphUsed = true;
+    } else {
+      el = body.appendParagraph("");
+    }
+    if (headingLevel && headingMap[headingLevel]) {
+      el.setHeading(headingMap[headingLevel]);
+    }
+
+    const txt = el.editAsText();
+    // Parse inline **bold** and [label](url) tokens into native Google Docs formatting
+    const tokenRe = /\\*\\*([^*]+)\\*\\*|\\[([^\\]]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)/g;
+    let lastIdx = 0;
+    let cursor = 0;
+    let m;
+
+    while ((m = tokenRe.exec(text)) !== null) {
+      if (m.index > lastIdx) {
+        const plain = text.slice(lastIdx, m.index);
+        txt.appendText(plain);
+        cursor += plain.length;
+      }
+      if (m[1] != null) {
+        const boldStr = m[1];
+        txt.appendText(boldStr);
+        if (boldStr.length) {
+          txt.setBold(cursor, cursor + boldStr.length - 1, true);
+        }
+        cursor += boldStr.length;
+      } else if (m[2] != null && m[3] != null) {
+        const label = m[2];
+        const url = m[3];
+        txt.appendText(label);
+        if (label.length) {
+          txt.setLinkUrl(cursor, cursor + label.length - 1, url);
+        }
+        cursor += label.length;
+      }
+      lastIdx = tokenRe.lastIndex;
+    }
+    if (lastIdx < text.length) {
+      txt.appendText(text.slice(lastIdx));
+    }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const hMatch = line.match(/^(#{1,4})\\s+(.*)$/);
+    if (hMatch) {
+      appendRichElement_(hMatch[2].trim(), hMatch[1].length, false);
+      continue;
+    }
+    const bMatch = line.match(/^[*+-]\\s+(.*)$/);
+    if (bMatch) {
+      appendRichElement_(bMatch[1].trim(), 0, true);
+      continue;
+    }
+    appendRichElement_(line, 0, false);
+  }
+
   doc.saveAndClose();
 }
 
