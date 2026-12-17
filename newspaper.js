@@ -465,15 +465,64 @@
     return parsed;
   }
 
+  function decodeHtmlEntitiesBasic(str) {
+    return String(str || "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&#x27;/gi, "'")
+      .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+  }
+
+  function parseEmbeddedFolderHtml(folderId, html) {
+    const titleMatch = String(html || "").match(/<title>([^<]+)<\/title>/i);
+    const rawTitle = titleMatch
+      ? decodeHtmlEntitiesBasic(titleMatch[1]).replace(/\s*-\s*Google Drive\s*$/i, "").trim()
+      : "";
+    if (!rawTitle || /sign[- ]?in|google accounts|meet google drive/i.test(rawTitle)) {
+      return { folderId, folderName: "", shared: false, reason: "not_shared", files: [] };
+    }
+    if (/^error\b|not found|404|403/i.test(rawTitle)) {
+      return { folderId, folderName: "", shared: false, reason: "not_found", files: [] };
+    }
+    const files = [];
+    const seen = new Set();
+    const blocks = String(html || "").split('<div class="flip-entry"');
+    for (const block of blocks.slice(1)) {
+      const linkMatch = block.match(
+        /href="https:\/\/docs\.google\.com\/(document|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/
+      );
+      const entryTitleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
+      if (!linkMatch || !entryTitleMatch) continue;
+      const kind = linkMatch[1] === "spreadsheets" ? "sheet" : "doc";
+      const id = linkMatch[2];
+      const title = decodeHtmlEntitiesBasic(entryTitleMatch[1]).trim();
+      if (!id || !title || seen.has(id)) continue;
+      seen.add(id);
+      files.push({ id, kind, title });
+    }
+    files.sort((a, b) => a.title.localeCompare(b.title));
+    return { folderId, folderName: rawTitle, shared: true, files };
+  }
+
+  async function fetchTextWithTimeout(url, timeoutMs) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   async function fetchDriveFolderManifest(folderIdOrUrl, { force = false, proxyUrl = "" } = {}) {
     const folderId = extractDriveFolderId(folderIdOrUrl);
     if (!folderId) {
       throw new Error("Invalid Google Drive folder ID.");
-    }
-
-    const base = getDriveProxyUrl(proxyUrl);
-    if (!base) {
-      throw new Error("Drive folder proxy URL is not configured.");
     }
 
     const cacheKey = `biscope_drive_folder_v1_${folderId}`;
@@ -490,18 +539,7 @@
       }
     }
 
-    const reqUrl = `${base}/?id=${encodeURIComponent(folderId)}${force ? "&nocache=1" : ""}`;
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
-    try {
-      const res = await fetch(reqUrl, {
-        cache: "no-store",
-        signal: ctrl ? ctrl.signal : undefined,
-      });
-      if (!res.ok) {
-        throw new Error(`Drive folder proxy returned HTTP ${res.status}`);
-      }
-      const data = await res.json();
+    const saveCache = (data) => {
       if (data && data.shared && typeof window !== "undefined" && window.sessionStorage) {
         try {
           window.sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
@@ -510,9 +548,47 @@
         }
       }
       return data;
-    } finally {
-      if (timer) clearTimeout(timer);
+    };
+
+    // 1. Primary: Biscope Cloudflare Worker proxy (drive-api.primegraph.in)
+    const base = getDriveProxyUrl(proxyUrl);
+    if (base) {
+      try {
+        const reqUrl = `${base}/?id=${encodeURIComponent(folderId)}${force ? "&nocache=1" : ""}`;
+        const raw = await fetchTextWithTimeout(reqUrl, 3500);
+        const data = JSON.parse(raw);
+        if (data && typeof data.shared === "boolean") {
+          return saveCache(data);
+        }
+      } catch {
+        // Fall through to public CORS proxy fallback if Worker isn't deployed yet
+      }
     }
+
+    // 2. Fallback: public CORS proxy against embeddedfolderview (until Worker is deployed)
+    const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}#list`;
+    const encoded = encodeURIComponent(embedUrl);
+    const candidates = [
+      () =>
+        fetchTextWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, 5000).then((txt) => {
+          const parsed = JSON.parse(txt);
+          if (!parsed || typeof parsed.contents !== "string") throw new Error("Empty response");
+          return parsed.contents;
+        }),
+      () => fetchTextWithTimeout(`https://corsproxy.io/?url=${encoded}`, 5000),
+      () => fetchTextWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, 5000),
+    ];
+
+    const html = await Promise.any(
+      candidates.map((fn) =>
+        fn().then((body) => {
+          if (!/<title>/i.test(body)) throw new Error("Not HTML");
+          return body;
+        })
+      )
+    );
+    const data = parseEmbeddedFolderHtml(folderId, html);
+    return saveCache(data);
   }
 
   function needsManifestResolution(cfg) {
