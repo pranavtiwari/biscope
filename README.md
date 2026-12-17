@@ -22,12 +22,6 @@ Populate your Google Docs and Sheets automatically using **Gemini Scheduled Task
 
 ## Create Your Personal Newspaper in 5 Minutes (No GitHub Needed)
 
-### 0. First, Check If Your Gemini Can Edit Google Drive (10 Seconds)
-1. Enable **Google Workspace** in [Gemini Apps](https://gemini.google.com/apps).
-2. Run a quick test in [Gemini](https://gemini.google.com):
-   > `Create a new Google Doc titled "Biscope Drive Test" and write "Hello from Gemini" inside it, then reply with its Google Docs link.`
-3. Confirm Gemini returns a working `docs.google.com/document/d/...` link (you can delete the test doc afterward). If Gemini can only read Drive or drafts text in chat without editing Docs, switch to an account/plan with Google Workspace editing enabled before continuing.
-
 ### 1. Share ONE Google Drive Folder
 1. Create a folder in Google Drive (e.g., `My Newspaper`).
 2. Click **Share → General access → Anyone with the link → Viewer** (all Docs & Sheets placed inside inherit read-only access automatically; never put private files in this folder).
@@ -69,7 +63,7 @@ In Step 5 of `setup.html`, copy each desk's pre-filled prompt and schedule it as
 
 | File | Purpose |
 | :--- | :--- |
-| [`setup.html`](setup.html) | Interactive 5-step wizard to check Gemini Drive editing, connect a Drive folder, review file names, get a `?c=...` link, and copy Gemini prompts |
+| [`setup.html`](setup.html) | Interactive 5-step wizard to connect a Drive folder, review file names, get a `?c=...` link, and copy Gemini prompts |
 | [`index.html`](index.html) | Front Page broadsheet aggregating live desks |
 | [`desk.html`](desk.html) | Universal Google Doc desk page (`desk.html?slug=<id>`) |
 | [`events.html`](events.html) / [`app.js`](app.js) | Interactive Local Events Tracker (Google Sheet) |
