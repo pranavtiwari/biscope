@@ -1537,6 +1537,8 @@
 
   function enhancePortfolioTables(containerEl, toolbarEl) {
     const tables = containerEl.querySelectorAll("table.np-table");
+    let toolbarBound = false;
+
     tables.forEach((table) => {
       const headers = Array.from(table.querySelectorAll("thead th")).map((th) =>
         th.textContent.trim().toLowerCase()
@@ -1584,10 +1586,11 @@
         });
       });
 
-      if (toolbarEl) {
+      if (toolbarEl && !toolbarBound) {
+        toolbarBound = true;
         toolbarEl.classList.remove("hidden");
         toolbarEl.innerHTML = `
-          <div class="fp-section-label">Filter India Decision Table</div>
+          <div class="fp-section-label">Filter Portfolio Table</div>
           <div class="desk-pills" role="group" aria-label="Filter holdings by action">
             <button type="button" class="desk-pill active" data-action-filter="ALL">All (${actionCounts.all})</button>
             <button type="button" class="desk-pill" data-action-filter="SL">SL Alert (${actionCounts.SL})</button>
@@ -1613,21 +1616,53 @@
 
   function renderPortfolioBroadsheet(md) {
     const sections = splitMarkdownByHeading(md, 1);
-    const titleSec = sections.find((s) => /portfolio advice/i.test(s.heading));
-    const execSec = sections.find((s) => /executive summary/i.test(s.heading));
-    const macroSec = sections.find((s) => /macroeconomic|global overview/i.test(s.heading));
-    const actionsSec = sections.find((s) => /priority buy\/sell|quality swap/i.test(s.heading));
-    const watchSec = sections.find((s) => /watchlist/i.test(s.heading));
-    const tableSec = sections.find((s) => /decision table/i.test(s.heading));
+    const hasMdTable = (text) => /^\|.+\|\s*\n\|[\s:|-]+\|/m.test(text || "");
+    const used = new Set();
+    const takeSection = (pred) => {
+      const found = sections.find((s) => !used.has(s) && s.heading && pred(s));
+      if (found) used.add(found);
+      return found || null;
+    };
+
+    const titleSec = takeSection((s) => /portfolio advice/i.test(s.heading));
+    const execSec = takeSection((s) =>
+      /executive summary|morning summary|market overview|summary\s*&/i.test(s.heading)
+    );
+    const macroSec = takeSection((s) => /macroeconomic|global overview|market cues/i.test(s.heading));
+    const actionsSec = takeSection((s) =>
+      /priority (?:buy\/sell|actions)|quality swap|carryover/i.test(s.heading)
+    );
+    const tableSec =
+      takeSection((s) =>
+        /decision table|india portfolio table|portfolio table|holdings table/i.test(s.heading)
+      ) ||
+      takeSection((s) => hasMdTable(s.body) && !/watchlist/i.test(s.heading));
+    const watchSec = takeSection((s) => /watchlist/i.test(s.heading));
+    const watchIsTable = Boolean(watchSec && hasMdTable(watchSec.body));
+
+    // Preserve every remaining H1 section (and any non-empty preamble) so nothing is silently dropped.
+    const extraSecs = sections
+      .filter((s) => !used.has(s) && (s.heading || (s.body && s.body.trim())))
+      .map((sec, idx) => ({
+        sec,
+        id: `port-extra-${idx + 1}`,
+        label: sec.heading ? sec.heading.replace(/\s*\([^)]*\)\s*$/, "").trim() : "Overview",
+      }));
 
     const summary = extractPortfolioSummary(md);
 
+    const shortLabel = (heading, fallback) => {
+      const clean = (heading || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      return clean || fallback;
+    };
+
     const indexItems = [
-      ...(execSec ? [{ id: "port-exec", label: "Executive Summary" }] : []),
-      ...(macroSec ? [{ id: "port-macro", label: "Macro & Global" }] : []),
-      ...(actionsSec ? [{ id: "port-actions", label: "Priority Actions" }] : []),
-      ...(watchSec ? [{ id: "port-watch", label: "Watchlist" }] : []),
-      ...(tableSec ? [{ id: "port-table", label: "India Decision Table" }] : []),
+      ...(execSec ? [{ id: "port-exec", label: shortLabel(execSec.heading, "Summary") }] : []),
+      ...(macroSec ? [{ id: "port-macro", label: shortLabel(macroSec.heading, "Macro & Global") }] : []),
+      ...(actionsSec ? [{ id: "port-actions", label: shortLabel(actionsSec.heading, "Priority Actions") }] : []),
+      ...(tableSec ? [{ id: "port-table", label: shortLabel(tableSec.heading, "Portfolio Table") }] : []),
+      ...(watchSec ? [{ id: "port-watch", label: shortLabel(watchSec.heading, "Watchlist") }] : []),
+      ...extraSecs.map((e) => ({ id: e.id, label: e.label })),
     ];
 
     let html = renderIndexBar(indexItems);
@@ -1642,66 +1677,95 @@
     }
     html += `</section>`;
 
-    // 2-Column Editorial Split: Left (Executive + Macro), Right (Numbered Actions + Watchlist Box)
-    html += `<section class="bs-split-even">`;
+    // 2-Column Editorial Split: Left (Executive + Macro), Right (Actions + prose Watchlist Box)
+    const hasLeftCol = Boolean(execSec || macroSec);
+    const hasRightCol = Boolean(actionsSec || (watchSec && !watchIsTable));
+    if (hasLeftCol || hasRightCol) {
+      html += `<section class="${hasLeftCol && hasRightCol ? "bs-split-even" : "bs-prose"}">`;
 
-    html += `<div class="bs-col bs-prose">`;
-    if (execSec) {
-      html += `<div id="port-exec">`;
-      html += `<span class="np-kicker">Opening Bell</span>`;
-      html += `<h2 class="bs-headline-lg">${escapeHtml(execSec.heading)}</h2>`;
-      html += parseMarkdown(execSec.body);
-      html += `</div>`;
-    }
-    if (macroSec) {
-      html += `<hr class="np-rule-single" />`;
-      html += `<div id="port-macro">`;
-      html += `<span class="np-kicker">Global Tape</span>`;
-      html += `<h2 class="bs-headline-lg">${escapeHtml(macroSec.heading)}</h2>`;
-      html += parseMarkdown(macroSec.body);
-      html += `</div>`;
-    }
-    html += `</div>`;
-
-    html += `<div class="bs-col">`;
-    if (actionsSec) {
-      html += `<div id="port-actions" style="margin-bottom:1.75rem;">`;
-      html += `<span class="np-kicker">Action Desk</span>`;
-      html += `<h2 class="bs-headline-lg">${escapeHtml(actionsSec.heading)}</h2>`;
-      const actionLines = actionsSec.body
-        .split("\n")
-        .map((l) => l.trim())
-        .filter((l) => /^\d+\.\s+/.test(l));
-      if (actionLines.length) {
-        html += `<div class="bs-action-list">`;
-        actionLines.forEach((line, idx) => {
-          const text = line.replace(/^\d+\.\s+/, "");
-          html += `<div class="bs-action-item"><div class="bs-action-num">0${idx + 1}</div><div class="bs-prose"><p style="margin:0">${renderInline(text)}</p></div></div>`;
-        });
+      if (hasLeftCol) {
+        html += `<div class="bs-col bs-prose">`;
+        if (execSec) {
+          html += `<div id="port-exec">`;
+          html += `<span class="np-kicker">Opening Bell</span>`;
+          html += `<h2 class="bs-headline-lg">${escapeHtml(execSec.heading)}</h2>`;
+          html += parseMarkdown(execSec.body);
+          html += `</div>`;
+        }
+        if (macroSec) {
+          if (execSec) html += `<hr class="np-rule-single" />`;
+          html += `<div id="port-macro">`;
+          html += `<span class="np-kicker">Global Tape</span>`;
+          html += `<h2 class="bs-headline-lg">${escapeHtml(macroSec.heading)}</h2>`;
+          html += parseMarkdown(macroSec.body);
+          html += `</div>`;
+        }
         html += `</div>`;
-      } else {
-        html += `<div class="bs-prose">${parseMarkdown(actionsSec.body)}</div>`;
       }
-      html += `</div>`;
-    }
-    if (watchSec) {
-      html += `<div class="bs-sidebar-box bs-prose" id="port-watch">`;
-      html += `<span class="np-kicker">Radar</span>`;
-      html += `<h3 class="bs-headline-md" style="margin-top:0;color:var(--ink-primary);text-transform:none;letter-spacing:0;">${escapeHtml(watchSec.heading)}</h3>`;
-      html += parseMarkdown(watchSec.body);
-      html += `</div>`;
-    }
-    html += `</div>`;
-    html += `</section>`;
 
-    // Full-Width Decision Table Section
+      if (hasRightCol) {
+        html += `<div class="bs-col">`;
+        if (actionsSec) {
+          html += `<div id="port-actions" style="margin-bottom:1.75rem;">`;
+          html += `<span class="np-kicker">Action Desk</span>`;
+          html += `<h2 class="bs-headline-lg">${escapeHtml(actionsSec.heading)}</h2>`;
+          const nonEmptyLines = actionsSec.body
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const allNumbered =
+            nonEmptyLines.length > 0 && nonEmptyLines.every((l) => /^\d+\.\s+/.test(l));
+          if (allNumbered) {
+            html += `<div class="bs-action-list">`;
+            nonEmptyLines.forEach((line, idx) => {
+              const text = line.replace(/^\d+\.\s+/, "");
+              html += `<div class="bs-action-item"><div class="bs-action-num">0${idx + 1}</div><div class="bs-prose"><p style="margin:0">${renderInline(text)}</p></div></div>`;
+            });
+            html += `</div>`;
+          } else {
+            html += `<div class="bs-prose">${parseMarkdown(actionsSec.body)}</div>`;
+          }
+          html += `</div>`;
+        }
+        if (watchSec && !watchIsTable) {
+          html += `<div class="bs-sidebar-box bs-prose" id="port-watch">`;
+          html += `<span class="np-kicker">Radar</span>`;
+          html += `<h3 class="bs-headline-md" style="margin-top:0;color:var(--ink-primary);text-transform:none;letter-spacing:0;">${escapeHtml(watchSec.heading)}</h3>`;
+          html += parseMarkdown(watchSec.body);
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+
+      html += `</section>`;
+    }
+
+    // Full-Width Primary Portfolio / Decision Table Section
     if (tableSec) {
       html += `<div class="bs-section-banner" id="port-table">`;
       html += `<h2 class="bs-section-title">${escapeHtml(tableSec.heading)}</h2>`;
       html += `<span class="bs-section-meta">Live Stop-Loss &amp; Accumulation Levels</span>`;
       html += `</div>`;
       html += `<div id="portfolioTableToolbar" class="desk-toolbar hidden"></div>`;
-      html += `<section>${parseMarkdown(tableSec.body)}</section>`;
+      html += `<section class="bs-prose">${parseMarkdown(tableSec.body)}</section>`;
+    }
+
+    // Full-Width Watchlist Table Section (when watchlist is a Markdown table)
+    if (watchSec && watchIsTable) {
+      html += `<div class="bs-section-banner" id="port-watch">`;
+      html += `<h2 class="bs-section-title">${escapeHtml(watchSec.heading)}</h2>`;
+      html += `<span class="bs-section-meta">Radar Candidates</span>`;
+      html += `</div>`;
+      html += `<section class="bs-prose">${parseMarkdown(watchSec.body)}</section>`;
+    }
+
+    // Render any additional H1 sections (e.g. Sheet Updates Audit, Mutual Funds, etc.)
+    for (const { sec, id } of extraSecs) {
+      html += `<div class="bs-section-banner" id="${id}">`;
+      html += `<h2 class="bs-section-title">${escapeHtml(sec.heading || "Additional Notes")}</h2>`;
+      html += `<span class="bs-section-meta">Portfolio Desk</span>`;
+      html += `</div>`;
+      html += `<section class="bs-prose">${parseMarkdown(sec.body)}</section>`;
     }
 
     return html;
