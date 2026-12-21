@@ -1053,7 +1053,15 @@
       throw new Error(`Waiting for content in ${desk.name}`);
     }
 
-    const fallbackRes = await fetch(desk.fallback);
+    const isSubRoute =
+      typeof window !== "undefined" &&
+      window.location &&
+      /\/magazine(?:\/|$)/.test(window.location.pathname || "");
+    const fallbackUrl =
+      isSubRoute && !/^(?:https?:|\/|\.\.\/)/i.test(desk.fallback)
+        ? `../${desk.fallback}`
+        : desk.fallback;
+    const fallbackRes = await fetch(fallbackUrl);
     if (!fallbackRes.ok) {
       throw new Error(`Unable to load ${desk.name}`);
     }
@@ -2165,6 +2173,7 @@
     // Dynamic sticky navigation bar
     const homeHref = withConfigParam("index.html");
     const setupHref = withConfigParam("setup.html");
+    const magazineHref = withConfigParam("magazine/");
     const navEl = document.querySelector(".np-nav");
     if (navEl) {
       const navParts = [
@@ -2178,6 +2187,23 @@
         );
       }
       navEl.innerHTML = navParts.join("");
+    }
+
+    // Add Magazine Edition toggle button in utility bar
+    const utilityRight = document.querySelector(".np-utility-right");
+    if (utilityRight) {
+      let magLink = document.getElementById("npMagazineLink");
+      if (!magLink) {
+        magLink = document.createElement("a");
+        magLink.id = "npMagazineLink";
+        magLink.className = "np-btn-subtle";
+        magLink.title = "Switch to Magazine Edition";
+        magLink.innerHTML =
+          `<svg class="np-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>` +
+          `<span>Magazine</span>`;
+        utilityRight.insertBefore(magLink, utilityRight.firstChild);
+      }
+      magLink.setAttribute("href", magazineHref);
     }
 
     // Preserve ?c= on any static masthead / home / setup links
@@ -2195,6 +2221,7 @@
     if (footerLinksEl) {
       footerLinksEl.innerHTML =
         `<a href="${escapeHtml(homeHref)}">Front Page</a>` +
+        `<a href="${escapeHtml(magazineHref)}">Magazine</a>` +
         DESK_LIST.map(
           (desk) => `<a href="${escapeHtml(desk.page)}">${escapeHtml(desk.shortName)}</a>`
         ).join("") +
@@ -2959,12 +2986,36 @@
     HOSTED_CONFIG_ID,
     HOSTED_FOLDER_ID,
     HOSTED_CONFIG_ERROR,
+    getState: () => ({
+      SITE,
+      DESKS,
+      DESK_LIST,
+      FRONT_PAGE_CONFIG,
+      DRIVE_FOLDER_URL,
+      HOSTED_CONFIG_ID,
+      HOSTED_FOLDER_ID,
+      HOSTED_CONFIG_ERROR,
+    }),
     ready,
     withConfigParam,
     parseConfigFromMarkdown,
     fetchDriveFolderManifest,
     fetchHostedConfigDoc,
     loadHostedConfig,
+    fetchDocMarkdown,
+    getCachedLiveDoc,
+    parseMarkdown,
+    renderInline,
+    splitMarkdownByHeading,
+    stripMarkdown,
+    escapeHtml,
+    truncateExcerpt,
+    extractBiscopeSummary,
+    extractPortfolioSummary,
+    extractAiSummary,
+    extractHealthSummary,
+    enhancePortfolioTables,
+    isPlaceholderId,
     initFrontPage,
     initDocPage,
     hydrateDateline,

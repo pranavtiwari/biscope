@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Primegraph Magazine — Live Digital Edition</title>
+  <meta name="description" content="Editorial magazine edition of The Primegraph Chronicle — world dispatches, portfolio intelligence, AI research, longevity science, and city culture synced live from Google Drive." />
+  <meta name="theme-color" content="#141413" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="magazine.css" />
+</head>
+<body class="mag-body">
+  <!-- Reading Progress Hairline -->
+  <div id="magProgressBar" class="mag-progress-bar" aria-hidden="true"></div>
+
+  <!-- Top Editorial Folio Bar -->
+  <div class="mag-topbar">
+    <div class="mag-topbar-inner">
+      <div class="mag-topbar-left">
+        <span id="magSyncPill" class="mag-sync-pill is-loading">
+          <span class="mag-sync-dot"></span>
+          <span id="magSyncText">Syncing issue…</span>
+        </span>
+        <span id="magIssueMeta" class="mag-issue-meta"></span>
+      </div>
+
+      <div class="mag-topbar-right">
+        <div class="mag-edition-switch" role="group" aria-label="Switch reading format">
+          <a id="magSwitchNewspaper" class="mag-switch-btn" href="../index.html">Newspaper</a>
+          <span class="mag-switch-btn is-active" aria-current="page">Magazine</span>
+        </div>
+        <button id="magRefreshBtn" class="mag-btn-ghost" type="button" title="Fetch latest live editions from Google Drive">
+          <svg class="mag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Refresh</span>
+        </button>
+        <a id="magDriveLink" class="mag-btn-ghost" href="https://drive.google.com/drive/folders/1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy?usp=sharing" target="_blank" rel="noopener noreferrer" title="Open Google Drive Folder">
+          <span>Drive</span>
+          <svg class="mag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Masthead -->
+  <header class="mag-masthead">
+    <div class="mag-masthead-inner">
+      <div class="mag-masthead-eyebrow">
+        <span id="magEditionLabel">Bengaluru Edition</span>
+        <span class="mag-dot" aria-hidden="true">·</span>
+        <span id="magDateline"></span>
+        <span class="mag-dot" aria-hidden="true">·</span>
+        <span id="magIssueNumber">Digital Magazine</span>
+      </div>
+      <a id="magMastheadLink" class="mag-wordmark-link" href="#cover">
+        <h1 id="magTitle" class="mag-wordmark">The Primegraph</h1>
+      </a>
+      <p id="magMotto" class="mag-tagline">World Dispatch · Markets · AI Research · Vitality · Culture</p>
+    </div>
+  </header>
+
+  <!-- Sticky Department Navigator -->
+  <div class="mag-dept-bar">
+    <div class="mag-dept-inner">
+      <nav id="magDeptNav" class="mag-dept-nav" aria-label="Magazine departments">
+        <button type="button" class="mag-dept-tab is-active" data-mag-view="cover">Cover &amp; Contents</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Editorial Canvas -->
+  <main class="mag-main" id="magMain">
+    <!-- VIEW 1: Cover Spread & Curated Issue Overview -->
+    <div id="magCoverView" class="mag-view">
+      <!-- Hero Cover Spread -->
+      <section class="mag-cover-spread" aria-label="Cover story and table of contents">
+        <article class="mag-cover-feature">
+          <figure class="mag-cover-art-wrap">
+            <img
+              src="cover-art.jpg"
+              alt="Editorial ink illustration of a rising sun over a modern skyline with orbital arcs and botanical leaves"
+              class="mag-cover-art"
+              loading="eager"
+            />
+            <figcaption class="mag-cover-caption">
+              <span id="magCoverKicker" class="mag-kicker-light">Cover Story · World Dispatch</span>
+              <span id="magCoverWeather" class="mag-weather-tag">Syncing local weather…</span>
+            </figcaption>
+          </figure>
+
+          <div class="mag-cover-copy">
+            <div class="mag-cover-meta">
+              <span id="magCoverDate">Fetching latest dispatch…</span>
+              <span class="mag-dot" aria-hidden="true">·</span>
+              <span id="magCoverReadTime">Feature</span>
+            </div>
+            <h2 id="magCoverHeadline" class="mag-cover-headline">
+              Syncing today’s cover dispatch from Google Drive…
+            </h2>
+            <p id="magCoverStandfirst" class="mag-cover-standfirst">
+              Preparing the lead investigative briefing, global market posture, research digests, and cultural listings for this issue.
+            </p>
+            <div class="mag-cover-actions">
+              <button id="magReadCoverBtn" type="button" class="mag-btn-primary">
+                <span>Read Cover Feature</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <a id="magCoverNewspaperLink" class="mag-link-editorial" href="../biscope.html">
+                Open in Broadsheet
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Obsidian "In This Issue" Contents Panel -->
+        <aside class="mag-toc-panel" aria-label="In This Issue">
+          <div class="mag-toc-header">
+            <span class="mag-toc-eyebrow">In This Issue</span>
+            <span id="magTocCount" class="mag-toc-count">6 Departments</span>
+          </div>
+          <ol id="magTocList" class="mag-toc-list">
+            <li class="mag-toc-skeleton">Loading issue contents…</li>
+          </ol>
+          <div class="mag-toc-footer">
+            <span>Prefer the classic broadsheet layout?</span>
+            <a id="magTocNewspaperLink" href="../index.html">Switch to Newspaper →</a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Curated Issue Highlights (dynamically populated from live desks) -->
+      <section id="magIssueSpreads" class="mag-issue-spreads" aria-label="Highlights across departments">
+        <!-- Populated by magazine.js -->
+      </section>
+    </div>
+
+    <!-- VIEW 2: Full-Spread Department Feature Reader -->
+    <div id="magReaderView" class="mag-view is-hidden" aria-live="polite">
+      <article class="mag-feature-spread">
+        <header id="magReaderOpener" class="mag-reader-opener">
+          <div class="mag-reader-opener-inner">
+            <div class="mag-reader-folio">
+              <span id="magReaderNum" class="mag-reader-num">01</span>
+              <span id="magReaderKicker" class="mag-reader-kicker">Department</span>
+              <span class="mag-dot" aria-hidden="true">·</span>
+              <span id="magReaderMeta" class="mag-reader-meta">Live Edition</span>
+            </div>
+            <h2 id="magReaderTitle" class="mag-reader-title">Loading Department…</h2>
+            <p id="magReaderSubtitle" class="mag-reader-subtitle"></p>
+            <div class="mag-reader-toolbar-links">
+              <button id="magBackToCoverBtn" type="button" class="mag-btn-outline-light">← Cover &amp; Contents</button>
+              <a id="magReaderSourceLink" class="mag-btn-outline-light" href="#" target="_blank" rel="noopener noreferrer">Open Source</a>
+              <a id="magReaderBroadsheetLink" class="mag-btn-outline-light" href="../index.html">View in Newspaper</a>
+            </div>
+          </div>
+        </header>
+
+        <div id="magReaderFilterBar" class="mag-reader-filter-bar is-hidden"></div>
+
+        <div id="magReaderBody" class="mag-reader-body">
+          <div class="mag-loading-block">Loading full department spread…</div>
+        </div>
+
+        <!-- Magazine Page-Turner Pagination -->
+        <nav id="magPageTurner" class="mag-page-turner" aria-label="Turn magazine pages">
+          <!-- Populated by magazine.js -->
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <!-- Colophon Footer -->
+  <footer class="mag-footer">
+    <div class="mag-footer-inner">
+      <div class="mag-colophon">
+        <div id="magFooterTitle" class="mag-colophon-title">The Primegraph Magazine</div>
+        <p class="mag-colophon-note">
+          Live digital magazine edition, typeset on demand from your Google Drive desks.
+          Both the classic newspaper broadsheet and magazine formats stay in sync automatically.
+        </p>
+      </div>
+      <div id="magFooterLinks" class="mag-footer-links">
+        <a href="../index.html">Newspaper Front Page</a>
+        <a href="../setup.html">Configure Paper</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../config.js"></script>
+  <script src="../drive-manifest.js"></script>
+  <script src="../newspaper.js"></script>
+  <script src="magazine.js"></script>
+</body>
+</html>
