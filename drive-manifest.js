@@ -2,7 +2,7 @@
 window.BISCOPE_DRIVE_MANIFEST = {
   "folderId": "1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy",
   "folderName": "Biscope",
-  "syncedAt": "2026-12-17T06:56:55.129Z",
+  "syncedAt": "2026-12-22T13:26:17.618Z",
   "files": [
     {
       "id": "1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM",
@@ -33,6 +33,11 @@ window.BISCOPE_DRIVE_MANIFEST = {
       "id": "1UjgqkNUpbaKR4rJoFtGwblOtlH7VqoKVMCM7YE4wnvQ",
       "kind": "sheet",
       "title": "Postman Pulse History"
+    },
+    {
+      "id": "1TkvkKEZY6Wgn5__6X2Dm-CNm_ElB8iXAY_rEDUvk9Ts",
+      "kind": "doc",
+      "title": "Stock Investing — Top 20 Legends Report"
     }
   ]
 };
