@@ -61,17 +61,31 @@ function parseEmbeddedFolderHtml(html) {
   const blocks = html.split('<div class="flip-entry"');
 
   for (const block of blocks.slice(1)) {
-    const linkMatch = block.match(
+    const entryTitleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
+    if (!entryTitleMatch) continue;
+    const title = decodeHtmlEntities(entryTitleMatch[1]).trim();
+    if (!title) continue;
+
+    let kind = "";
+    let id = "";
+
+    const docLinkMatch = block.match(
       /href="https:\/\/docs\.google\.com\/(document|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/
     );
-    const entryTitleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
-    if (!linkMatch || !entryTitleMatch) continue;
+    if (docLinkMatch) {
+      kind = docLinkMatch[1] === "spreadsheets" ? "sheet" : "doc";
+      id = docLinkMatch[2];
+    } else if (/\.html?$/i.test(title)) {
+      const fileLinkMatch = block.match(
+        /href="https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/
+      );
+      if (fileLinkMatch) {
+        kind = "html";
+        id = fileLinkMatch[1];
+      }
+    }
 
-    const kind = linkMatch[1] === "spreadsheets" ? "sheet" : "doc";
-    const id = linkMatch[2];
-    const title = decodeHtmlEntities(entryTitleMatch[1]).trim();
-
-    if (!id || !title || seen.has(id)) continue;
+    if (!id || !kind || seen.has(id)) continue;
     seen.add(id);
     files.push({ id, kind, title });
   }
@@ -85,6 +99,17 @@ function parseEmbeddedFolderHtml(html) {
   };
 }
 
+function extractFileId(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const m = s.match(/\/file\/d\/([a-zA-Z0-9_-]{10,120})/);
+  if (m) return m[1];
+  const q = s.match(/[?&]id=([a-zA-Z0-9_-]{10,120})/);
+  if (q) return q[1];
+  if (/^[a-zA-Z0-9_-]{10,120}$/.test(s)) return s;
+  return "";
+}
+
 function jsonResponse(payload, status = 200, cacheSeconds = 60) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -94,6 +119,62 @@ function jsonResponse(payload, status = 200, cacheSeconds = 60) {
       ...CORS_HEADERS,
     },
   });
+}
+
+async function handleFileProxy(url) {
+  const rawId = url.searchParams.get("id") || url.searchParams.get("fileId") || "";
+  const fileId = extractFileId(rawId);
+  if (!fileId) {
+    return jsonResponse(
+      { error: "Missing or invalid Google Drive file id (?id=<fileId>)" },
+      400,
+      0
+    );
+  }
+
+  const nocache = url.searchParams.get("nocache") === "1";
+  const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+
+  try {
+    const upstream = await fetch(downloadUrl, {
+      headers: { "User-Agent": "Biscope-Drive-Proxy/1.0" },
+      redirect: "follow",
+    });
+
+    if (!upstream.ok) {
+      return jsonResponse(
+        { error: `Google Drive returned HTTP ${upstream.status}`, fileId },
+        upstream.status === 404 ? 404 : 502,
+        0
+      );
+    }
+
+    const body = await upstream.text();
+    const titleMatch = body.match(/<title>([^<]+)<\/title>/i);
+    const pageTitle = titleMatch ? decodeHtmlEntities(titleMatch[1]).trim() : "";
+    if (/sign[- ]?in|google accounts|google drive - access denied/i.test(pageTitle)) {
+      return jsonResponse(
+        { error: "HTML file is not shared publicly (set Anyone with the link -> Viewer)", fileId },
+        403,
+        0
+      );
+    }
+
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": nocache ? "no-store" : "public, max-age=120",
+        ...CORS_HEADERS,
+      },
+    });
+  } catch (err) {
+    return jsonResponse(
+      { error: (err && err.message) || "Failed to fetch Drive file", fileId },
+      502,
+      0
+    );
+  }
 }
 
 export default {
@@ -106,6 +187,10 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (url.pathname === "/file" || url.pathname === "/file/") {
+      return handleFileProxy(url);
+    }
+
     const rawId = url.searchParams.get("id") || url.searchParams.get("folderId") || "";
     const folderId = extractFolderId(rawId);
 

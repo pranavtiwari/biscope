@@ -2319,3 +2319,23 @@ details.pp-method-accordion[open] summary::after {
   }
 }
 
+
+/* ==========================================================================
+   Embedded Google Drive HTML Section (desk.html)
+   ========================================================================== */
+.np-html-frame-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--rule-strong, rgba(20, 20, 19, 0.25));
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.np-html-frame {
+  display: block;
+  width: 100%;
+  min-height: 82vh;
+  border: 0;
+  background: #ffffff;
+}

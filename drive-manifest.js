@@ -2,7 +2,7 @@
 window.BISCOPE_DRIVE_MANIFEST = {
   "folderId": "1cVHSyWRqsO2JVQhBGjZRvfGex4yH4EVy",
   "folderName": "Biscope",
-  "syncedAt": "2026-12-22T13:26:17.618Z",
+  "syncedAt": "2026-12-23T08:02:29.577Z",
   "files": [
     {
       "id": "1YN2rJCoJDRrADe9JJH5s4Qk0UjhN2JUgN6leJQnCFlM",
@@ -23,6 +23,11 @@ window.BISCOPE_DRIVE_MANIFEST = {
       "id": "1nh3z0ZE2rxOr_Pu9zVaWA9ZD6oymBOv-LymugAksQJo",
       "kind": "doc",
       "title": "Health and Longevity"
+    },
+    {
+      "id": "1Bah8-25TVaJdsNVi8bathXypMjHwm5ij",
+      "kind": "html",
+      "title": "legends_stock_explorer.html"
     },
     {
       "id": "1XunqS69487bkUNgWPVMiPVTXZ55n_NbJ12xFJIq632w",

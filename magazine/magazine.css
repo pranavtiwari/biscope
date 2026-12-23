@@ -1546,3 +1546,20 @@ table.np-table td.ticker-cell {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   Embedded Google Drive HTML Feature Spread
+   ========================================================================== */
+.mag-reader-body.is-html-frame {
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.mag-html-frame {
+  display: block;
+  width: 100%;
+  min-height: 82vh;
+  border: 0;
+  background: #ffffff;
+}

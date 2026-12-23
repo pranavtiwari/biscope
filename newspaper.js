@@ -253,13 +253,28 @@
       if (matched) sheetId = matched.id;
     }
 
+    const isHtmlFile = type === "html-file" || type === "html";
+    let fileId = raw.fileId || (isHtmlFile ? raw.docId : "") || "";
+
+    if (isHtmlFile && !isValidDriveId(fileId)) {
+      const matched = MANIFEST_FILES.find(
+        (f) =>
+          f.kind === "html" &&
+          (normalizeTitleKey(f.title.replace(/\.html?$/i, "")) === normalizeTitleKey(raw.name || raw.id) ||
+            normalizeTitleKey(f.title) === normalizeTitleKey(raw.name || raw.id))
+      );
+      if (matched) fileId = matched.id;
+    }
+
     const sourceUrl =
       raw.sourceUrl ||
-      (isSheet && isValidDriveId(sheetId)
-        ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit${raw.gid ? `?gid=${gid}#gid=${gid}` : ""}`
-        : !isSheet && isValidDriveId(docId)
-          ? `https://docs.google.com/document/d/${docId}/edit`
-          : "");
+      (isHtmlFile && isValidDriveId(fileId)
+        ? `https://drive.google.com/file/d/${fileId}/view`
+        : isSheet && isValidDriveId(sheetId)
+          ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit${raw.gid ? `?gid=${gid}#gid=${gid}` : ""}`
+          : !isSheet && isValidDriveId(docId)
+            ? `https://docs.google.com/document/d/${docId}/edit`
+            : "");
     const rawPage =
       raw.page ||
       (type === "events-sheet"
@@ -273,14 +288,15 @@
       ...raw,
       id: slug,
       slug,
-      type,
+      type: isHtmlFile ? "html-file" : type,
       docId,
       sheetId,
+      fileId,
       fallback: hostedMode ? "" : raw.fallback || "",
-      template: raw.template || (type === "doc" ? "editorial" : type),
+      template: raw.template || (isHtmlFile ? "html" : type === "doc" ? "editorial" : type),
       name: raw.name || slug,
       shortName: raw.shortName || raw.name || slug,
-      kicker: raw.kicker || "Editorial Desk",
+      kicker: raw.kicker || (isHtmlFile ? "Interactive Feature" : "Editorial Desk"),
       subtitle: raw.subtitle || raw.description || "",
       description: raw.description || raw.subtitle || "",
       page,
@@ -315,41 +331,63 @@
       .filter((d) => d && d.enabled !== false)
       .map((d, i) => normalizeDesk(d, i, hostedMode));
 
-    // Auto-discover any extra Google Docs in the manifest as editorial desks
+    // Auto-discover any extra Google Docs and HTML files in the manifest as desks
     if (SITE.autoDiscoverDesks !== false && MANIFEST_FILES.length) {
-      const usedIds = new Set(DESK_LIST.map((d) => d.docId || d.sheetId).filter(Boolean));
+      const usedIds = new Set(
+        DESK_LIST.map((d) => d.docId || d.sheetId || d.fileId).filter(Boolean)
+      );
       const usedSlugs = new Set(DESK_LIST.map((d) => d.slug));
       for (const file of MANIFEST_FILES) {
         if (
-          file.kind !== "doc" ||
+          (file.kind !== "doc" && file.kind !== "html") ||
           usedIds.has(file.id) ||
           (HOSTED_CONFIG_ID && file.id === HOSTED_CONFIG_ID) ||
           normalizeTitleKey(file.title) === "biscope config"
         ) {
           continue;
         }
+        const isHtml = file.kind === "html";
+        let displayName = isHtml
+          ? file.title.replace(/\.html?$/i, "").replace(/[_-]+/g, " ").trim() || file.title
+          : file.title;
+        if (isHtml && displayName === displayName.toLowerCase()) {
+          displayName = displayName.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+        }
         let slug =
-          file.title
+          displayName
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "") || "desk";
-        if (usedSlugs.has(slug)) slug = `${slug}-doc`;
+        if (usedSlugs.has(slug)) slug = `${slug}-${isHtml ? "html" : "doc"}`;
         usedSlugs.add(slug);
         usedIds.add(file.id);
         DESK_LIST.push(
           normalizeDesk(
-            {
-              id: slug,
-              type: "doc",
-              template: "editorial",
-              name: file.title,
-              shortName: file.title,
-              kicker: "Drive Dispatch",
-              subtitle: "Live-synced Google Doc from your shared Drive folder.",
-              description: `Live-synced editorial desk for ${file.title}.`,
-              page: `desk.html?slug=${encodeURIComponent(slug)}`,
-              docId: file.id,
-            },
+            isHtml
+              ? {
+                  id: slug,
+                  type: "html-file",
+                  template: "html",
+                  name: displayName,
+                  shortName: displayName,
+                  kicker: "Interactive Feature",
+                  subtitle: `Live-synced interactive HTML edition (${file.title}) from your Google Drive folder.`,
+                  description: `Interactive HTML section synced from ${file.title} in Google Drive.`,
+                  page: `desk.html?slug=${encodeURIComponent(slug)}`,
+                  fileId: file.id,
+                }
+              : {
+                  id: slug,
+                  type: "doc",
+                  template: "editorial",
+                  name: displayName,
+                  shortName: displayName,
+                  kicker: "Drive Dispatch",
+                  subtitle: "Live-synced Google Doc from your shared Drive folder.",
+                  description: `Live-synced editorial desk for ${displayName}.`,
+                  page: `desk.html?slug=${encodeURIComponent(slug)}`,
+                  docId: file.id,
+                },
             DESK_LIST.length,
             hostedMode
           )
@@ -498,15 +536,31 @@
     const seen = new Set();
     const blocks = String(html || "").split('<div class="flip-entry"');
     for (const block of blocks.slice(1)) {
+      const entryTitleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
+      if (!entryTitleMatch) continue;
+      const title = decodeHtmlEntitiesBasic(entryTitleMatch[1]).trim();
+      if (!title) continue;
+
+      let kind = "";
+      let id = "";
+
       const linkMatch = block.match(
         /href="https:\/\/docs\.google\.com\/(document|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/
       );
-      const entryTitleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
-      if (!linkMatch || !entryTitleMatch) continue;
-      const kind = linkMatch[1] === "spreadsheets" ? "sheet" : "doc";
-      const id = linkMatch[2];
-      const title = decodeHtmlEntitiesBasic(entryTitleMatch[1]).trim();
-      if (!id || !title || seen.has(id)) continue;
+      if (linkMatch) {
+        kind = linkMatch[1] === "spreadsheets" ? "sheet" : "doc";
+        id = linkMatch[2];
+      } else if (/\.html?$/i.test(title)) {
+        const fileMatch = block.match(
+          /href="https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/
+        );
+        if (fileMatch) {
+          kind = "html";
+          id = fileMatch[1];
+        }
+      }
+
+      if (!id || !kind || seen.has(id)) continue;
       seen.add(id);
       files.push({ id, kind, title });
     }
@@ -1066,6 +1120,91 @@
       throw new Error(`Unable to load ${desk.name}`);
     }
     return { markdown: normalizeEscapedRawMarkdown(await fallbackRes.text()), source: "fallback" };
+  }
+
+  async function fetchDriveHtmlFile(deskOrFileId, { forceLive = true, proxyUrl = "" } = {}) {
+    const fileId =
+      typeof deskOrFileId === "string"
+        ? deskOrFileId
+        : (deskOrFileId && (deskOrFileId.fileId || deskOrFileId.docId)) || "";
+    const slug = (typeof deskOrFileId === "object" && deskOrFileId && deskOrFileId.slug) || fileId;
+
+    if (!isValidDriveId(fileId)) {
+      throw new Error("No valid Google Drive HTML file ID configured");
+    }
+
+    const baseProxy = String(proxyUrl || SITE.driveProxyUrl || DEFAULT_DRIVE_PROXY_URL || "")
+      .trim()
+      .replace(/\/+$/, "");
+
+    let workerNeedsUpdate = false;
+
+    if (baseProxy) {
+      const workerUrl = `${baseProxy}/file?id=${encodeURIComponent(fileId)}${forceLive ? "&nocache=1" : ""}`;
+      try {
+        const res = await fetch(workerUrl, { cache: "no-store" });
+        const contentType = (res.headers.get("content-type") || "").toLowerCase();
+        const text = await res.text();
+        if (res.ok && contentType.includes("text/html") && text.trim().length > 20) {
+          return { html: text, source: "live" };
+        }
+        // Old worker without /file route returns JSON folder error or folder listing
+        if (contentType.includes("application/json")) {
+          try {
+            const parsed = JSON.parse(text);
+            if (parsed && /folder/i.test(String(parsed.error || ""))) {
+              workerNeedsUpdate = true;
+            }
+          } catch {
+            // ignore
+          }
+        }
+      } catch {
+        // Fall through to public CORS proxy fallback
+      }
+    }
+
+    // Fallback: public CORS proxy if Worker hasn't been updated yet
+    const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+    const fallbackProxies = [
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(downloadUrl)}`,
+      `https://corsproxy.io/?url=${encodeURIComponent(downloadUrl)}`,
+    ];
+    for (const url of fallbackProxies) {
+      try {
+        const text = await fetchTextWithTimeout(url, 9000);
+        if (
+          text &&
+          text.trim().length > 20 &&
+          !/<title>[^<]*(?:sign[- ]?in|google accounts|access denied)/i.test(text)
+        ) {
+          return { html: text, source: "live" };
+        }
+      } catch {
+        // try next fallback
+      }
+    }
+
+    const err = new Error(
+      workerNeedsUpdate
+        ? "Cloudflare Worker needs updating with the /file endpoint to serve Drive HTML files."
+        : `Unable to load HTML file (${slug}) from Google Drive.`
+    );
+    if (workerNeedsUpdate) err.code = "WORKER_UPDATE_NEEDED";
+    throw err;
+  }
+
+  function openHtmlInNewTab(html) {
+    try {
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const win = window.open(blobUrl, "_blank", "noopener,noreferrer");
+      if (win) {
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      }
+    } catch {
+      // ignore
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -2270,11 +2409,21 @@
 
       if (activeDesk.sourceUrl) {
         const openBtn = document.getElementById("npOpenDocLink") || document.querySelector(".np-utility-right a.np-btn-subtle");
-        if (openBtn) openBtn.href = activeDesk.sourceUrl;
+        if (openBtn) {
+          openBtn.href = activeDesk.sourceUrl;
+          const openSpan = openBtn.querySelector("span");
+          if (openSpan && activeDesk.type === "html-file") openSpan.textContent = "Open in Drive";
+        }
         const footerSource = document.querySelector(".np-footer-inner a[target='_blank']");
         if (footerSource) {
           footerSource.href = activeDesk.sourceUrl;
-          footerSource.textContent = `${activeDesk.name} (${activeDesk.type === "doc" ? "Google Docs" : "Google Sheets"})`;
+          const sourceKind =
+            activeDesk.type === "html-file"
+              ? "Google Drive HTML"
+              : activeDesk.type === "doc"
+                ? "Google Docs"
+                : "Google Sheets";
+          footerSource.textContent = `${activeDesk.name} (${sourceKind})`;
         }
       }
     }
@@ -2297,7 +2446,7 @@
       }
     }
     if (!slug) {
-      const firstDoc = DESK_LIST.find((d) => d.type === "doc");
+      const firstDoc = DESK_LIST.find((d) => d.type === "doc" || d.type === "html-file");
       slug = firstDoc ? firstDoc.slug : "biscope";
     }
 
@@ -2312,6 +2461,79 @@
     const containerEl = document.getElementById("broadsheetContent") || document.getElementById("editorialArticle");
     const toolbarEl = document.getElementById("deskToolbar");
     const refreshBtn = document.getElementById("npRefreshBtn");
+
+    // Interactive HTML File Desk (from Google Drive)
+    if (desk.type === "html-file") {
+      let latestHtml = "";
+
+      function renderHtmlFrame(html) {
+        latestHtml = html;
+        if (toolbarEl) {
+          toolbarEl.classList.remove("hidden");
+          toolbarEl.innerHTML = `
+            <div class="fp-section-label">Interactive HTML Feature · Sandboxed View</div>
+            <div class="desk-pills">
+              <button type="button" id="npHtmlFullscreenBtn" class="desk-pill active">Open Fullscreen Tab ↗</button>
+              ${
+                desk.sourceUrl
+                  ? `<a class="desk-pill" style="text-decoration:none;" href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">View in Drive ↗</a>`
+                  : ""
+              }
+            </div>
+          `;
+          const fsBtn = document.getElementById("npHtmlFullscreenBtn");
+          if (fsBtn) fsBtn.addEventListener("click", () => openHtmlInNewTab(latestHtml));
+        }
+
+        containerEl.innerHTML = "";
+        const wrap = document.createElement("div");
+        wrap.className = "np-html-frame-wrap";
+        const frame = document.createElement("iframe");
+        frame.className = "np-html-frame";
+        frame.setAttribute("sandbox", "allow-scripts allow-popups allow-forms");
+        frame.setAttribute("title", desk.name);
+        frame.srcdoc = html;
+        wrap.appendChild(frame);
+        containerEl.appendChild(wrap);
+      }
+
+      async function loadHtmlDesk(forceLive) {
+        setSyncState("loading", "Loading live HTML…");
+        if (refreshBtn) refreshBtn.disabled = true;
+        try {
+          const res = await fetchDriveHtmlFile(desk, { forceLive });
+          renderHtmlFrame(res.html);
+          setSyncState("live", "Live · Google Drive HTML");
+        } catch (err) {
+          setSyncState("fallback", "Unable to load HTML");
+          containerEl.innerHTML = `
+            <div class="bs-sidebar-box bs-prose">
+              <span class="np-kicker">Interactive HTML Desk</span>
+              <h3 class="bs-headline-md">Could not load ${escapeHtml(desk.name)}</h3>
+              <p>${escapeHtml((err && err.message) || "Unable to fetch this HTML file from Google Drive.")}</p>
+              <p>Make sure the file is shared as <strong>Anyone with the link → Viewer</strong>${
+                err && err.code === "WORKER_UPDATE_NEEDED"
+                  ? " and that your Cloudflare Worker has been updated with the latest <code>workers/drive-folder-proxy/src/index.js</code>."
+                  : "."
+              }</p>
+              ${
+                desk.sourceUrl
+                  ? `<p><a href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open file directly in Google Drive →</a></p>`
+                  : ""
+              }
+            </div>
+          `;
+        } finally {
+          if (refreshBtn) refreshBtn.disabled = false;
+        }
+      }
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", () => loadHtmlDesk(true));
+      }
+      loadHtmlDesk(true);
+      return;
+    }
 
     function renderBroadsheetContent(md) {
       const tpl = desk.template || desk.slug;
@@ -2727,7 +2949,7 @@
     const grid = document.querySelector(".fp-directory-grid");
     if (!grid) return;
     grid.innerHTML = DESK_LIST.map((desk) => {
-      const kind = desk.type === "doc" ? "DOC" : "SHEET";
+      const kind = desk.type === "html-file" ? "HTML" : desk.type === "doc" ? "DOC" : "SHEET";
       return `
         <a class="fp-dir-card" href="${escapeHtml(desk.page)}">
           <span class="fp-dir-num">SECTION ${escapeHtml(desk.sectionNum)} · ${kind}</span>
@@ -3003,6 +3225,8 @@
     fetchHostedConfigDoc,
     loadHostedConfig,
     fetchDocMarkdown,
+    fetchDriveHtmlFile,
+    openHtmlInNewTab,
     getCachedLiveDoc,
     parseMarkdown,
     renderInline,

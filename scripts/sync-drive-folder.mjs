@@ -55,17 +55,31 @@ function parseEmbeddedFolderHtml(html) {
   const blocks = html.split('<div class="flip-entry"');
 
   for (const block of blocks.slice(1)) {
+    const titleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
+    if (!titleMatch) continue;
+    const title = decodeHtmlEntities(titleMatch[1]).trim();
+    if (!title) continue;
+
+    let kind = "";
+    let id = "";
+
     const linkMatch = block.match(
       /href="https:\/\/docs\.google\.com\/(document|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/
     );
-    const titleMatch = block.match(/<div class="flip-entry-title">([^<]+)<\/div>/);
-    if (!linkMatch || !titleMatch) continue;
+    if (linkMatch) {
+      kind = linkMatch[1] === "spreadsheets" ? "sheet" : "doc";
+      id = linkMatch[2];
+    } else if (/\.html?$/i.test(title)) {
+      const fileMatch = block.match(
+        /href="https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/
+      );
+      if (fileMatch) {
+        kind = "html";
+        id = fileMatch[1];
+      }
+    }
 
-    const kind = linkMatch[1] === "spreadsheets" ? "sheet" : "doc";
-    const id = linkMatch[2];
-    const title = decodeHtmlEntities(titleMatch[1]).trim();
-
-    if (!id || !title || seen.has(id)) continue;
+    if (!id || !kind || seen.has(id)) continue;
     seen.add(id);
     files.push({ id, kind, title });
   }

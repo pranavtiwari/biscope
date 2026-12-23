@@ -12,6 +12,8 @@
   const {
     withConfigParam,
     fetchDocMarkdown,
+    fetchDriveHtmlFile,
+    openHtmlInNewTab,
     getCachedLiveDoc,
     parseMarkdown,
     splitMarkdownByHeading,
@@ -29,6 +31,7 @@
   const state = {
     activeView: "cover", // "cover" or desk.slug
     docs: {},            // slug -> { markdown, source }
+    htmlFiles: {},       // slug -> { html, source, error }
     events: null,        // array of event objects
     pulse: null,         // array of pulse row objects
   };
@@ -786,7 +789,11 @@
     if (broadsheetLinkEl) broadsheetLinkEl.setAttribute("href", rootHref(desk.page));
 
     if (sourceLinkEl) {
-      if (desk.type === "doc" && desk.docId && !isPlaceholderId(desk.docId)) {
+      if (desk.type === "html-file" && desk.fileId && !isPlaceholderId(desk.fileId)) {
+        sourceLinkEl.href = `https://drive.google.com/file/d/${desk.fileId}/view`;
+        sourceLinkEl.textContent = "Open in Drive";
+        sourceLinkEl.classList.remove("is-hidden");
+      } else if (desk.type === "doc" && desk.docId && !isPlaceholderId(desk.docId)) {
         sourceLinkEl.href = `https://docs.google.com/document/d/${desk.docId}/edit`;
         sourceLinkEl.textContent = "Open Google Doc";
         sourceLinkEl.classList.remove("is-hidden");
@@ -803,8 +810,49 @@
       filterBarEl.innerHTML = "";
       filterBarEl.classList.add("is-hidden");
     }
+    if (bodyEl) bodyEl.classList.remove("is-html-frame");
 
-    if (desk.type === "doc") {
+    if (desk.type === "html-file") {
+      const entry = state.htmlFiles[desk.slug];
+      if (entry && entry.html) {
+        if (metaEl) metaEl.textContent = "Interactive HTML · Live Google Drive";
+        if (filterBarEl) {
+          filterBarEl.classList.remove("is-hidden");
+          filterBarEl.innerHTML = `
+            <div class="fp-section-label">Interactive HTML Feature · Sandboxed View</div>
+            <div class="desk-pills">
+              <button type="button" id="magHtmlFullscreenBtn" class="desk-pill active">Open Fullscreen Tab ↗</button>
+            </div>
+          `;
+          const fsBtn = document.getElementById("magHtmlFullscreenBtn");
+          if (fsBtn) fsBtn.addEventListener("click", () => openHtmlInNewTab(entry.html));
+        }
+        bodyEl.classList.add("is-html-frame");
+        bodyEl.innerHTML = "";
+        const frame = document.createElement("iframe");
+        frame.className = "mag-html-frame";
+        frame.setAttribute("sandbox", "allow-scripts allow-popups allow-forms");
+        frame.setAttribute("title", desk.name);
+        frame.srcdoc = entry.html;
+        bodyEl.appendChild(frame);
+      } else if (entry && entry.error) {
+        if (metaEl) metaEl.textContent = "Unable to load HTML";
+        bodyEl.innerHTML = `
+          <div class="mag-loading-block">
+            <p><strong>Could not load ${escapeHtml(desk.name)}</strong></p>
+            <p>${escapeHtml(entry.error)}</p>
+            ${
+              desk.sourceUrl
+                ? `<p><a class="mag-link-editorial" href="${escapeHtml(desk.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open file in Google Drive →</a></p>`
+                : ""
+            }
+          </div>
+        `;
+      } else {
+        if (metaEl) metaEl.textContent = "Loading HTML…";
+        bodyEl.innerHTML = `<div class="mag-loading-block">Loading live interactive HTML (${escapeHtml(desk.name)}) from Google Drive…</div>`;
+      }
+    } else if (desk.type === "doc") {
       const doc = state.docs[desk.slug];
       if (doc && doc.markdown) {
         if (metaEl) {
@@ -928,7 +976,22 @@
 
     const tasks = DESK_LIST.map(async (desk) => {
       totalCount++;
-      if (desk.type === "doc") {
+      if (desk.type === "html-file") {
+        if (isPlaceholderId(desk.fileId)) return;
+        try {
+          const res = await fetchDriveHtmlFile(desk, { forceLive });
+          state.htmlFiles[desk.slug] = res;
+          if (res.source === "live") liveCount++;
+          renderCurrentView();
+        } catch (err) {
+          state.htmlFiles[desk.slug] = {
+            html: "",
+            source: "error",
+            error: (err && err.message) || "Unable to fetch HTML file from Google Drive.",
+          };
+          renderCurrentView();
+        }
+      } else if (desk.type === "doc") {
         if (isPlaceholderId(desk.docId) && !desk.fallback) return;
         try {
           const res = await fetchDocMarkdown(desk, { forceLive });
