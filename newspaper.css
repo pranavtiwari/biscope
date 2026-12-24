@@ -284,15 +284,12 @@ a:hover {
   border-bottom: 1px solid var(--rule-ink);
   box-shadow: 0 3px 0 0 var(--paper-bg), 0 4px 0 0 var(--rule-subtle);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.np-nav::-webkit-scrollbar {
-  display: none;
+  row-gap: 0.1rem;
+  column-gap: 0.2rem;
+  padding: 0.2rem 0;
 }
 
 .np-nav-link {
@@ -300,7 +297,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.72rem 1.05rem;
+  padding: 0.52rem 0.85rem;
   font-family: var(--font-ui);
   font-size: 0.8rem;
   font-weight: 600;
